@@ -215,6 +215,7 @@ footer .wrap { padding-block: 24px 40px; border-top: 1px solid var(--line); colo
 <main><div class="wrap" id="view"></div></main>
 <footer><div class="wrap stack">
   <p><b>Education, not medical advice.</b> Sleep Compass gives general information for adults. It does not diagnose or treat any condition. Talk with your doctor or pharmacist before starting, stopping or combining any medicine or supplement, and if you are pregnant, breastfeeding, under 18, or have a medical condition. In an emergency call 911. For a mental health crisis call or text 988.</p>
+  <p>Sleep Compass may earn a commission from purchases made through store links. As an Amazon Associate I earn from qualifying purchases.</p>
   <p>Your entries are saved only in this browser on this device. Use Export on the Clock tab to keep a copy.</p>
 </div></footer>
 <div id="sheet-root"></div>
@@ -393,6 +394,105 @@ var DISRUPT = [
   ["Cannabis", "May help sleep onset at first, but tolerance develops and stopping causes rebound insomnia and vivid dreams."],
   ["Thyroid hormone", "Too high a dose causes restlessness and insomnia. A blood test can check your level."]
 ];
+/* ---------- shop: affiliate settings (owner fills these in) ----------
+   amazonTag: your Amazon Associates tracking ID, e.g. "yourname-20". Added as &tag= to Amazon links.
+   deepLink: for stores on affiliate networks (Target, Walmart and Best Buy use Impact), paste the deep-link
+   prefix that ends in "?u=" or "&u="; the store's search URL is appended, URL-encoded. Leave "" for a plain link. */
+var SHOP = {
+  amazonTag: "",
+  deepLink: { target: "", walmart: "", bestbuy: "" }
+};
+var STORES = { amazon: "Amazon", target: "Target", walmart: "Walmart", bestbuy: "Best Buy" };
+var SHOP_CATS = [["all", "All"], ["light", "Light"], ["dark", "Dark and quiet"], ["cool", "Cool"], ["body", "Body and back"], ["routine", "Wind-down"], ["kitchen", "Kitchen"], ["supp", "Supplements"]];
+var PRODUCTS = [
+  { cat: "light", name: "Sunrise alarm clock", q: "sunrise alarm clock", stores: ["amazon", "target", "walmart", "bestbuy"],
+    why: "Brightens gradually before your alarm, which makes dark winter mornings easier and helps you keep a fixed wake time.",
+    look: "A sunrise you can set to 20–40 minutes, a bright maximum, a display that dims fully at night, and an option to turn off the sound." },
+  { cat: "light", name: "Light therapy lamp (10,000 lux)", q: "10000 lux light therapy lamp UV free", stores: ["amazon", "target", "walmart"],
+    why: "Morning bright light moves a late body clock earlier and helps winter low mood. See Bright light therapy on the Drugs & supplements tab.",
+    look: "10,000 lux stated at a specific distance, UV-filtered, and a large light surface. Ask a doctor first if you have bipolar disorder or eye disease." },
+  { cat: "light", name: "Amber motion-sensor night lights", q: "amber motion sensor night light plug in", stores: ["amazon", "target", "walmart"],
+    why: "Lets you get to the bathroom at night without switching on bright white light.",
+    look: "Amber or red light, motion-activated, low brightness." },
+  { cat: "light", name: "Warm dimmable smart bulbs", q: "smart bulb warm white dimmable schedule", stores: ["amazon", "target", "bestbuy"],
+    why: "Set lamps to dim and warm automatically when your wind-down hour starts.",
+    look: "Down to 2200K or warmer, dimming to 1% or lower, and schedules that work without a phone." },
+  { cat: "light", name: "Amber book light", q: "amber book light rechargeable", stores: ["amazon", "target"],
+    why: "Lets you read in bed during your wind-down without lighting up the room.",
+    look: "Amber (not blue-white) light, several brightness levels, clip-on." },
+  { cat: "dark", name: "Blackout curtains", q: "blackout curtains thermal insulated", stores: ["amazon", "target", "walmart"],
+    why: "Keeps early sunrise and street light out, especially in summer and for shift workers.",
+    look: "Labeled 100% blackout, wide enough to overlap the window frame by a few inches, ideally with a wraparound rod." },
+  { cat: "dark", name: "Contoured sleep mask", q: "contoured sleep mask 3d eye", stores: ["amazon", "target", "walmart"],
+    why: "A low-cost way to make any room dark, including when you travel.",
+    look: "Molded eye cups that don't press on your eyes and a soft adjustable strap." },
+  { cat: "dark", name: "Foam earplugs", q: "foam earplugs NRR 32", stores: ["amazon", "target", "walmart"],
+    why: "Blocks a snoring partner or traffic noise.",
+    look: "A noise reduction rating (NRR) of 29–33 and small sizes if standard ones hurt. Make sure you can still hear your alarm." },
+  { cat: "dark", name: "White noise machine", q: "white noise machine non looping", stores: ["amazon", "target", "walmart", "bestbuy"],
+    why: "Steady sound masks sudden noises that wake you.",
+    look: "Non-looping sound or a real fan, and a volume low enough to be comfortable all night." },
+  { cat: "cool", name: "Bedroom thermometer", q: "digital thermometer hygrometer indoor", stores: ["amazon", "target", "walmart"],
+    why: "Checks whether your bedroom is in the 60–67°F (16–19°C) range.",
+    look: "A small display that is easy to read and shows minimum and maximum overnight." },
+  { cat: "cool", name: "Quiet bedroom fan", q: "quiet bedroom fan", stores: ["amazon", "target", "walmart", "bestbuy"],
+    why: "Cools the room and doubles as steady background noise.",
+    look: "A low-noise rating (under about 40 dB) and a display you can turn off." },
+  { cat: "cool", name: "Breathable sheets", q: "cotton percale sheets", stores: ["amazon", "target", "walmart"],
+    why: "Breathable fabric helps if you wake up hot.",
+    look: "Cotton percale or linen rather than microfiber or sateen." },
+  { cat: "body", name: "Knee pillow for side sleepers", q: "knee pillow side sleeper", stores: ["amazon", "target", "walmart"],
+    why: "Keeps hips and lower back aligned when you sleep on your side, which helps many people with back pain.",
+    look: "Firm enough to hold its shape and a washable cover." },
+  { cat: "body", name: "Bed wedge pillow", q: "bed wedge pillow acid reflux", stores: ["amazon", "target", "walmart"],
+    why: "Raising your upper body reduces nighttime heartburn.",
+    look: "A gentle slope that raises your head about 6–8 inches. If heartburn wakes you often, see a doctor." },
+  { cat: "routine", name: "Silent analog alarm clock", q: "silent analog alarm clock non ticking", stores: ["amazon", "target", "walmart"],
+    why: "Lets you keep your phone out of the bedroom.",
+    look: "Non-ticking, no bright display, and an alarm loud enough to wake you." },
+  { cat: "routine", name: "Bedside notebook", q: "bedside journal notebook", stores: ["amazon", "target", "walmart"],
+    why: "Write tomorrow's to-do list before bed so worries stay on the page.",
+    look: "Anything you will actually use; a small notebook and pen by the bed is enough." },
+  { cat: "routine", name: "Exercise mat", q: "thick yoga mat", stores: ["amazon", "target", "walmart"],
+    why: "For the bedtime stretch routine on the Exercise tab.",
+    look: "About 1/4 inch (6 mm) thick or more if you have back or knee pain, and non-slip." },
+  { cat: "kitchen", name: "Decaf coffee", q: "swiss water process decaf coffee", stores: ["amazon", "target", "walmart"],
+    why: "Keeps an afternoon coffee habit without the caffeine.",
+    look: "Swiss Water or CO2 process. Decaf still has about 2–15 mg per cup." },
+  { cat: "kitchen", name: "Chamomile tea", q: "chamomile tea caffeine free", stores: ["amazon", "target", "walmart"], grade: "limited",
+    why: "A warm caffeine-free drink for your wind-down. Evidence for sleep is limited.",
+    look: "Caffeine-free and not blended with black or green tea. Avoid if allergic to ragweed." },
+  { cat: "kitchen", name: "Tart cherry juice", q: "unsweetened tart cherry juice", stores: ["amazon", "target", "walmart"], grade: "limited",
+    why: "Small studies show slightly longer sleep. Evidence is limited.",
+    look: "Unsweetened, 100% tart (Montmorency) cherry. It still has natural sugar." },
+  { cat: "supp", med: "melatonin", name: "Low-dose melatonin", q: "melatonin 1 mg USP verified", stores: ["amazon", "target", "walmart"], grade: "moderate",
+    why: "Most useful for jet lag and shifting a late body clock. Read the melatonin card before using it.",
+    look: "0.5–1 mg tablets and a USP Verified seal, since melatonin content varies widely between products." },
+  { cat: "supp", med: "magnesium", name: "Magnesium glycinate", q: "magnesium glycinate NSF certified", stores: ["amazon", "target", "walmart"], grade: "limited",
+    why: "May help if your diet is low in magnesium. Evidence is limited.",
+    look: "Glycinate form, a USP or NSF seal, and a dose that keeps you at or under 350 mg of elemental magnesium. Avoid with kidney disease." },
+  { cat: "supp", med: "glycine", name: "Glycine powder", q: "glycine powder", stores: ["amazon", "walmart"], grade: "limited",
+    why: "Small studies show better sleep quality at 3 g. Evidence is limited.",
+    look: "Pure glycine with no added blends, and third-party testing." },
+  { cat: "supp", med: "theanine", name: "L-theanine", q: "l-theanine 200 mg", stores: ["amazon", "target", "walmart"], grade: "limited",
+    why: "May help when racing thoughts delay sleep. Evidence is limited.",
+    look: "100–200 mg of L-theanine on its own rather than in a blend, and third-party testing." },
+  { cat: "supp", med: "lavender", name: "Lavender oil capsules (Silexan)", q: "silexan lavender oil capsules", stores: ["amazon", "target", "walmart"], grade: "limited",
+    why: "Studied for anxiety that disturbs sleep. Evidence is limited.",
+    look: "The standardized 80 mg Silexan extract. Never swallow ordinary essential oil." }
+];
+function enc(x) { return encodeURIComponent(x); }
+function shopUrl(store, q) {
+  var u = { amazon: "https://www.amazon.com/s?k=" + enc(q), target: "https://www.target.com/s?searchTerm=" + enc(q),
+    walmart: "https://www.walmart.com/search?q=" + enc(q), bestbuy: "https://www.bestbuy.com/site/searchpage.jsp?st=" + enc(q) }[store];
+  if (store === "amazon" && SHOP.amazonTag) u += "&tag=" + enc(SHOP.amazonTag);
+  if (store !== "amazon" && SHOP.deepLink[store]) u = SHOP.deepLink[store] + enc(u);
+  return u;
+}
+function storeLinks(pr) {
+  return pr.stores.map(function (st, i) { return '<a class="btn sm' + (i === 0 ? " primary" : "") + '" href="' + esc(shopUrl(st, pr.q)) + '" target="_blank" rel="sponsored noopener">' + STORES[st] + "</a>"; }).join("");
+}
+var DISCLOSURE = "Sleep Compass may earn a commission when you buy through links on this page, at no extra cost to you. As an Amazon Associate I earn from qualifying purchases. We choose products from the advice in this app, not by commission.";
 var CHECKS = [
   "I wake up at about the same time every day, weekends included (within an hour).",
   "I get outdoor light within an hour of waking.",
@@ -538,19 +638,21 @@ function safetyFlags(k) {
 }
 
 /* ---------- routing ---------- */
-var ROUTES = [["today", "Tonight"], ["clock", "Sleep clock"], ["calendar", "Calendar"], ["diet", "Diet"], ["exercise", "Exercise"], ["meds", "Drugs & supplements"], ["guide", "Guide"]];
-var UI = { calMonth: todayKey().slice(0, 7), sel: addDays(todayKey(), -1), dietDay: todayKey(), medCat: "all", medQ: "" };
+var ROUTES = [["today", "Tonight"], ["clock", "Sleep clock"], ["calendar", "Calendar"], ["diet", "Diet"], ["exercise", "Exercise"], ["meds", "Drugs & supplements"], ["guide", "Guide"], ["shop", "Shop"]];
+var UI = { calMonth: todayKey().slice(0, 7), sel: addDays(todayKey(), -1), dietDay: todayKey(), medCat: "all", medQ: "", shopCat: "all" };
 function route() { var h = (location.hash || "").slice(1); return ROUTES.some(function (r) { return r[0] === h; }) ? h : "today"; }
 function renderTabs() {
   var cur = route();
   document.getElementById("tabs").innerHTML = ROUTES.map(function (r) {
     return '<a class="tab" href="#' + r[0] + '"' + (r[0] === cur ? ' aria-current="page"' : "") + ">" + r[1] + "</a>";
   }).join("");
+  var cur2 = document.querySelector('.tab[aria-current="page"]');
+  if (cur2) { var strip = cur2.parentNode; var left = cur2.offsetLeft - strip.offsetLeft; if (left < strip.scrollLeft || left + cur2.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = left - 16; }
 }
 function render() {
   renderTabs();
   var v = document.getElementById("view"), r = route();
-  var html = sampleBanner() + ({ today: vToday, clock: vClock, calendar: vCalendar, diet: vDiet, exercise: vExercise, meds: vMeds, guide: vGuide }[r])();
+  var html = sampleBanner() + ({ today: vToday, clock: vClock, calendar: vCalendar, diet: vDiet, exercise: vExercise, meds: vMeds, guide: vGuide, shop: vShop }[r])();
   v.innerHTML = '<div class="stack-lg fade">' + html + "</div>";
   document.getElementById("nowline").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + " · " + fmt(nowMin());
 }
@@ -841,12 +943,17 @@ function vExercise() {
 /* Meds */
 var CATS = [["all", "All"], ["therapy", "Non-drug treatments"], ["supp", "Supplements"], ["otc", "Over the counter"], ["rx", "Prescription"], ["disrupt", "Can harm sleep"]];
 var CAT_LABEL = { therapy: "Non-drug", supp: "Supplement", otc: "Over the counter", rx: "Prescription" };
+function medShop(id) {
+  var pr = PRODUCTS.find(function (p) { return p.med === id; });
+  if (!pr) return "";
+  return '<div class="panel stack" style="gap:8px"><p class="small"><b>Where to buy:</b> ' + pr.look + '</p><div class="row">' + storeLinks(pr) + '</div><p class="small muted">Affiliate links. We may earn a commission.</p></div>';
+}
 function vMeds() {
   var q = UI.medQ.trim().toLowerCase(), cat = UI.medCat;
   var items = MEDS.filter(function (m) { return (cat === "all" || m.cat === cat) && (!q || (m.name + " " + (m.brand || "") + " " + m.what).toLowerCase().indexOf(q) >= 0); });
   var dis = DISRUPT.filter(function (d) { return (cat === "all" || cat === "disrupt") && (!q || (d[0] + " " + d[1]).toLowerCase().indexOf(q) >= 0); });
   var list = items.map(function (m) {
-    return '<details class="item"><summary><span class="stack" style="gap:2px"><span class="nm">' + m.name + '</span><span class="small muted">' + (m.brand ? esc(m.brand) + " · " : "") + CAT_LABEL[m.cat] + '</span></span><span class="pill g-' + m.grade + '">' + m.gl + '</span></summary><div class="body"><p>' + m.what + '</p><dl class="facts"><dt>Typical use</dt><dd>' + m.dose + '</dd><dt>When</dt><dd>' + m.timing + '</dd><dt>Cautions</dt><dd>' + m.caution + "</dd></dl></div></details>";
+    return '<details class="item"><summary><span class="stack" style="gap:2px"><span class="nm">' + m.name + '</span><span class="small muted">' + (m.brand ? esc(m.brand) + " · " : "") + CAT_LABEL[m.cat] + '</span></span><span class="pill g-' + m.grade + '">' + m.gl + '</span></summary><div class="body"><p>' + m.what + '</p><dl class="facts"><dt>Typical use</dt><dd>' + m.dose + '</dd><dt>When</dt><dd>' + m.timing + '</dd><dt>Cautions</dt><dd>' + m.caution + "</dd></dl>" + medShop(m.id) + "</div></details>";
   }).join("");
   var recent = [];
   for (var j = 0; j < 14; j++) { var kk = addDays(todayKey(), -j); peekDay(kk).supps.forEach(function (s) { recent.push([kk, s]); }); }
@@ -870,7 +977,7 @@ function vGuide() {
   return '<section class="grid">' +
     tipCard("Keep one schedule", "var(--sleep)", ["Wake at the same time every day, weekends included. Wake time sets your body clock more than bedtime does.", "Go to bed when you feel sleepy, not just tired, but no earlier than your planned lights-out.", "Shift a schedule 15–30 minutes every few days rather than all at once."]) +
     tipCard("Use light on purpose", "var(--accent)", ["Get 10–30 minutes of outdoor light within an hour of waking. Even a cloudy day is many times brighter than indoor light.", "Keep days bright and evenings dim. Use lamps instead of overhead lights after sunset.", "Put phones and laptops away an hour before bed, or at least use night mode and low brightness."]) +
-    tipCard("Set up the bedroom", "var(--fg)", ["Cool: about 60–67°F (16–19°C).", "Dark: blackout curtains or an eye mask; cover standby lights.", "Quiet: earplugs or steady white noise if you can't control the noise.", "Keep the bed for sleep and sex. Work, TV and scrolling train your brain to stay alert there."]) +
+    tipCard("Set up the bedroom", "var(--fg)", ["Cool: about 60–67°F (16–19°C).", "Dark: blackout curtains or an eye mask; cover standby lights.", "Quiet: earplugs or steady white noise if you can't control the noise.", "Keep the bed for sleep and sex. Work, TV and scrolling train your brain to stay alert there.", '<a href="#shop">Products for a darker, cooler, quieter bedroom</a>']) +
     tipCard("Wind down", "var(--sleep)", ["Give yourself 30–60 minutes of calm, the same routine each night.", "A warm shower or bath 1–2 hours before bed helps your body cool down afterward, which brings on sleep.", "Write tomorrow's to-do list before bed; in one study it helped people fall asleep faster.", "Try slow breathing: in for 4 seconds, out for 6, for a few minutes."]) +
     tipCard("When you can't sleep", "var(--amber)", ["If you're awake for about 20 minutes, get up and do something calm in dim light, then return when sleepy.", "Turn the clock away. Checking the time raises stress.", "Don't try harder to sleep; effort keeps you awake. Rest quietly and let sleep come.", "Keep your wake time fixed after a bad night. Sleeping in makes the next night harder."]) +
     tipCard("Naps, travel and shifts", "var(--good)", ["Naps: 10–30 minutes, before mid-afternoon. Skip naps if you have insomnia.", "Jet lag: shift your schedule 1 hour a day before you fly; seek morning light after flying east and evening light after flying west.", "Shift work: keep the same sleep time on work days, use blackout curtains, and wear sunglasses on the way home after a night shift."]) +
@@ -884,6 +991,23 @@ function vGuide() {
       '<p class="flag">Trouble sleeping at least 3 nights a week for 3 months, or poor sleep that affects your days.</p>' +
       '<p class="flag">Pain, heartburn, needing to urinate, or low mood or worry that regularly keeps you awake.</p>' +
       "</div></section>";
+}
+
+/* Shop */
+function vShop() {
+  var cat = UI.shopCat, items = PRODUCTS.filter(function (p) { return cat === "all" || p.cat === cat; });
+  var setup = !SHOP.amazonTag ? '<div class="banner"><p class="small"><b>Owner setup:</b> affiliate IDs are not set, so these links earn nothing yet. Add your Amazon Associates tracking ID and any store deep-link prefixes in the <code>SHOP</code> settings at the top of the page\'s script.</p></div>' : "";
+  var cards = items.map(function (p) {
+    var catLabel = SHOP_CATS.find(function (c) { return c[0] === p.cat; })[1];
+    var gr = p.grade ? '<span class="pill g-' + p.grade + '">' + (p.grade === "moderate" ? "Moderate evidence" : "Limited evidence") + "</span>" : "";
+    return '<div class="card"><div class="row between" style="align-items:flex-start"><div class="stack" style="gap:2px"><span class="eyebrow">' + catLabel + '</span><h3>' + p.name + '</h3></div>' + gr + '</div><p class="small">' + p.why + '</p><p class="small muted"><b>Look for:</b> ' + p.look + '</p><div class="row">' + storeLinks(p) + "</div></div>";
+  }).join("");
+  return '<section class="stack"><div class="stack" style="gap:6px"><span class="eyebrow">Shop</span><h2>Things that make the advice easier</h2><p class="muted prose">Each item supports a habit from this app: light in the morning, a dark, cool and quiet bedroom, and a calm wind-down. Links open a store search so you can compare options.</p></div>' +
+    '<p class="flag small">' + DISCLOSURE + '</p>' + setup +
+    '<div class="row" role="group" aria-label="Filter products">' + SHOP_CATS.map(function (c) { return '<button class="chip" data-act="shop-cat" data-c="' + c[0] + '" aria-pressed="' + (c[0] === cat) + '">' + c[1] + "</button>"; }).join("") + '</div>' +
+    (cat === "supp" || cat === "all" ? '<p class="flag">Supplements are not checked by the FDA before sale. Choose products with a USP Verified or NSF seal, and check with your doctor or pharmacist first, especially if you take other medicines, are pregnant, or have kidney or liver disease.</p>' : "") +
+    '<div class="grid">' + cards + '</div>' +
+    '<div class="card prose"><h3>What we don\'t link to</h3><p class="small">Sedating antihistamine sleep aids, CBD, valerian, ashwagandha and 5-HTP, because evidence is weak or the safety concerns are significant. We also don\'t link anti-snoring devices: loud snoring needs a doctor\'s check for sleep apnea first.</p></div></section>';
 }
 
 /* ---------- sheets ---------- */
@@ -957,6 +1081,7 @@ document.addEventListener("click", function (ev) {
     case "month": { var p = UI.calMonth.split("-").map(Number), dt = new Date(p[0], p[1] - 1 + (+el.dataset.d), 1); UI.calMonth = dt.getFullYear() + "-" + pad(dt.getMonth() + 1); render(); break; }
     case "diet-day": { var nk = addDays(UI.dietDay, +el.dataset.d); if (nk <= todayKey()) { UI.dietDay = nk; render(); } break; }
     case "med-cat": UI.medCat = el.dataset.c; render(); break;
+    case "shop-cat": UI.shopCat = el.dataset.c; render(); break;
     case "clear-sample": S.days = {}; S.sample = false; save(); render(); toast("Sample data cleared. Log your first night from the Tonight tab."); break;
     case "export": {
       var json = JSON.stringify(S);

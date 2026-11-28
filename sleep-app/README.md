@@ -22,3 +22,16 @@ It opens with clearly marked sample data. Use **Clear sample data** to start fre
 ## Content review
 
 The medical content is a draft written to match current US guidance (AASM, ACP, WHO activity guidelines, FDA labels). It has **not had clinical review** and should go through the same review as the other app content (`docs/CONTENT_REVIEW.md`) before release.
+
+## Shop and affiliate links
+
+The **Shop** tab lists products that support the app's advice (light, a dark, quiet and cool bedroom, the wind-down routine, kitchen swaps and a few supplements with third-party testing). The melatonin, magnesium, glycine, L-theanine and lavender cards on the Drugs & supplements tab also have "Where to buy" links. Each link opens a store search, so links don't break when individual listings change.
+
+To earn commission, edit the `SHOP` block near the top of the script in `sleep-compass.html`, then run `scripts/build_sleep_app.sh`:
+
+- `amazonTag`: your Amazon Associates tracking ID (for example `yourname-20`). Sign up at affiliate-program.amazon.com and list the site or app where the links appear.
+- `deepLink.target`, `deepLink.walmart`, `deepLink.bestbuy`: these stores run their programs through Impact. Paste the deep-link prefix Impact gives you, ending in `?u=` or `&u=`; the store search URL is appended to it.
+
+Until these are set, links work but earn nothing, and the Shop tab shows an "Owner setup" notice.
+
+Compliance already in place: FTC disclosure on the Shop tab, next to each in-card link and in the footer; Amazon's required wording ("As an Amazon Associate I earn from qualifying purchases"); and `rel="sponsored"` on every affiliate link. The app doesn't link products it grades as weak or unsafe (sedating antihistamines, CBD, valerian, ashwagandha, 5-HTP) or anti-snoring devices.
