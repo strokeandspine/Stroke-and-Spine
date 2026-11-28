@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IR Atlas</title>
+<meta name="description" content="Interventional radiology calculators, grading systems, guideline summaries and vascular anatomy.">
+<meta name="theme-color" content="#0b5d73">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--APP-START-->
+<div class="app" id="app">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="IR Atlas home">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M6 23c4-1 6-4 7-8s3-7 7-8 5 1 6 1" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round"/><path d="M13 15c2 2 5 3 9 3" fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linecap="round" opacity=".75"/></svg>
+      <span>IR Atlas</span>
+    </a>
+    <label class="search" for="q">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search scores, guidelines, anatomy" autocomplete="off" spellcheck="false">
+    </label>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#calculators" data-tab="calculators">Calculators</a>
+    <a href="#guidelines" data-tab="guidelines">Guidelines</a>
+    <a href="#anatomy" data-tab="anatomy">Anatomy</a>
+    <a href="#saved" data-tab="saved">Saved</a>
+  </nav>
+  <div class="panes">
+    <aside class="list" id="list" aria-label="Index"></aside>
+    <main class="detail" id="detail" tabindex="-1"></main>
+  </div>
+</div>
+<script src="js/engine.js"></script>
+<script src="js/calc-neuro.js"></script>
+<script src="js/calc-body.js"></script>
+<script src="js/calc-tools.js"></script>
+<script src="js/guidelines-neuro.js"></script>
+<script src="js/guidelines-body.js"></script>
+<script src="js/anatomy.js"></script>
+<script src="js/app.js"></script>
+<!--APP-END-->
+</body>
+</html>

@@ -22,6 +22,10 @@ See [`docs/FEATURES.md`](docs/FEATURES.md) for the full product plan, [`docs/LIC
 
 Unit tests for scoring, warning signs, medication safety and insights are in `SpineCareTests/`.
 
+## IR Atlas (interventional radiology web app)
+
+`ir-app/` holds a separate offline-capable web app for interventional radiologists. It has 68 calculators and grading systems, 32 guideline summaries and 19 anatomy and collateral-pathway topics. See [`ir-app/README.md`](ir-app/README.md).
+
 ## Build and run (requires a Mac)
 
 1. Install Xcode 15 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
