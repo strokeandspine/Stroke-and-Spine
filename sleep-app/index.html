@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1721">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Sleep Compass</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: a night-sky tool. Sticky tab strip, one column of working panels that widens to two on desktop; the 24-hour dial is the signature element. */
+:root {
+  --bg: #0d1721;
+  --surface: #15212d;
+  --surface2: #1c2b39;
+  --line: #2a3b4b;
+  --fg: #e9e7e0;
+  --muted: #9babb7;
+  --accent: #5fbcc2;   /* brand teal */
+  --sleep: #8e9de8;    /* the sleep window */
+  --amber: #e3a857;    /* caffeine */
+  --rose: #e08a9a;     /* alcohol */
+  --good: #6cc49a;
+  --warn: #e3b457;
+  --bad: #e5786b;
+  --on-accent: #08242a;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r: 14px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eef2f4; --surface: #ffffff; --surface2: #e6ecf0; --line: #d2dbe1;
+    --fg: #14212b; --muted: #546570; --accent: #23838a; --sleep: #4d5fc0;
+    --amber: #b06d12; --rose: #b8485e; --good: #2a8457; --warn: #a37a12; --bad: #b8443a;
+    --on-accent: #ffffff; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #eef2f4; --surface: #ffffff; --surface2: #e6ecf0; --line: #d2dbe1;
+  --fg: #14212b; --muted: #546570; --accent: #23838a; --sleep: #4d5fc0;
+  --amber: #b06d12; --rose: #b8485e; --good: #2a8457; --warn: #a37a12; --bad: #b8443a;
+  --on-accent: #ffffff; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1060px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack-lg { display: flex; flex-direction: column; gap: 20px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.between { justify-content: space-between; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+.grid > *, .stack > * { min-width: 0; }
+.prose { max-width: 66ch; }
+
+header.top .wrap { padding-block: 18px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { flex: none; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: none; }
+nav.tabs .wrap::-webkit-scrollbar { display: none; }
+.tab { flex: none; font: inherit; font-size: 0.95rem; color: var(--muted); background: none; border: 1px solid transparent; padding: 7px 13px; border-radius: 999px; cursor: pointer; text-decoration: none; }
+.tab:hover { color: var(--fg); }
+.tab[aria-current="page"] { color: var(--fg); background: var(--surface2); border-color: var(--line); }
+main .wrap { padding-block: 20px 48px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.panel { background: var(--surface2); border-radius: 10px; padding: 12px 14px; }
+.banner { border: 1px dashed var(--accent); border-radius: var(--r); padding: 12px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+button, .btn { font: inherit; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); color: var(--fg); font-size: 0.95rem; text-decoration: none; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.btn.ghost { background: none; }
+.btn.sm { padding: 5px 10px; font-size: 0.85rem; border-radius: 8px; }
+.btn.danger { color: var(--bad); }
+.iconbtn { background: none; border: none; color: var(--muted); padding: 4px 8px; border-radius: 6px; font-size: 1.1rem; line-height: 1; }
+.iconbtn:hover { color: var(--bad); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.chip { font: inherit; font-size: 0.875rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip:hover { border-color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pill { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.g-strong { color: var(--good); } .g-moderate { color: var(--accent); } .g-limited { color: var(--warn); } .g-weak, .g-no { color: var(--bad); }
+
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; color: var(--muted); }
+input, select, textarea { font: inherit; font-size: 1rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+textarea { resize: vertical; }
+.fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+
+/* Tonight timeline */
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.timeline li { display: grid; grid-template-columns: 82px 18px 1fr; gap: 10px; align-items: start; padding: 7px 0; }
+.timeline .t { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.9rem; padding-top: 1px; }
+.timeline .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); margin-top: 5px; background: var(--bg); }
+.timeline li.done .dot { background: var(--muted); border-color: var(--muted); }
+.timeline li.done .what { color: var(--muted); }
+.timeline li.next .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.timeline li.next .t { color: var(--fg); font-weight: 700; }
+.timeline .what b { font-weight: 700; }
+
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat .v { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+
+/* Bars */
+.bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 150px; position: relative; }
+.bars .b { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.bars .fill { width: 100%; max-width: 34px; border-radius: 6px 6px 3px 3px; background: var(--sleep); min-height: 3px; }
+.bars .fill.short { background: var(--warn); }
+.bars .fill.vshort { background: var(--bad); }
+.bars .fill.none { background: var(--line); }
+.bars .lab { font-size: 0.75rem; color: var(--muted); }
+.bars .val { font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.target-line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--muted); pointer-events: none; }
+.target-line span { position: absolute; left: 0; top: -9px; background: var(--surface); padding-right: 4px; line-height: 1; font-size: 0.7rem; color: var(--muted); }
+
+/* Clock */
+.clockwrap { display: grid; gap: 20px; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: center; }
+@media (max-width: 760px) { .clockwrap { grid-template-columns: 1fr; } }
+.dial { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.legend li { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; }
+.sw { width: 14px; height: 14px; border-radius: 4px; }
+
+/* Calendar */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal .dow { font-size: 0.75rem; color: var(--muted); text-align: center; padding-bottom: 2px; }
+.cal button.day { aspect-ratio: 1 / 1.05; max-width: 100%; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--fg); padding: 5px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; font-size: 0.85rem; text-align: left; min-width: 0; }
+.cal button.day.out { opacity: 0.35; }
+.cal button.day.today { border-color: var(--accent); }
+.cal button.day[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cal .hrs { font-size: 0.72rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+.cal .marks { display: flex; gap: 3px; }
+.cal .mk { width: 6px; height: 6px; border-radius: 50%; }
+.cal .bar { width: 100%; height: 4px; border-radius: 2px; background: var(--line); }
+.q-good { background: var(--good); } .q-warn { background: var(--warn); } .q-bad { background: var(--bad); }
+
+/* Lists */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.list li:last-child { border-bottom: none; }
+.list .tm { width: 72px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.list .grow { flex: 1; min-width: 0; }
+.tag { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+.flag { border-left: 3px solid var(--warn); padding: 8px 12px; background: var(--surface2); border-radius: 0 8px 8px 0; font-size: 0.925rem; }
+.flag.bad { border-color: var(--bad); }
+.flag.good { border-color: var(--good); }
+
+details.item { border-top: 1px solid var(--line); padding: 12px 0; }
+details.item:first-of-type { border-top: none; }
+details.item summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+details.item summary::-webkit-details-marker { display: none; }
+details.item summary .nm { font-weight: 700; }
+details.item summary::after { content: "+"; color: var(--muted); font-size: 1.2rem; width: 16px; text-align: center; flex: none; }
+details.item[open] summary::after { content: "–"; }
+details.item .body { padding-top: 10px; display: grid; gap: 8px; }
+dl.facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 0.925rem; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; }
+@media (max-width: 480px) { dl.facts { grid-template-columns: 1fr; } dl.facts dd { margin-bottom: 6px; } }
+
+ul.tips { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.check input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--accent); }
+
+.ring { width: 120px; height: 120px; flex: none; }
+
+/* Sheet */
+.scrim { position: fixed; inset: 0; background: rgba(5, 10, 15, 0.6); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 18px 18px 0 0; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 20px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 640px) { .scrim { align-items: center; } .sheet { border-radius: 18px; } }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; z-index: 30; display: flex; gap: 14px; align-items: center; font-size: 0.925rem; max-width: calc(100% - 32px); }
+.toast button { background: none; border: none; color: inherit; font-weight: 700; text-decoration: underline; padding: 0; }
+
+footer .wrap { padding-block: 24px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+.chart { width: 100%; height: auto; display: block; }
+.chart text { fill: var(--muted); font-size: 12px; font-family: var(--font-body); }
+@media (prefers-reduced-motion: no-preference) { .fade { animation: fade 0.25s ease-out; } @keyframes fade { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: none; } } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M15 2 A13 13 0 0 1 26.3 21.5" fill="none" stroke="var(--sleep)" stroke-width="4" stroke-linecap="round"/><line x1="15" y1="15" x2="15" y2="6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+      <h1>Sleep Compass</h1>
+    </div>
+    <p class="muted small" id="nowline"></p>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" id="tabs"></div>
+</nav>
+<main><div class="wrap" id="view"></div></main>
+<footer><div class="wrap stack">
+  <p><b>Education, not medical advice.</b> Sleep Compass gives general information for adults. It does not diagnose or treat any condition. Talk with your doctor or pharmacist before starting, stopping or combining any medicine or supplement, and if you are pregnant, breastfeeding, under 18, or have a medical condition. In an emergency call 911. For a mental health crisis call or text 988.</p>
+  <p>Your entries are saved only in this browser on this device. Use Export on the Clock tab to keep a copy.</p>
+</div></footer>
+<div id="sheet-root"></div>
+<div id="toast-root"></div>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- helpers ---------- */
+var pad = function (n) { return String(n).padStart(2, "0"); };
+function dkey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function parseKey(k) { var p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(k, n) { var d = parseKey(k); d.setDate(d.getDate() + n); return dkey(d); }
+function todayKey() { return dkey(new Date()); }
+function toMin(s) { if (!s) return null; var p = s.split(":").map(Number); return p[0] * 60 + p[1]; }
+function norm(m) { return ((m % 1440) + 1440) % 1440; }
+function hhmm(m) { m = norm(Math.round(m)); return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function fmt(m) {
+  m = norm(Math.round(m)); var h = Math.floor(m / 60), mm = m % 60;
+  if (!S.settings.clock12) return pad(h) + ":" + pad(mm);
+  var ap = h < 12 ? "am" : "pm"; h = h % 12 || 12; return h + ":" + pad(mm) + " " + ap;
+}
+function dur(m) { m = Math.max(0, Math.round(m)); var h = Math.floor(m / 60), r = m % 60; if (!h) return r + "m"; return h + "h" + (r ? " " + pad(r) + "m" : ""); }
+function hrs1(m) { return (m / 60).toFixed(1); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function dayName(k, opts) { return parseKey(k).toLocaleDateString(undefined, opts || { weekday: "short", month: "short", day: "numeric" }); }
+function mean(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
+function sd(a) { if (a.length < 2) return 0; var m = mean(a); return Math.sqrt(mean(a.map(function (x) { return (x - m) * (x - m); }))); }
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- reference data ---------- */
+var AGE = {
+  teen: { label: "Teen (13–17)", min: 8, max: 10 },
+  adult: { label: "Adult (18–64)", min: 7, max: 9 },
+  older: { label: "Older adult (65+)", min: 7, max: 8 }
+};
+var CAFF = [
+  ["Brewed coffee, 8 oz", 95], ["Espresso, 1 shot", 63], ["Cold brew, 16 oz", 200], ["Instant coffee, 8 oz", 62],
+  ["Black tea, 8 oz", 47], ["Green tea, 8 oz", 28], ["Cola, 12 oz can", 34], ["Energy drink, 8.4 oz", 80],
+  ["Energy drink, 16 oz", 160], ["Pre-workout, 1 scoop", 200], ["Dark chocolate, 1 oz", 23], ["Decaf coffee, 8 oz", 2]
+];
+var ALC = [["Beer, 12 oz (5%)", 1], ["Wine, 5 oz (12%)", 1], ["Spirits, 1.5 oz", 1], ["Cocktail", 1.5], ["Craft beer, 16 oz (7%)", 1.9]];
+var MEALS = [["Light snack", "light"], ["Regular meal", "regular"], ["Large or rich meal", "large"], ["Spicy meal", "large"]];
+var EX_KINDS = ["Walk", "Run", "Cycling", "Strength", "Yoga or stretching", "Swimming", "Sport", "Other"];
+
+/* Medicines and supplements. grade: strong | moderate | limited | weak | no */
+var MEDS = [
+  { id: "cbti", cat: "therapy", name: "CBT for insomnia (CBT-I)", grade: "strong", gl: "First-line treatment",
+    what: "A structured program (usually 4–8 sessions, in person, by video or through an app) that retrains sleep habits and the worries that keep insomnia going. It includes stimulus control, a temporary sleep schedule, relaxation and changing unhelpful thoughts about sleep.",
+    dose: "Weekly sessions for 6–8 weeks. Benefits usually last after the program ends, which pills do not.",
+    timing: "Start any time. Ask your doctor for a referral or for a recommended digital CBT-I program.",
+    caution: "The sleep-schedule part can cause short-term daytime sleepiness. If you have bipolar disorder, epilepsy or a job where drowsiness is dangerous, do it with a clinician." },
+  { id: "light", cat: "therapy", name: "Bright light therapy", grade: "moderate", gl: "Good for body-clock problems",
+    what: "A 10,000-lux light box used in the morning to move a late body clock earlier. Helps delayed sleep phase, winter low mood and shift-work schedules.",
+    dose: "20–30 minutes at about arm's length, eyes open, not staring into it.",
+    timing: "Within an hour of waking. Using it in the evening shifts your clock later.",
+    caution: "Ask a doctor first if you have bipolar disorder, eye disease, or take medicines that make you sensitive to light." },
+
+  { id: "melatonin", cat: "supp", name: "Melatonin", grade: "moderate", gl: "Best for jet lag and timing",
+    what: "The body's darkness signal. Works best for shifting the body clock (jet lag, delayed sleep phase, shift work). For ordinary insomnia it helps people fall asleep only about 7–12 minutes faster on average.",
+    dose: "0.5–3 mg. Higher doses are not more effective and cause more grogginess.",
+    timing: "To shift your clock: 1–3 hours before your target bedtime. To help you fall asleep: 30–60 minutes before bed.",
+    caution: "Supplement content varies widely; tested US gummies held 74% to 347% of the labeled amount. Can cause headache, vivid dreams or morning grogginess. Interacts with blood thinners (warfarin), fluvoxamine, sedatives and some blood pressure and diabetes medicines. Ask a pediatrician before giving it to children.",
+    sedating: true },
+  { id: "magnesium", cat: "supp", name: "Magnesium", grade: "limited", gl: "Small studies",
+    what: "May help people who are low in magnesium, especially older adults. Studies are small and mixed. Glycinate is gentler on the stomach than oxide or citrate.",
+    dose: "200–350 mg of elemental magnesium (350 mg is the adult upper limit from supplements).",
+    timing: "Evening, with food.",
+    caution: "Can cause diarrhea. Avoid with kidney disease unless your doctor approves. Take 2–4 hours apart from thyroid medicine, some antibiotics (tetracyclines, quinolones) and osteoporosis drugs." },
+  { id: "glycine", cat: "supp", name: "Glycine", grade: "limited", gl: "Small studies",
+    what: "An amino acid that may lower core body temperature slightly. Small studies show better reported sleep quality and less next-day tiredness.",
+    dose: "3 g (about a level teaspoon of powder).",
+    timing: "About 1 hour before bed.",
+    caution: "Usually well tolerated. Avoid if you take clozapine." },
+  { id: "theanine", cat: "supp", name: "L-theanine", grade: "limited", gl: "Small studies",
+    what: "An amino acid from tea that promotes calm without sedation. May help when racing thoughts delay sleep.",
+    dose: "100–200 mg.",
+    timing: "30–60 minutes before bed.",
+    caution: "May lower blood pressure slightly. Often sold in blends; check every ingredient." },
+  { id: "ashwagandha", cat: "supp", name: "Ashwagandha", grade: "limited", gl: "Some trials, safety questions",
+    what: "An herbal extract with several small trials showing modest gains in sleep quality, mostly in people with stress or insomnia.",
+    dose: "300–600 mg of root extract in studies.",
+    timing: "Evening.",
+    caution: "Rare but serious liver injury has been reported. Avoid in pregnancy, thyroid disease, autoimmune disease and before surgery. It is restricted in some countries." },
+  { id: "valerian", cat: "supp", name: "Valerian root", grade: "weak", gl: "Inconsistent results",
+    what: "A traditional herbal sleep aid. Well-designed trials show little or no benefit, and US sleep medicine guidelines advise against it for insomnia.",
+    dose: "300–600 mg of extract in studies.",
+    timing: "30–120 minutes before bed.",
+    caution: "Can cause grogginess and, rarely, liver injury. Do not combine with alcohol or sedatives.", sedating: true },
+  { id: "chamomile", cat: "supp", name: "Chamomile", grade: "limited", gl: "Small studies",
+    what: "A mild herbal tea that may slightly improve sleep quality. A warm caffeine-free drink is also a useful wind-down cue.",
+    dose: "1 cup of tea, or 200–400 mg extract.",
+    timing: "30–60 minutes before bed. Keep the cup small if you wake to urinate.",
+    caution: "Avoid if allergic to ragweed, daisies or chrysanthemums. May interact with warfarin." },
+  { id: "lavender", cat: "supp", name: "Lavender", grade: "limited", gl: "Small studies",
+    what: "A standardized oral lavender oil capsule (studied as Silexan, 80 mg) eases anxiety and the sleep problems that come with it. Scent alone has small effects.",
+    dose: "80 mg standardized capsule; or a few drops of oil on a diffuser or pillow.",
+    timing: "Evening.",
+    caution: "Do not swallow essential oil except as a capsule made for that. Capsules can cause burping and stomach upset." },
+  { id: "tartcherry", cat: "supp", name: "Tart cherry juice", grade: "limited", gl: "Small studies",
+    what: "Contains small amounts of melatonin. A few small trials show slightly longer sleep.",
+    dose: "8 oz (240 ml) twice a day in studies.",
+    timing: "Morning and 1–2 hours before bed.",
+    caution: "Adds sugar and calories. Count it if you manage diabetes." },
+  { id: "cbd", cat: "supp", name: "CBD", grade: "weak", gl: "Not enough evidence",
+    what: "Research on CBD for sleep is limited and products are often mislabeled, some containing THC.",
+    dose: "No established dose for sleep.",
+    timing: "—",
+    caution: "Can raise liver enzymes and interacts with many medicines, including blood thinners and seizure medicines. May show up on drug tests.", sedating: true },
+  { id: "5htp", cat: "supp", name: "5-HTP or tryptophan", grade: "weak", gl: "Not enough evidence",
+    what: "Building blocks of serotonin and melatonin. Evidence for sleep is weak.",
+    dose: "—",
+    timing: "—",
+    caution: "Do not combine with antidepressants, triptans or tramadol because of the risk of serotonin syndrome." },
+
+  { id: "diphenhydramine", cat: "otc", name: "Diphenhydramine", brand: "Benadryl, ZzzQuil, most “PM” pain relievers", grade: "no", gl: "Not advised for regular use",
+    what: "An antihistamine that causes drowsiness. Tolerance builds within a few nights, and sleep quality is not improved. US sleep medicine guidelines advise against it for insomnia.",
+    dose: "Follow the label. Never take two products that both contain it (for example a “PM” pain reliever plus ZzzQuil).",
+    timing: "Only occasionally, with 7–8 hours available for sleep.",
+    caution: "Next-day grogginess, dry mouth, constipation, trouble urinating and confusion. Avoid if you are 65 or older, or have glaucoma, an enlarged prostate, or dementia. Do not combine with alcohol or other sedatives. Ask a doctor if sleeplessness lasts longer than 2 weeks.", sedating: true },
+  { id: "doxylamine", cat: "otc", name: "Doxylamine", brand: "Unisom SleepTabs, NyQuil", grade: "no", gl: "Not advised for regular use",
+    what: "A sedating antihistamine similar to diphenhydramine but longer-lasting, so next-day grogginess is more common.",
+    dose: "Follow the label.",
+    timing: "Only occasionally, with 7–8 hours available for sleep.",
+    caution: "Same cautions as diphenhydramine. Avoid at 65 or older. Do not drive if you feel drowsy the next morning.", sedating: true },
+
+  { id: "dora", cat: "rx", name: "Orexin receptor blockers", brand: "daridorexant, lemborexant, suvorexant", grade: "moderate", gl: "Prescription",
+    what: "Turn down the brain's wake signal. Help with falling and staying asleep, with low risk of dependence.",
+    dose: "Your prescriber sets the dose.",
+    timing: "Within 30 minutes of bed, with at least 7 hours available for sleep.",
+    caution: "Next-day sleepiness, vivid dreams. Not used in narcolepsy. Many interactions with medicines that block the liver enzyme CYP3A4 (for example some antifungals and antibiotics) and with grapefruit.", sedating: true },
+  { id: "zdrug", cat: "rx", name: "Z-drugs", brand: "zolpidem (Ambien), eszopiclone (Lunesta), zaleplon", grade: "moderate", gl: "Prescription, short-term",
+    what: "Effective for short-term insomnia, especially falling asleep.",
+    dose: "Your prescriber sets the dose. Women usually need a lower zolpidem dose.",
+    timing: "Right before bed, with 7–8 hours available.",
+    caution: "FDA boxed warning for complex sleep behaviors such as sleepwalking and sleep-driving. Risk of falls, memory gaps and next-morning impairment. Never combine with alcohol or opioids.", sedating: true },
+  { id: "doxepin", cat: "rx", name: "Low-dose doxepin", brand: "Silenor (3–6 mg)", grade: "moderate", gl: "Prescription",
+    what: "At very low doses it blocks histamine and helps people stay asleep, with few of the side effects seen at antidepressant doses.",
+    dose: "Your prescriber sets the dose.",
+    timing: "Within 30 minutes of bed, not within 3 hours of a meal.",
+    caution: "Next-day sleepiness. Not with MAO inhibitors. Caution with glaucoma and urinary retention.", sedating: true },
+  { id: "ramelteon", cat: "rx", name: "Ramelteon", brand: "Rozerem", grade: "limited", gl: "Prescription",
+    what: "Acts on melatonin receptors to help with falling asleep. No dependence.",
+    dose: "Your prescriber sets the dose.",
+    timing: "30 minutes before bed, not with a high-fat meal.",
+    caution: "Must not be taken with fluvoxamine. Dizziness, tiredness.", sedating: true },
+  { id: "benzo", cat: "rx", name: "Benzodiazepines", brand: "temazepam, triazolam, lorazepam", grade: "weak", gl: "Not a first choice",
+    what: "Older sedatives that work quickly but lose effect over time.",
+    dose: "Your prescriber sets the dose.",
+    timing: "—",
+    caution: "Dependence and withdrawal, falls, memory problems. FDA boxed warning: combining with opioids or alcohol can stop your breathing. Never stop suddenly after regular use.", sedating: true },
+  { id: "trazodone", cat: "rx", name: "Trazodone (off-label)", grade: "weak", gl: "Common but not recommended",
+    what: "An antidepressant often prescribed at low doses for sleep. US sleep medicine guidelines recommend against it for insomnia alone because evidence is weak.",
+    dose: "Your prescriber sets the dose.",
+    timing: "—",
+    caution: "Dizziness when standing, next-day grogginess, and rarely a painful prolonged erection (seek care).", sedating: true },
+  { id: "quetiapine", cat: "rx", name: "Sedating antipsychotics (off-label)", brand: "quetiapine (Seroquel)", grade: "no", gl: "Not advised for insomnia",
+    what: "Sometimes prescribed for sleep, but the risks outweigh the benefits when insomnia is the only problem.",
+    dose: "—", timing: "—",
+    caution: "Weight gain, higher blood sugar and cholesterol, restless legs.", sedating: true }
+];
+var DISRUPT = [
+  ["Caffeine", "Coffee, tea, cola, energy drinks, pre-workout and some pain relievers (Excedrin has 65 mg per tablet). Half of it is still in your body about 5 hours later."],
+  ["Nicotine", "A stimulant. Smoking, vaping or a patch left on overnight can cause light sleep and vivid dreams. Withdrawal also wakes you."],
+  ["Alcohol", "Speeds sleep onset, then breaks up the second half of the night and suppresses REM sleep. It also worsens snoring and sleep apnea."],
+  ["Decongestants", "Pseudoephedrine and phenylephrine (Sudafed and many “cold and sinus” products) are stimulants. Choose a daytime-only product or a saline rinse."],
+  ["Steroid pills", "Prednisone and similar medicines can cause insomnia. Ask if you can take your dose in the morning."],
+  ["Some antidepressants", "Fluoxetine, sertraline, venlafaxine, duloxetine and bupropion can be activating. Morning dosing often helps. Ask your prescriber before changing."],
+  ["Beta-blockers", "Metoprolol and propranolol can lower nighttime melatonin and cause vivid dreams."],
+  ["ADHD stimulants", "Long-acting doses taken late in the day delay sleep. Ask about timing or a shorter-acting form."],
+  ["Diuretics (water pills)", "Taken in the evening, they cause nighttime trips to the bathroom. Most are best taken in the morning."],
+  ["Opioid pain medicines", "Break up deep sleep and can worsen breathing pauses at night. Never combine with alcohol or sleep medicines."],
+  ["Cannabis", "May help sleep onset at first, but tolerance develops and stopping causes rebound insomnia and vivid dreams."],
+  ["Thyroid hormone", "Too high a dose causes restlessness and insomnia. A blood test can check your level."]
+];
+var CHECKS = [
+  "I wake up at about the same time every day, weekends included (within an hour).",
+  "I get outdoor light within an hour of waking.",
+  "I stop caffeine at least 8 hours before bed.",
+  "I avoid alcohol in the 3–4 hours before bed.",
+  "I finish large meals 2–3 hours before bed.",
+  "I'm physically active most days.",
+  "My bedroom is cool (60–67°F), dark and quiet.",
+  "I dim lights and put screens away about an hour before bed.",
+  "I have a relaxing 30–60 minute wind-down routine.",
+  "If I can't sleep after about 20 minutes, I get up until I feel sleepy.",
+  "My naps, if any, are under 30 minutes and before mid-afternoon.",
+  "I use my bed only for sleep and sex, not work or scrolling."
+];
+var STRETCHES = [
+  ["Slow breathing", "Lie on your back, one hand on your belly. Breathe in through your nose for 4 seconds and out slowly for 6. Let your belly rise and fall.", 60],
+  ["Knee to chest", "On your back, bring one knee gently toward your chest and hold behind the thigh. Switch sides halfway. Keep it comfortable.", 60],
+  ["Child's pose", "Kneel, sit back toward your heels and rest your forehead on the bed or a pillow, arms forward or by your sides.", 45],
+  ["Gentle knee rock", "On your back with knees bent and feet flat, let both knees sway a little to one side, then the other. Small, slow movements only.", 45],
+  ["Legs up the wall", "Lie near a wall or headboard with your legs resting up it, or rest your calves on pillows. Let your back relax into the bed.", 90]
+];
+
+/* ---------- state ---------- */
+var KEY = "sleepcompass.v1";
+var DEFAULTS = { settings: { wake: "06:30", hours: 8, age: "adult", clock12: true, halfLife: 5, threshold: 50, weekendWake: "07:30" }, days: {}, checklist: {}, sample: false };
+var S;
+function load() { try { var r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {} return null; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function day(k) { if (!S.days[k]) S.days[k] = { intake: [], exercise: [], supps: [] }; var d = S.days[k]; d.intake = d.intake || []; d.exercise = d.exercise || []; d.supps = d.supps || []; return d; }
+function peekDay(k) { return S.days[k] || { intake: [], exercise: [], supps: [] }; }
+
+function seedSample() {
+  var r = rng(20261128), t = todayKey();
+  for (var i = 1; i <= 24; i++) {
+    var k = addDays(t, -i), d = day(k), wd = parseKey(k).getDay();
+    var weekend = wd === 5 || wd === 6; // Fri/Sat night
+    var lateCaf = r() < 0.3, alcohol = r() < (weekend ? 0.6 : 0.15), ex = r() < 0.55;
+    d.intake.push({ id: uid(), t: "07:" + pad(10 + Math.floor(r() * 30)), type: "caffeine", item: "Brewed coffee, 8 oz", mg: 95 });
+    if (r() < 0.5) d.intake.push({ id: uid(), t: "13:" + pad(Math.floor(r() * 50)), type: "caffeine", item: "Black tea, 8 oz", mg: 47 });
+    if (lateCaf) d.intake.push({ id: uid(), t: "16:" + pad(Math.floor(r() * 50)), type: "caffeine", item: r() < 0.5 ? "Cold brew, 16 oz" : "Energy drink, 8.4 oz", mg: r() < 0.5 ? 200 : 80 });
+    d.intake.push({ id: uid(), t: "12:30", type: "meal", item: "Regular meal", size: "regular" });
+    var dinnerLate = r() < 0.25;
+    d.intake.push({ id: uid(), t: dinnerLate ? "21:15" : "18:" + pad(30 + Math.floor(r() * 25)), type: "meal", item: dinnerLate ? "Large or rich meal" : "Regular meal", size: dinnerLate ? "large" : "regular" });
+    if (alcohol) d.intake.push({ id: uid(), t: "21:" + pad(Math.floor(r() * 40)), type: "alcohol", item: "Wine, 5 oz (12%)", drinks: 2 });
+    if (ex) {
+      var vig = r() < 0.35;
+      d.exercise.push({ id: uid(), t: vig ? "06:50" : "17:45", kind: vig ? "Run" : (r() < 0.4 ? "Strength" : "Walk"), minutes: vig ? 30 : 35 + Math.floor(r() * 20), intensity: vig ? "vigorous" : "moderate" });
+    }
+    if (r() < 0.4) d.supps.push({ id: uid(), t: "21:30", name: "Magnesium", dose: "200 mg" });
+    var bed = 22 * 60 + 45 + Math.round((r() - 0.5) * 60) + (weekend ? 50 : 0) + (lateCaf ? 20 : 0);
+    var wake = (weekend ? 7 * 60 + 40 : 6 * 60 + 30) + Math.round((r() - 0.5) * 25);
+    var lat = 10 + Math.round(r() * 12) + (lateCaf ? 25 : 0);
+    var waso = 5 + Math.round(r() * 15) + (alcohol ? 35 : 0) + (dinnerLate ? 15 : 0);
+    var q = 4 - (lateCaf ? 1 : 0) - (alcohol ? 1 : 0) - (dinnerLate ? 1 : 0) + (ex && r() < 0.6 ? 1 : 0);
+    d.night = { bed: hhmm(bed), wake: hhmm(wake), latency: lat, waso: waso, quality: Math.max(1, Math.min(5, q)), nap: r() < 0.12 ? 20 : 0, notes: "" };
+  }
+  var td = day(t);
+  td.intake.push({ id: uid(), t: "07:20", type: "caffeine", item: "Brewed coffee, 8 oz", mg: 95 });
+  td.intake.push({ id: uid(), t: "13:05", type: "caffeine", item: "Black tea, 8 oz", mg: 47 });
+  S.sample = true;
+}
+
+S = load();
+if (!S) { S = JSON.parse(JSON.stringify(DEFAULTS)); seedSample(); save(); }
+S.settings = Object.assign({}, DEFAULTS.settings, S.settings || {});
+S.days = S.days || {}; S.checklist = S.checklist || {};
+
+/* ---------- sleep plan math ---------- */
+var LATENCY = 15;
+function plan() {
+  var s = S.settings, wake = toMin(s.wake), need = Math.round(s.hours * 60);
+  var bed = norm(wake - need - LATENCY);
+  return { wake: wake, need: need, bed: bed, windDown: norm(bed - 60), caffeine: norm(bed - 480), alcohol: norm(bed - 240),
+    meal: norm(bed - 180), vigorous: norm(bed - 90), lightEnd: norm(wake + 60), napLatest: norm(wake + 420) };
+}
+/* Absolute-minute schedule for the cycle that contains now (cycle starts at wake time). */
+function cycle() {
+  var p = plan(), n = nowMin(), W = p.wake, nowAbs = n < W ? n + 1440 : n;
+  var key = n < W ? addDays(todayKey(), -1) : todayKey();
+  var bedAbs = W + 1440 - p.need - LATENCY;
+  return { p: p, key: key, nowAbs: nowAbs, W: W, bedAbs: bedAbs,
+    events: [
+      { at: W, label: "Wake up", hint: "Same time every day anchors your body clock." },
+      { at: W + 5, label: "Get outdoor light", hint: "10–30 minutes outside, even if it's cloudy.", end: W + 60 },
+      { at: W + 420, label: "Latest nap start", hint: "Keep any nap to 10–30 minutes." },
+      { at: bedAbs - 480, label: "Caffeine cutoff", hint: "Switch to decaf or herbal tea." },
+      { at: bedAbs - 240, label: "Last alcohol", hint: "Alcohol fragments the second half of the night." },
+      { at: bedAbs - 180, label: "Finish large meals", hint: "A light snack later is fine if you're hungry." },
+      { at: bedAbs - 90, label: "Finish hard exercise", hint: "Gentle stretching is fine closer to bed." },
+      { at: bedAbs - 60, label: "Start winding down", hint: "Dim lights, screens away, warm shower, read." },
+      { at: bedAbs, label: "Lights out", hint: "Get into bed. Plan " + dur(p.need) + " asleep." },
+      { at: W + 1440, label: "Wake up", hint: "Tomorrow." }
+    ] };
+}
+function bedAbsFor(night) { var b = toMin(night.bed); return b < 720 ? b + 1440 : b; }
+function nightStats(n) {
+  if (!n || !n.bed || !n.wake) return null;
+  var tib = norm(toMin(n.wake) - toMin(n.bed)); if (tib === 0) tib = 1440;
+  var asleep = Math.max(0, tib - (+n.latency || 0) - (+n.waso || 0));
+  return { tib: tib, asleep: asleep, eff: tib ? asleep / tib : 0 };
+}
+function caffeineCurve(k, x) {
+  var hl = (+S.settings.halfLife || 5) * 60, total = 0;
+  [addDays(k, -1), k].forEach(function (kk, idx) {
+    peekDay(kk).intake.forEach(function (e) {
+      if (e.type !== "caffeine") return;
+      var t = toMin(e.t) + (idx === 0 ? -1440 : 0);
+      if (x >= t) total += (+e.mg || 0) * Math.pow(0.5, (x - t) / hl);
+    });
+  });
+  return total;
+}
+function plannedBedAbs(k) { var n = peekDay(k).night; if (n && n.bed) return bedAbsFor(n); var b = plan().bed; return b < 720 ? b + 1440 : b; }
+function dayTotals(k) {
+  var d = peekDay(k), caf = 0, lastCaf = null, drinks = 0, lastAlc = null, lastMeal = null, lastLarge = null;
+  d.intake.forEach(function (e) {
+    var m = toMin(e.t); if (m < 240) m += 1440; // after-midnight entries belong to the evening
+    if (e.type === "caffeine") { caf += +e.mg || 0; lastCaf = Math.max(lastCaf == null ? -1 : lastCaf, m); }
+    if (e.type === "alcohol") { drinks += +e.drinks || 0; lastAlc = Math.max(lastAlc == null ? -1 : lastAlc, m); }
+    if (e.type === "meal") { lastMeal = Math.max(lastMeal == null ? -1 : lastMeal, m); if (e.size === "large") lastLarge = Math.max(lastLarge == null ? -1 : lastLarge, m); }
+  });
+  var exMin = 0, modEq = 0, strength = 0, lastVig = null;
+  d.exercise.forEach(function (e) {
+    var mm = +e.minutes || 0; exMin += mm;
+    if (e.intensity === "moderate") modEq += mm;
+    if (e.intensity === "vigorous") { modEq += mm * 2; var end = toMin(e.t) + mm; lastVig = Math.max(lastVig == null ? -1 : lastVig, end); }
+    if (e.kind === "Strength") strength++;
+  });
+  var bedAbs = plannedBedAbs(k);
+  return { caf: caf, lastCaf: lastCaf, drinks: drinks, lastAlc: lastAlc, lastMeal: lastMeal, lastLarge: lastLarge, exMin: exMin, modEq: modEq, strength: strength, lastVig: lastVig,
+    bedAbs: bedAbs, cafAtBed: caffeineCurve(k, bedAbs),
+    lateCaf: lastCaf != null && lastCaf > bedAbs - 480, lateAlc: lastAlc != null && lastAlc > bedAbs - 240,
+    lateMeal: lastLarge != null && lastLarge > bedAbs - 180, lateVig: lastVig != null && lastVig > bedAbs - 90 };
+}
+function safetyFlags(k) {
+  var d = peekDay(k), t = dayTotals(k), f = [];
+  var sed = d.supps.filter(function (s) { var m = MEDS.find(function (x) { return x.name === s.name; }); return m && m.sedating; });
+  if (sed.length && t.drinks > 0) f.push(["bad", "You logged alcohol and a sedating product (" + esc(sed.map(function (s) { return s.name; }).join(", ")) + ") on the same day. Alcohol increases their effects and can slow breathing."]);
+  var anti = d.supps.filter(function (s) { return s.name === "Diphenhydramine" || s.name === "Doxylamine"; });
+  if (anti.length > 1) f.push(["bad", "More than one sedating antihistamine is logged. Check labels; many “PM” and cold products contain the same ingredient."]);
+  if (t.caf > 400) f.push(["bad", "Caffeine total is " + Math.round(t.caf) + " mg, above the 400 mg daily limit for most healthy adults (200 mg in pregnancy)."]);
+  return f;
+}
+
+/* ---------- routing ---------- */
+var ROUTES = [["today", "Tonight"], ["clock", "Sleep clock"], ["calendar", "Calendar"], ["diet", "Diet"], ["exercise", "Exercise"], ["meds", "Drugs & supplements"], ["guide", "Guide"]];
+var UI = { calMonth: todayKey().slice(0, 7), sel: addDays(todayKey(), -1), dietDay: todayKey(), medCat: "all", medQ: "" };
+function route() { var h = (location.hash || "").slice(1); return ROUTES.some(function (r) { return r[0] === h; }) ? h : "today"; }
+function renderTabs() {
+  var cur = route();
+  document.getElementById("tabs").innerHTML = ROUTES.map(function (r) {
+    return '<a class="tab" href="#' + r[0] + '"' + (r[0] === cur ? ' aria-current="page"' : "") + ">" + r[1] + "</a>";
+  }).join("");
+}
+function render() {
+  renderTabs();
+  var v = document.getElementById("view"), r = route();
+  var html = sampleBanner() + ({ today: vToday, clock: vClock, calendar: vCalendar, diet: vDiet, exercise: vExercise, meds: vMeds, guide: vGuide }[r])();
+  v.innerHTML = '<div class="stack-lg fade">' + html + "</div>";
+  document.getElementById("nowline").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + " · " + fmt(nowMin());
+}
+function sampleBanner() {
+  if (!S.sample) return "";
+  return '<div class="banner"><p class="small"><b>You are looking at sample data</b> so you can see how the trackers work. Clear it when you are ready to log your own nights.</p><button class="btn sm" data-act="clear-sample">Clear sample data</button></div>';
+}
+
+/* ---------- views ---------- */
+function vToday() {
+  var c = cycle(), p = c.p, nextIdx = c.events.findIndex(function (e) { return e.at > c.nowAbs; });
+  var next = c.events[nextIdx];
+  var mins = next ? next.at - c.nowAbs : 0;
+  var tl = c.events.slice(1).map(function (e, i) {
+    var idx = i + 1, cls = e.at <= c.nowAbs ? "done" : (idx === nextIdx ? "next" : "");
+    return '<li class="' + cls + '"><span class="t">' + fmt(e.at) + '</span><span class="dot"></span><span class="what"><b>' + e.label + '</b><br><span class="small muted">' + e.hint + "</span></span></li>";
+  }).join("");
+  var tt = dayTotals(c.key), cafNow = caffeineCurve(c.key, c.nowAbs);
+  var lastKey = addDays(c.key, -1), ln = peekDay(lastKey).night, ls = nightStats(ln);
+
+  var last = ls ? '<div class="stats"><div class="stat"><span class="eyebrow">Asleep</span><span class="v">' + dur(ls.asleep) + '</span></div><div class="stat"><span class="eyebrow">In bed</span><span class="v">' + fmt(toMin(ln.bed)) + '</span><span class="small muted num">to ' + fmt(toMin(ln.wake)) + '</span></div><div class="stat"><span class="eyebrow">Efficiency</span><span class="v">' + Math.round(ls.eff * 100) + '%</span><span class="small muted">85% or more is healthy</span></div><div class="stat"><span class="eyebrow">Quality</span><span class="v">' + ln.quality + '/5</span></div></div><div class="row"><button class="btn sm" data-act="night" data-k="' + lastKey + '">Edit</button></div>'
+    : '<p class="muted">Nothing logged for the night of ' + dayName(lastKey) + '.</p><div class="row"><button class="btn primary" data-act="night" data-k="' + lastKey + '">Log last night</button></div>';
+
+  return '<section class="grid">' +
+    '<div class="card"><div class="row between"><div class="stack" style="gap:2px"><span class="eyebrow">' + (next ? "Next" : "Tonight") + '</span><h2>' + (next ? next.label + ' in ' + dur(mins) : "") + '</h2></div><a class="btn sm ghost" href="#clock">Change times</a></div>' +
+    '<ul class="timeline">' + tl + '</ul></div>' +
+    '<div class="stack">' +
+      '<div class="card"><span class="eyebrow">Last night · ' + dayName(lastKey) + '</span>' + last + '</div>' +
+      '<div class="card"><span class="eyebrow">Today so far</span><div class="stats">' +
+        '<div class="stat"><span class="eyebrow">Caffeine now</span><span class="v" style="color:var(--amber)">' + Math.round(cafNow) + ' mg</span><span class="small muted">' + Math.round(tt.caf) + ' mg taken today</span></div>' +
+        '<div class="stat"><span class="eyebrow">Left at bedtime</span><span class="v">' + Math.round(tt.cafAtBed) + ' mg</span><span class="small ' + (tt.cafAtBed > S.settings.threshold ? 'g-limited' : 'muted') + '">' + (tt.cafAtBed > S.settings.threshold ? "Above the " + S.settings.threshold + " mg rule of thumb" : "Under " + S.settings.threshold + " mg rule of thumb") + '</span></div>' +
+        '<div class="stat"><span class="eyebrow">Moved</span><span class="v">' + tt.exMin + ' min</span><span class="small muted">' + (tt.drinks ? tt.drinks + " drink" + (tt.drinks === 1 ? "" : "s") : "No alcohol") + '</span></div>' +
+      '</div><div class="row">' +
+        '<button class="btn sm" data-act="add-caffeine" data-k="' + c.key + '">+ Caffeine</button>' +
+        '<button class="btn sm" data-act="add-alcohol" data-k="' + c.key + '">+ Alcohol</button>' +
+        '<button class="btn sm" data-act="add-meal" data-k="' + c.key + '">+ Meal</button>' +
+        '<button class="btn sm" data-act="add-exercise" data-k="' + c.key + '">+ Exercise</button>' +
+        '<button class="btn sm" data-act="add-supp" data-k="' + c.key + '">+ Supplement or medicine</button>' +
+      '</div>' + safetyFlags(c.key).map(function (f) { return '<p class="flag ' + f[0] + '">' + f[1] + "</p>"; }).join("") + '</div>' +
+    '</div></section>' +
+    '<section class="grid"><div class="card"><div class="row between"><h3>Last 7 nights</h3><span class="small muted">Target ' + dur(p.need) + ' asleep</span></div>' + weekBars(lastKey) + '</div>' +
+    '<div class="card"><h3>What your log shows</h3>' + insights() + '</div></section>';
+}
+function weekBars(endKey) {
+  var need = plan().need, maxH = Math.max(need + 90, 600), out = "";
+  for (var i = 6; i >= 0; i--) {
+    var k = addDays(endKey, -i), st = nightStats(peekDay(k).night);
+    var h = st ? st.asleep : 0, cls = !st ? "none" : (h >= need - 30 ? "" : h >= need - 90 ? "short" : "vshort");
+    out += '<div class="b"><span class="val">' + (st ? hrs1(h) : "–") + '</span><div class="fill ' + cls + '" style="height:' + (st ? Math.max(4, h / maxH * 110) : 3) + 'px" title="' + dayName(k) + '"></div><span class="lab">' + parseKey(k).toLocaleDateString(undefined, { weekday: "narrow" }) + "</span></div>";
+  }
+  var y = 150 - 18 - (need / maxH * 110);
+  return '<div class="bars">' + out + '<div class="target-line" style="top:' + y + 'px"><span>' + hrs1(need) + ' h</span></div></div>';
+}
+function collectNights(n) {
+  var out = [], end = addDays(todayKey(), -1);
+  for (var i = 0; i < n; i++) { var k = addDays(end, -i), d = peekDay(k), st = nightStats(d.night); if (st) out.push({ k: k, n: d.night, st: st, t: dayTotals(k) }); }
+  return out;
+}
+function compare(nights, pred, label, goodWhenFalse) {
+  var a = nights.filter(pred), b = nights.filter(function (x) { return !pred(x); });
+  if (a.length < 2 || b.length < 2) return null;
+  var qa = mean(a.map(function (x) { return +x.n.quality; })), qb = mean(b.map(function (x) { return +x.n.quality; }));
+  var sa = mean(a.map(function (x) { return x.st.asleep; })), sb = mean(b.map(function (x) { return x.st.asleep; }));
+  var diffQ = qa - qb, diffS = sa - sb;
+  if (Math.abs(diffQ) < 0.3 && Math.abs(diffS) < 15) return null;
+  var worse = diffQ < 0;
+  return '<p class="flag ' + (worse === !!goodWhenFalse ? "bad" : "good") + '">On ' + a.length + ' nights ' + label + ', quality averaged <b>' + qa.toFixed(1) + '</b> vs <b>' + qb.toFixed(1) + '</b> otherwise, and you slept ' + (diffS >= 0 ? dur(diffS) + " more" : dur(-diffS) + " less") + '.</p>';
+}
+function insights() {
+  var ns = collectNights(28);
+  if (ns.length < 5) return '<p class="muted">Log at least 5 nights to see patterns between your habits and your sleep.</p>';
+  var avg = mean(ns.slice(0, 7).map(function (x) { return x.st.asleep; }));
+  var bedOffsets = ns.slice(0, 14).map(function (x) { return norm(toMin(x.n.bed) - 18 * 60); });
+  var wakeOffsets = ns.slice(0, 14).map(function (x) { return toMin(x.n.wake); });
+  var eff = mean(ns.slice(0, 7).map(function (x) { return x.st.eff; }));
+  var out = '<div class="stats"><div class="stat"><span class="eyebrow">7-night average</span><span class="v">' + dur(avg) + '</span></div><div class="stat"><span class="eyebrow">Bedtime spread</span><span class="v">±' + Math.round(sd(bedOffsets)) + ' min</span></div><div class="stat"><span class="eyebrow">Wake spread</span><span class="v">±' + Math.round(sd(wakeOffsets)) + ' min</span></div><div class="stat"><span class="eyebrow">Efficiency</span><span class="v">' + Math.round(eff * 100) + '%</span></div></div>';
+  var lines = [
+    compare(ns, function (x) { return x.t.lateCaf; }, "with caffeine after your cutoff", true),
+    compare(ns, function (x) { return x.t.drinks > 0; }, "with alcohol", true),
+    compare(ns, function (x) { return x.t.lateMeal; }, "with a large meal close to bed", true),
+    compare(ns, function (x) { return x.t.modEq >= 20; }, "after 20+ minutes of exercise", false)
+  ].filter(Boolean);
+  if (sd(wakeOffsets) > 45) lines.push('<p class="flag">Your wake time varies by more than 45 minutes. A fixed wake time, even on weekends, is the single strongest anchor for your body clock.</p>');
+  if (avg < plan().need - 45) lines.push('<p class="flag">You are averaging ' + dur(plan().need - avg) + ' less than your target. Try moving lights-out 15 minutes earlier each week.</p>');
+  return out + (lines.length ? lines.join("") : '<p class="muted small">No strong patterns yet. Keep logging.</p>') + '<p class="small muted">These are patterns in your own log, not proof of cause.</p>';
+}
+
+/* Clock */
+var C = 170;
+function pt(r, m) { var a = (m / 1440) * 2 * Math.PI - Math.PI / 2; return (C + r * Math.cos(a)).toFixed(2) + " " + (C + r * Math.sin(a)).toFixed(2); }
+function arc(r, a0, a1) { var d = norm(a1 - a0); if (d === 0) d = 1439; return "M" + pt(r, a0) + " A" + r + " " + r + " 0 " + (d > 720 ? 1 : 0) + " 1 " + pt(r, a0 + d); }
+function dialSVG() {
+  var p = plan(), n = nowMin(), s = "";
+  var rings = [
+    [128, 22, "var(--sleep)", p.windDown, p.bed, 0.35], [128, 22, "var(--sleep)", p.bed, p.wake, 1],
+    [102, 7, "var(--amber)", p.caffeine, p.wake, 0.9], [90, 7, "var(--rose)", p.alcohol, p.wake, 0.9],
+    [78, 7, "var(--fg)", p.meal, p.bed, 0.45], [66, 7, "var(--accent)", p.wake, p.lightEnd, 1], [66, 7, "var(--good)", p.lightEnd, p.vigorous, 0.35]
+  ];
+  [128, 102, 90, 78, 66].forEach(function (r, i) { s += '<circle cx="' + C + '" cy="' + C + '" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="' + (i ? 7 : 22) + '" opacity="0.6"/>'; });
+  rings.forEach(function (g) { s += '<path d="' + arc(g[0], g[3], g[4]) + '" fill="none" stroke="' + g[2] + '" stroke-width="' + g[1] + '" opacity="' + g[5] + '" stroke-linecap="butt"/>'; });
+  for (var h = 0; h < 24; h++) {
+    var m = h * 60, major = h % 3 === 0;
+    var a = (m / 1440) * 2 * Math.PI - Math.PI / 2, r1 = 141, r2 = major ? 147 : 144;
+    s += '<line x1="' + (C + r1 * Math.cos(a)).toFixed(1) + '" y1="' + (C + r1 * Math.sin(a)).toFixed(1) + '" x2="' + (C + r2 * Math.cos(a)).toFixed(1) + '" y2="' + (C + r2 * Math.sin(a)).toFixed(1) + '" stroke="var(--muted)" stroke-width="' + (major ? 1.5 : 1) + '"/>';
+    if (major) {
+      var lab = S.settings.clock12 ? (h === 0 ? "12a" : h === 12 ? "12p" : (h % 12) + (h < 12 ? "a" : "p")) : pad(h);
+      s += '<text x="' + (C + 158 * Math.cos(a)).toFixed(1) + '" y="' + (C + 158 * Math.sin(a) + 4).toFixed(1) + '" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--font-body)">' + lab + "</text>";
+    }
+  }
+  var a2 = (n / 1440) * 2 * Math.PI - Math.PI / 2;
+  s += '<line x1="' + C + '" y1="' + C + '" x2="' + (C + 140 * Math.cos(a2)).toFixed(1) + '" y2="' + (C + 140 * Math.sin(a2)).toFixed(1) + '" stroke="var(--fg)" stroke-width="2" stroke-linecap="round" opacity="0.85"/>';
+  s += '<circle cx="' + C + '" cy="' + C + '" r="52" fill="var(--surface)"/>';
+  s += '<circle cx="' + (C + 140 * Math.cos(a2)).toFixed(1) + '" cy="' + (C + 140 * Math.sin(a2)).toFixed(1) + '" r="4.5" fill="var(--fg)"/>';
+  s += '<text x="' + C + '" y="' + (C - 12) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-body)" letter-spacing="1">LIGHTS OUT</text>';
+  s += '<text x="' + C + '" y="' + (C + 8) + '" text-anchor="middle" font-size="19" font-weight="700" fill="var(--fg)" font-family="var(--font-display)">' + fmt(p.bed) + "</text>";
+  s += '<text x="' + C + '" y="' + (C + 27) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-body)">wake ' + fmt(p.wake) + "</text>";
+  return '<svg class="dial" viewBox="0 0 340 340" role="img" aria-label="24-hour sleep clock. Lights out ' + fmt(p.bed) + ", wake " + fmt(p.wake) + '.">' + s + "</svg>";
+}
+function vClock() {
+  var p = plan(), s = S.settings, ag = AGE[s.age];
+  var legend = [
+    ["var(--sleep)", 1, "Sleep window", fmt(p.bed) + " – " + fmt(p.wake)],
+    ["var(--sleep)", 0.35, "Wind-down: dim lights, no screens", fmt(p.windDown)],
+    ["var(--amber)", 0.9, "Caffeine-free (8 h before bed)", "from " + fmt(p.caffeine)],
+    ["var(--rose)", 0.9, "Alcohol-free (4 h before bed)", "from " + fmt(p.alcohol)],
+    ["var(--fg)", 0.45, "No large meals (3 h before bed)", "from " + fmt(p.meal)],
+    ["var(--accent)", 1, "Morning outdoor light", fmt(p.wake) + " – " + fmt(p.lightEnd)],
+    ["var(--good)", 0.35, "Good window for exercise", "until " + fmt(p.vigorous)]
+  ].map(function (l) { return '<li><span class="sw" style="background:' + l[0] + ';opacity:' + l[1] + '"></span><span>' + l[2] + '</span><span class="num small muted">' + l[3] + "</span></li>"; }).join("");
+  var wake = p.wake;
+  var cyc = [6, 5, 4].map(function (c) { return '<div class="panel stack" style="gap:2px"><span class="eyebrow">' + c + ' cycles · ' + dur(c * 90) + '</span><span class="v num" style="font-family:var(--font-display);font-size:1.3rem;font-weight:700">' + fmt(wake - c * 90 - LATENCY) + '</span></div>'; }).join("");
+  var nowN = nowMin();
+  var cycNow = [4, 5, 6].map(function (c) { return '<div class="panel stack" style="gap:2px"><span class="eyebrow">' + c + ' cycles</span><span class="num" style="font-family:var(--font-display);font-size:1.3rem;font-weight:700">' + fmt(nowN + LATENCY + c * 90) + '</span></div>'; }).join("");
+  var warn = (s.hours < ag.min || s.hours > ag.max) ? '<p class="flag">Most ' + ag.label.toLowerCase().replace(/ \(.*\)/, "") + 's need ' + ag.min + "–" + ag.max + " hours. Your target is outside that range.</p>" : "";
+  var drift = Math.abs(toMin(s.weekendWake) - toMin(s.wake));
+  var driftMsg = drift > 60 ? '<p class="flag">Your weekend wake time is ' + dur(drift) + ' off your weekday time. Shifts over an hour act like flying across time zones (“social jet lag”) and make Sunday night harder.</p>' : '<p class="flag good">Your weekend wake time is within an hour of your weekday time.</p>';
+  var hoursOpts = ""; for (var h = 5; h <= 11; h += 0.5) hoursOpts += '<option value="' + h + '"' + (h === +s.hours ? " selected" : "") + ">" + h + " hours</option>";
+
+  return '<section class="card"><div class="clockwrap">' + dialSVG() + '<div class="stack"><span class="eyebrow">Your 24-hour plan</span><h2>Lights out at ' + fmt(p.bed) + ' to wake at ' + fmt(p.wake) + '</h2><p class="muted small">Built from your wake time and sleep target, allowing ' + LATENCY + ' minutes to fall asleep. The hand shows the time now.</p><ul class="legend">' + legend + '</ul></div></div></section>' +
+    '<section class="grid">' +
+    '<form class="card" data-form="settings"><h3>Your schedule</h3><div class="fields">' +
+      '<label class="field">Weekday wake time<input type="time" id="set-wake" name="wake" value="' + s.wake + '" required></label>' +
+      '<label class="field">Weekend wake time<input type="time" id="set-wwake" name="weekendWake" value="' + s.weekendWake + '"></label>' +
+      '<label class="field">Sleep target<select id="set-hours" name="hours">' + hoursOpts + '</select></label>' +
+      '<label class="field">Age group<select id="set-age" name="age">' + Object.keys(AGE).map(function (k) { return '<option value="' + k + '"' + (k === s.age ? " selected" : "") + ">" + AGE[k].label + "</option>"; }).join("") + '</select></label>' +
+      '<label class="field">Clock format<select id="set-clock" name="clock12"><option value="1"' + (s.clock12 ? " selected" : "") + '>12-hour</option><option value="0"' + (!s.clock12 ? " selected" : "") + '>24-hour</option></select></label>' +
+      '<label class="field">Caffeine half-life<select id="set-hl" name="halfLife">' + [3, 4, 5, 6, 8].map(function (x) { return '<option value="' + x + '"' + (x === +s.halfLife ? " selected" : "") + ">" + x + " hours" + (x === 5 ? " (typical)" : x === 8 ? " (pregnancy, some medicines)" : "") + "</option>"; }).join("") + '</select></label>' +
+    '</div>' + warn + driftMsg + '<div class="row"><button class="btn primary" type="submit">Save schedule</button></div></form>' +
+    '<div class="card"><h3>Sleep cycle calculator</h3><p class="small muted">Sleep runs in cycles of roughly 90 minutes (anywhere from 80 to 120). Waking at the end of a cycle can feel easier. Treat these as estimates, and favor getting enough total sleep.</p>' +
+      '<span class="eyebrow">To wake at ' + fmt(wake) + ', be in bed by</span><div class="stats">' + cyc + '</div>' +
+      '<span class="eyebrow">If you go to bed now, wake at</span><div class="stats">' + cycNow + '</div></div>' +
+    '</section>' +
+    '<section class="card"><h3>Your data</h3><p class="small muted">Everything is stored in this browser only. Copy an export to keep a backup or move to another device, then paste it into Import there.</p>' +
+      '<div class="row"><button class="btn" data-act="export">Export</button><button class="btn" data-act="import">Import</button><button class="btn danger" data-act="wipe">Delete all data</button></div><div id="data-io"></div></section>';
+}
+
+/* Calendar */
+function vCalendar() {
+  var ym = UI.calMonth.split("-").map(Number), first = new Date(ym[0], ym[1] - 1, 1), start = new Date(first);
+  start.setDate(1 - first.getDay());
+  var tk = todayKey(), need = plan().need, cells = "", monthNights = [];
+  ["S", "M", "T", "W", "T", "F", "S"].forEach(function (d) { cells += '<div class="dow">' + d + "</div>"; });
+  var ncells = Math.ceil((first.getDay() + new Date(ym[0], ym[1], 0).getDate()) / 7) * 7;
+  for (var i = 0; i < ncells; i++) {
+    var d = new Date(start); d.setDate(start.getDate() + i);
+    var k = dkey(d), dd = peekDay(k), st = nightStats(dd.night), out = d.getMonth() !== ym[1] - 1;
+    if (!out && st) monthNights.push({ st: st, q: +dd.night.quality, t: dayTotals(k) });
+    var cls = st ? (st.asleep >= need - 30 ? "q-good" : st.asleep >= need - 90 ? "q-warn" : "q-bad") : "";
+    var t = st ? dayTotals(k) : null, marks = "";
+    if (t) {
+      if (t.lateCaf) marks += '<span class="mk" style="background:var(--amber)" title="Late caffeine"></span>';
+      if (t.drinks) marks += '<span class="mk" style="background:var(--rose)" title="Alcohol"></span>';
+      if (t.modEq >= 20) marks += '<span class="mk" style="background:var(--good)" title="Exercise"></span>';
+    }
+    cells += '<button class="day' + (out ? " out" : "") + (k === tk ? " today" : "") + '" data-act="sel-day" data-k="' + k + '" aria-pressed="' + (k === UI.sel) + '" aria-label="' + dayName(k, { weekday: "long", month: "long", day: "numeric" }) + (st ? ", " + dur(st.asleep) + " asleep" : "") + '">' +
+      '<span class="num">' + d.getDate() + '</span>' + (st ? '<span class="hrs">' + hrs1(st.asleep) + 'h</span>' : '<span></span>') + '<span class="marks">' + marks + '</span><span class="bar ' + cls + '"></span></button>';
+  }
+  var title = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  var mstats = monthNights.length ? '<div class="stats"><div class="stat"><span class="eyebrow">Nights logged</span><span class="v">' + monthNights.length + '</span></div><div class="stat"><span class="eyebrow">Average asleep</span><span class="v">' + dur(mean(monthNights.map(function (x) { return x.st.asleep; }))) + '</span></div><div class="stat"><span class="eyebrow">Average quality</span><span class="v">' + mean(monthNights.map(function (x) { return x.q; })).toFixed(1) + '/5</span></div><div class="stat"><span class="eyebrow">On target</span><span class="v">' + monthNights.filter(function (x) { return x.st.asleep >= need - 30; }).length + '</span></div></div>' : '<p class="muted small">No nights logged this month yet.</p>';
+  return '<section class="grid"><div class="card"><div class="row between"><button class="btn sm" data-act="month" data-d="-1" aria-label="Previous month">‹</button><h2>' + title + '</h2><button class="btn sm" data-act="month" data-d="1" aria-label="Next month">›</button></div>' +
+    '<div class="cal">' + cells + '</div>' +
+    '<div class="row small muted" style="gap:14px"><span class="row" style="gap:5px"><span class="tag q-good"></span>On target</span><span class="row" style="gap:5px"><span class="tag q-warn"></span>Up to 1 h short</span><span class="row" style="gap:5px"><span class="tag q-bad"></span>More than 1 h short</span><span class="row" style="gap:5px"><span class="tag" style="background:var(--amber)"></span>Late caffeine</span><span class="row" style="gap:5px"><span class="tag" style="background:var(--rose)"></span>Alcohol</span><span class="row" style="gap:5px"><span class="tag" style="background:var(--good)"></span>Exercise</span></div>' +
+    mstats + '</div>' + dayDetail(UI.sel) + '</section>';
+}
+function entryLine(e, kind, k) {
+  var color = { caffeine: "var(--amber)", alcohol: "var(--rose)", meal: "var(--fg)", exercise: "var(--good)", supp: "var(--accent)" }[kind === "intake" ? e.type : kind];
+  var detail = kind === "intake" ? (e.type === "caffeine" ? e.mg + " mg" : e.type === "alcohol" ? e.drinks + " standard drink" + (+e.drinks === 1 ? "" : "s") : (e.size === "large" ? "large" : e.size)) :
+    kind === "exercise" ? e.minutes + " min · " + e.intensity : esc(e.dose || "");
+  var name = kind === "intake" ? esc(e.item) : kind === "exercise" ? esc(e.kind) : esc(e.name);
+  return '<li><span class="tm">' + fmt(toMin(e.t)) + '</span><span class="tag" style="background:' + color + '"></span><span class="grow">' + name + ' <span class="muted small">' + detail + '</span></span><button class="iconbtn" data-act="del" data-kind="' + kind + '" data-k="' + k + '" data-id="' + e.id + '" aria-label="Delete ' + name + '">×</button></li>';
+}
+function dayDetail(k) {
+  var d = peekDay(k), st = nightStats(d.night), t = dayTotals(k);
+  var night = st ? '<div class="stats"><div class="stat"><span class="eyebrow">Asleep</span><span class="v">' + dur(st.asleep) + '</span></div><div class="stat"><span class="eyebrow">Bed → wake</span><span class="v" style="font-size:1.15rem">' + fmt(toMin(d.night.bed)) + " – " + fmt(toMin(d.night.wake)) + '</span></div><div class="stat"><span class="eyebrow">To fall asleep</span><span class="v">' + (+d.night.latency || 0) + ' min</span></div><div class="stat"><span class="eyebrow">Awake in night</span><span class="v">' + (+d.night.waso || 0) + ' min</span></div><div class="stat"><span class="eyebrow">Efficiency</span><span class="v">' + Math.round(st.eff * 100) + '%</span></div><div class="stat"><span class="eyebrow">Quality</span><span class="v">' + d.night.quality + '/5</span></div></div>' + (d.night.nap ? '<p class="small muted">Napped ' + d.night.nap + ' min that day.</p>' : "") + (d.night.notes ? '<p class="panel small">' + esc(d.night.notes) + "</p>" : "")
+    : '<p class="muted">No sleep logged for this night.</p>';
+  var flags = [];
+  if (t.lateCaf) flags.push(["", "Caffeine at " + fmt(t.lastCaf) + ", after the " + fmt(t.bedAbs - 480) + " cutoff. About " + Math.round(t.cafAtBed) + " mg was still in your system at bedtime."]);
+  if (t.lateAlc) flags.push(["", "Alcohol within 4 hours of bed."]);
+  if (t.lateMeal) flags.push(["", "A large meal within 3 hours of bed."]);
+  if (t.lateVig) flags.push(["", "Vigorous exercise ended within 90 minutes of bed."]);
+  flags = flags.concat(safetyFlags(k));
+  var items = d.intake.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).map(function (e) { return entryLine(e, "intake", k); }).join("") +
+    d.exercise.map(function (e) { return entryLine(e, "exercise", k); }).join("") + d.supps.map(function (e) { return entryLine(e, "supp", k); }).join("");
+  return '<div class="card"><div class="row between"><div class="stack" style="gap:0"><span class="eyebrow">Night of</span><h2>' + dayName(k, { weekday: "long", month: "long", day: "numeric" }) + '</h2></div><button class="btn sm ' + (st ? "" : "primary") + '" data-act="night" data-k="' + k + '">' + (st ? "Edit sleep" : "Log sleep") + '</button></div>' + night +
+    '<h3>That day</h3>' + (items ? '<ul class="list">' + items + "</ul>" : '<p class="muted small">No food, drinks, exercise or supplements logged.</p>') +
+    flags.map(function (f) { return '<p class="flag ' + f[0] + '">' + f[1] + "</p>"; }).join("") +
+    '<div class="row"><button class="btn sm" data-act="add-caffeine" data-k="' + k + '">+ Caffeine</button><button class="btn sm" data-act="add-alcohol" data-k="' + k + '">+ Alcohol</button><button class="btn sm" data-act="add-meal" data-k="' + k + '">+ Meal</button><button class="btn sm" data-act="add-exercise" data-k="' + k + '">+ Exercise</button><button class="btn sm" data-act="add-supp" data-k="' + k + '">+ Supplement</button></div></div>';
+}
+
+/* Diet */
+function caffeineChart(k) {
+  var W = 480, H = 210, L = 36, R = 10, T = 14, B = 26, x0 = 300, x1 = 1440 + 240;
+  var bedAbs = plannedBedAbs(k), pts = [], peak = 0;
+  for (var x = x0; x <= x1; x += 10) { var v = caffeineCurve(k, x); peak = Math.max(peak, v); pts.push([x, v]); }
+  var ymax = Math.max(150, Math.ceil(peak * 1.15 / 50) * 50);
+  var sx = function (x) { return L + (x - x0) / (x1 - x0) * (W - L - R); }, sy = function (v) { return T + (1 - v / ymax) * (H - T - B); };
+  var line = pts.map(function (p, i) { return (i ? "L" : "M") + sx(p[0]).toFixed(1) + " " + sy(p[1]).toFixed(1); }).join(" ");
+  var area = line + " L" + sx(x1).toFixed(1) + " " + sy(0) + " L" + sx(x0).toFixed(1) + " " + sy(0) + " Z";
+  var g = "";
+  for (var yv = 0; yv <= ymax; yv += ymax > 300 ? 100 : 50) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(yv) + '" y2="' + sy(yv) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (sy(yv) + 4) + '" text-anchor="end">' + yv + "</text>";
+  for (var hx = 360; hx <= x1; hx += 180) g += '<text x="' + sx(hx) + '" y="' + (H - 8) + '" text-anchor="middle">' + (S.settings.clock12 ? fmt(hx).replace(":00", "") : fmt(hx)) + "</text>";
+  var th = S.settings.threshold;
+  g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(th) + '" y2="' + sy(th) + '" stroke="var(--muted)" stroke-dasharray="4 4"/>';
+  var cut = bedAbs - 480;
+  g += '<rect x="' + sx(cut) + '" y="' + T + '" width="' + (sx(bedAbs) - sx(cut)) + '" height="' + (H - T - B) + '" fill="var(--amber)" opacity="0.07"/>';
+  g += '<line x1="' + sx(bedAbs) + '" x2="' + sx(bedAbs) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--sleep)" stroke-width="2"/><text x="' + (sx(bedAbs) + 4) + '" y="' + (T + 10) + '" fill="var(--sleep)" style="fill:var(--sleep)">bed</text>';
+  g += '<text x="' + (sx(cut) + 4) + '" y="' + (T + 10) + '" style="fill:var(--amber)">cutoff</text>';
+  var dots = peekDay(k).intake.filter(function (e) { return e.type === "caffeine"; }).map(function (e) { var m = toMin(e.t); return '<circle cx="' + sx(m) + '" cy="' + sy(caffeineCurve(k, m)) + '" r="4" fill="var(--amber)" stroke="var(--surface)" stroke-width="2"/>'; }).join("");
+  return '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Estimated caffeine in your body across the day">' + g +
+    '<path d="' + area + '" fill="var(--amber)" opacity="0.18"/><path d="' + line + '" fill="none" stroke="var(--amber)" stroke-width="2.2"/>' + dots + "</svg>";
+}
+function vDiet() {
+  var k = UI.dietDay, d = peekDay(k), t = dayTotals(k), isToday = k === todayKey();
+  var list = d.intake.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).map(function (e) { return entryLine(e, "intake", k); }).join("");
+  var quick = CAFF.slice(0, 8).map(function (c, i) { return '<button class="chip" data-act="quick-caf" data-i="' + i + '">' + c[0].split(",")[0] + " · " + c[1] + "</button>"; }).join("");
+  return '<section class="grid"><div class="card">' +
+      '<div class="row between"><button class="btn sm" data-act="diet-day" data-d="-1" aria-label="Previous day">‹</button><div class="stack" style="gap:0;text-align:center"><span class="eyebrow">Caffeine tracker</span><h2>' + (isToday ? "Today" : dayName(k)) + '</h2></div><button class="btn sm" data-act="diet-day" data-d="1" aria-label="Next day"' + (isToday ? " disabled" : "") + '>›</button></div>' +
+      caffeineChart(k) +
+      '<p class="small muted">Estimated caffeine in your body (mg), using a ' + S.settings.halfLife + '-hour half-life. The dashed line is ' + S.settings.threshold + ' mg, a rule of thumb for bedtime, not a medical cutoff.</p>' +
+      '<div class="stats"><div class="stat"><span class="eyebrow">Total</span><span class="v">' + Math.round(t.caf) + ' mg</span><span class="small muted">limit 400 mg/day</span></div><div class="stat"><span class="eyebrow">At bedtime</span><span class="v" style="color:' + (t.cafAtBed > S.settings.threshold ? "var(--warn)" : "var(--good)") + '">' + Math.round(t.cafAtBed) + ' mg</span></div><div class="stat"><span class="eyebrow">Last caffeine</span><span class="v" style="font-size:1.2rem">' + (t.lastCaf != null ? fmt(t.lastCaf) : "—") + '</span><span class="small muted">cutoff ' + fmt(t.bedAbs - 480) + '</span></div></div>' +
+      (isToday ? '<span class="eyebrow">Quick add now</span><div class="row">' + quick + "</div>" : "") +
+    '</div><div class="card"><h3>Food and drink log</h3>' + (list ? '<ul class="list">' + list + "</ul>" : '<p class="muted small">Nothing logged for this day.</p>') +
+      '<div class="stats"><div class="stat"><span class="eyebrow">Alcohol</span><span class="v">' + t.drinks + '</span><span class="small muted">' + (t.lastAlc != null ? "last at " + fmt(t.lastAlc) : "standard drinks") + '</span></div><div class="stat"><span class="eyebrow">Last meal</span><span class="v" style="font-size:1.2rem">' + (t.lastMeal != null ? fmt(t.lastMeal) : "—") + '</span><span class="small muted">large meals by ' + fmt(t.bedAbs - 180) + '</span></div></div>' +
+      (t.lateAlc ? '<p class="flag">Alcohol within 4 hours of bed. Expect lighter, more broken sleep in the early morning.</p>' : "") +
+      (t.lateMeal ? '<p class="flag">A large meal within 3 hours of bed can cause reflux and lighter sleep.</p>' : "") +
+      '<div class="row"><button class="btn sm" data-act="add-caffeine" data-k="' + k + '">+ Caffeine</button><button class="btn sm" data-act="add-alcohol" data-k="' + k + '">+ Alcohol</button><button class="btn sm" data-act="add-meal" data-k="' + k + '">+ Meal or snack</button></div></div></section>' +
+    '<section class="stack"><h2>Eating for better sleep</h2><div class="grid">' +
+      tipCard("Caffeine", "var(--amber)", ["Half of a dose is still active about 5 hours later; a quarter after 10. Coffee at 4 pm is partly in your body at midnight.", "Stop 8 hours or more before bed. A 2023 review found coffee needs about 9 hours to stop shortening sleep.", "Keep the daily total under 400 mg (about 4 cups of brewed coffee); under 200 mg if pregnant.", "Hidden sources: pre-workout, energy drinks, cold brew (200 mg or more per 16 oz), dark chocolate, Excedrin.", "Caffeine lasts longer during pregnancy, with birth control pills and with some medicines (for example fluvoxamine)."]) +
+      tipCard("Alcohol", "var(--rose)", ["It makes you drowsy but breaks up the second half of the night and suppresses REM (dream) sleep.", "Even 1–2 drinks lower sleep quality; the effect grows with each drink.", "Finish your last drink 4 hours before bed, and alternate with water.", "Alcohol relaxes throat muscles and worsens snoring and sleep apnea.", "Never combine it with sleep medicines, sedating antihistamines or opioids."]) +
+      tipCard("Meal timing", "var(--fg)", ["Finish large or rich meals 2–3 hours before bed to limit reflux and digestion.", "If you are hungry later, have a small snack: yogurt, a banana, whole-grain toast with nut butter, or a handful of nuts.", "Eat at similar times each day; meals help set your body clock.", "Spicy and fatty food late in the evening is linked to heartburn and lighter sleep."]) +
+      tipCard("Foods with some evidence", "var(--good)", ["A Mediterranean-style pattern (vegetables, fruit, legumes, whole grains, fish, olive oil) is linked with better sleep quality.", "More fiber and less sugar and saturated fat during the day was linked with deeper, less broken sleep.", "Small trials: 2 kiwifruit an hour before bed, tart cherry juice, and fatty fish 3 times a week each improved some sleep measures.", "Milk, turkey and other tryptophan foods are a nice ritual, but the amounts are too small to sedate you."]) +
+      tipCard("Fluids", "var(--accent)", ["Drink most of your fluids earlier in the day.", "Reduce drinks in the 1–2 hours before bed if you wake to urinate.", "Waking to urinate twice or more a night is worth raising with your doctor; it can be linked to sleep apnea, prostate or bladder problems, or diabetes."]) +
+      tipCard("Nicotine and other stimulants", "var(--bad)", ["Nicotine is a stimulant; smoking or vaping near bedtime delays sleep and nighttime cravings wake you.", "Decongestants (pseudoephedrine, phenylephrine) in cold medicines keep many people awake.", "If you are quitting nicotine, sleep often gets worse for 1–2 weeks and then improves. Ask about a patch you remove at bedtime."]) +
+    "</div></section>";
+}
+function tipCard(title, color, items) { return '<div class="card"><div class="row" style="gap:8px"><span class="tag" style="background:' + color + '"></span><h3>' + title + '</h3></div><ul class="tips small">' + items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul></div>"; }
+
+/* Exercise */
+function weekStart(k) { var d = parseKey(k), off = (d.getDay() + 6) % 7; d.setDate(d.getDate() - off); return dkey(d); }
+function ringSVG(frac, color, label, sub) {
+  var r = 48, c = 2 * Math.PI * r, f = Math.min(1, frac);
+  return '<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="' + label + " " + sub + '"><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 60 60)"/><text x="60" y="60" text-anchor="middle" font-size="22" font-weight="700" fill="var(--fg)" font-family="var(--font-display)">' + label + '</text><text x="60" y="79" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-body)">' + sub + "</text></svg>";
+}
+var stretchTimer = null, stretchState = null;
+function vExercise() {
+  var ws = weekStart(todayKey()), modEq = 0, strength = 0, mins = [], recent = [];
+  for (var i = 0; i < 7; i++) { var k = addDays(ws, i), t = dayTotals(k); modEq += t.modEq; strength += t.strength; mins.push([k, t.exMin]); }
+  for (var j = 0; j < 30 && recent.length < 8; j++) { var kk = addDays(todayKey(), -j); peekDay(kk).exercise.forEach(function (e) { recent.push([kk, e]); }); }
+  var maxM = Math.max(60, Math.max.apply(null, mins.map(function (m) { return m[1]; })));
+  var bars = mins.map(function (m) { return '<div class="b"><span class="val">' + (m[1] || "") + '</span><div class="fill" style="background:var(--good);height:' + (m[1] ? Math.max(4, m[1] / maxM * 110) : 3) + 'px;' + (m[1] ? "" : "background:var(--line)") + '"></div><span class="lab">' + parseKey(m[0]).toLocaleDateString(undefined, { weekday: "narrow" }) + "</span></div>"; }).join("");
+  var rec = recent.map(function (r) { return '<li><span class="tm">' + parseKey(r[0]).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + '</span><span class="tag" style="background:var(--good)"></span><span class="grow">' + esc(r[1].kind) + ' <span class="small muted">' + r[1].minutes + " min · " + r[1].intensity + " · " + fmt(toMin(r[1].t)) + '</span></span><button class="iconbtn" data-act="del" data-kind="exercise" data-k="' + r[0] + '" data-id="' + r[1].id + '" aria-label="Delete">×</button></li>'; }).join("");
+  var ns = collectNights(28), cmp = compare(ns, function (x) { return x.t.modEq >= 20; }, "after 20+ minutes of exercise", false);
+  var st = stretchState;
+  var routine = st ? '<div class="panel stack"><span class="eyebrow">Step ' + (st.i + 1) + ' of ' + STRETCHES.length + '</span><h3>' + STRETCHES[st.i][0] + '</h3><p class="small">' + STRETCHES[st.i][1] + '</p><p class="num" style="font-family:var(--font-display);font-size:2rem;font-weight:700" id="stretch-left">' + st.left + 's</p><div class="row"><button class="btn sm" data-act="stretch-next">Next</button><button class="btn sm ghost" data-act="stretch-stop">Stop</button></div></div>'
+    : '<ol class="tips small">' + STRETCHES.map(function (s) { return "<li><b>" + s[0] + "</b> (" + s[2] + " s). " + s[1] + "</li>"; }).join("") + '</ol><div class="row"><button class="btn primary" data-act="stretch-start">Start 5-minute routine</button></div>';
+  return '<section class="grid"><div class="card"><div class="row between"><h3>This week</h3><button class="btn sm primary" data-act="add-exercise" data-k="' + todayKey() + '">+ Log exercise</button></div>' +
+      '<div class="row" style="gap:18px;align-items:center">' + ringSVG(modEq / 150, "var(--good)", Math.round(modEq), "of 150 min") + ringSVG(strength / 2, "var(--accent)", strength, "of 2 strength") + '<p class="small muted" style="flex:1;min-width:160px">Vigorous minutes count double toward the 150 (WHO guideline). Light activity is good for you but not counted here.</p></div>' +
+      '<div class="bars">' + bars + '</div>' + (cmp || "") + '</div>' +
+    '<div class="card"><h3>Recent sessions</h3>' + (rec ? '<ul class="list">' + rec + "</ul>" : '<p class="muted small">No sessions logged in the last 30 days.</p>') + '</div></section>' +
+    '<section class="grid">' +
+      tipCard("How much", "var(--good)", ["Adults: 150–300 minutes of moderate activity a week (brisk walking, easy cycling), or 75–150 minutes of vigorous activity (running, hard cycling), or a mix.", "Muscle-strengthening work for all major muscle groups at least 2 days a week.", "Older adults: add balance training (for example tai chi) to lower fall risk.", "Any amount helps. If you are starting from zero, begin with a 10-minute walk."]) +
+      tipCard("Timing for sleep", "var(--accent)", ["Regular exercise helps you fall asleep faster and sleep more deeply; effects build over weeks.", "Morning or midday outdoor exercise does double duty with daylight for your body clock.", "Evening exercise is fine for most people. Finish hard workouts at least 90 minutes before bed so your heart rate and temperature can settle.", "Gentle stretching, yoga or a slow walk close to bed is fine and can help you unwind."]) +
+      tipCard("What helps most", "var(--sleep)", ["Aerobic exercise and resistance training both improve sleep quality in studies of people with insomnia.", "Yoga and tai chi improve sleep in older adults and people with chronic pain.", "Consistency beats intensity. Pick something you will do on most days.", "Losing excess weight is one of the most effective treatments for snoring and sleep apnea."]) +
+      tipCard("Pain and safety", "var(--bad)", ["If back or joint pain wakes you, ask a physical therapist for a plan; gentle, regular movement usually helps more than rest.", "Avoid deep twists or forward bends in the months after spine surgery unless your surgeon has cleared them.", "Stop and get medical advice for chest pain, fainting, or new weakness or numbness.", "Exercise is not a substitute for treating sleep apnea."]) +
+    '</section><section class="card"><h3>Bedtime wind-down stretches</h3><p class="small muted">Gentle moves to do on your bed or a mat during your wind-down hour. Stay in a pain-free range.</p>' + routine + "</section>";
+}
+
+/* Meds */
+var CATS = [["all", "All"], ["therapy", "Non-drug treatments"], ["supp", "Supplements"], ["otc", "Over the counter"], ["rx", "Prescription"], ["disrupt", "Can harm sleep"]];
+var CAT_LABEL = { therapy: "Non-drug", supp: "Supplement", otc: "Over the counter", rx: "Prescription" };
+function vMeds() {
+  var q = UI.medQ.trim().toLowerCase(), cat = UI.medCat;
+  var items = MEDS.filter(function (m) { return (cat === "all" || m.cat === cat) && (!q || (m.name + " " + (m.brand || "") + " " + m.what).toLowerCase().indexOf(q) >= 0); });
+  var dis = DISRUPT.filter(function (d) { return (cat === "all" || cat === "disrupt") && (!q || (d[0] + " " + d[1]).toLowerCase().indexOf(q) >= 0); });
+  var list = items.map(function (m) {
+    return '<details class="item"><summary><span class="stack" style="gap:2px"><span class="nm">' + m.name + '</span><span class="small muted">' + (m.brand ? esc(m.brand) + " · " : "") + CAT_LABEL[m.cat] + '</span></span><span class="pill g-' + m.grade + '">' + m.gl + '</span></summary><div class="body"><p>' + m.what + '</p><dl class="facts"><dt>Typical use</dt><dd>' + m.dose + '</dd><dt>When</dt><dd>' + m.timing + '</dd><dt>Cautions</dt><dd>' + m.caution + "</dd></dl></div></details>";
+  }).join("");
+  var recent = [];
+  for (var j = 0; j < 14; j++) { var kk = addDays(todayKey(), -j); peekDay(kk).supps.forEach(function (s) { recent.push([kk, s]); }); }
+  var rec = recent.slice(0, 10).map(function (r) { return '<li><span class="tm">' + parseKey(r[0]).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + '</span><span class="tag" style="background:var(--accent)"></span><span class="grow">' + esc(r[1].name) + ' <span class="small muted">' + esc(r[1].dose || "") + " · " + fmt(toMin(r[1].t)) + '</span></span><button class="iconbtn" data-act="del" data-kind="supp" data-k="' + r[0] + '" data-id="' + r[1].id + '" aria-label="Delete">×</button></li>'; }).join("");
+  var counts = {}; recent.forEach(function (r) { counts[r[1].name] = (counts[r[1].name] || 0) + 1; });
+  var overuse = Object.keys(counts).filter(function (n) { return (n === "Diphenhydramine" || n === "Doxylamine") && counts[n] >= 5; });
+  return '<section class="grid"><div class="card prose"><span class="eyebrow">Start here</span><h2>Treat the habit before the pill</h2><p>For insomnia lasting months, US guidelines recommend <b>CBT for insomnia</b> first, before any medicine. Supplements and over-the-counter aids are best for occasional use or for resetting your body clock. Grades below reflect the strength of research for sleep, not safety.</p><p class="flag">Always tell your doctor and pharmacist about every supplement you take. Don\'t stop or change a prescribed medicine without talking to your prescriber. Never mix sleep aids with alcohol, opioids or each other.</p></div>' +
+    '<div class="card"><div class="row between"><h3>Your log, last 14 days</h3><button class="btn sm primary" data-act="add-supp" data-k="' + todayKey() + '">+ Log</button></div>' + (rec ? '<ul class="list">' + rec + "</ul>" : '<p class="muted small">Nothing logged.</p>') +
+      overuse.map(function (n) { return '<p class="flag bad">' + n + " logged on " + counts[n] + " of the last 14 days. These antihistamines lose effect within days and are not meant for regular use. Talk to your doctor about longer-term options.</p>"; }).join("") + '</div></section>' +
+    '<section class="card"><div class="row between"><div class="row" role="group" aria-label="Filter">' + CATS.map(function (c) { return '<button class="chip" data-act="med-cat" data-c="' + c[0] + '" aria-pressed="' + (c[0] === cat) + '">' + c[1] + "</button>"; }).join("") + '</div><input type="search" id="med-q" placeholder="Search, e.g. melatonin" value="' + esc(UI.medQ) + '" style="max-width:240px" aria-label="Search drugs and supplements"></div>' +
+      '<div class="row small muted" style="gap:12px"><span class="pill g-strong">Strong</span><span class="pill g-moderate">Moderate</span><span class="pill g-limited">Limited</span><span class="pill g-weak">Weak or not advised</span></div>' +
+      (list ? "<div>" + list + "</div>" : "") +
+      (dis.length ? '<h3 style="margin-top:8px">Medicines and substances that can harm sleep</h3><div>' + dis.map(function (d) { return '<details class="item"><summary><span class="nm">' + d[0] + '</span></summary><div class="body"><p>' + d[1] + "</p></div></details>"; }).join("") + "</div>" : "") +
+      (!list && !dis.length ? '<p class="muted">Nothing matches “' + esc(UI.medQ) + '”.</p>' : "") + "</section>";
+}
+
+/* Guide */
+function vGuide() {
+  var done = CHECKS.filter(function (_, i) { return S.checklist[i]; }).length;
+  var checks = CHECKS.map(function (c, i) { return '<label class="check"><input type="checkbox" id="chk-' + i + '" data-act="check" data-i="' + i + '"' + (S.checklist[i] ? " checked" : "") + "><span>" + c + "</span></label>"; }).join("");
+  return '<section class="grid">' +
+    tipCard("Keep one schedule", "var(--sleep)", ["Wake at the same time every day, weekends included. Wake time sets your body clock more than bedtime does.", "Go to bed when you feel sleepy, not just tired, but no earlier than your planned lights-out.", "Shift a schedule 15–30 minutes every few days rather than all at once."]) +
+    tipCard("Use light on purpose", "var(--accent)", ["Get 10–30 minutes of outdoor light within an hour of waking. Even a cloudy day is many times brighter than indoor light.", "Keep days bright and evenings dim. Use lamps instead of overhead lights after sunset.", "Put phones and laptops away an hour before bed, or at least use night mode and low brightness."]) +
+    tipCard("Set up the bedroom", "var(--fg)", ["Cool: about 60–67°F (16–19°C).", "Dark: blackout curtains or an eye mask; cover standby lights.", "Quiet: earplugs or steady white noise if you can't control the noise.", "Keep the bed for sleep and sex. Work, TV and scrolling train your brain to stay alert there."]) +
+    tipCard("Wind down", "var(--sleep)", ["Give yourself 30–60 minutes of calm, the same routine each night.", "A warm shower or bath 1–2 hours before bed helps your body cool down afterward, which brings on sleep.", "Write tomorrow's to-do list before bed; in one study it helped people fall asleep faster.", "Try slow breathing: in for 4 seconds, out for 6, for a few minutes."]) +
+    tipCard("When you can't sleep", "var(--amber)", ["If you're awake for about 20 minutes, get up and do something calm in dim light, then return when sleepy.", "Turn the clock away. Checking the time raises stress.", "Don't try harder to sleep; effort keeps you awake. Rest quietly and let sleep come.", "Keep your wake time fixed after a bad night. Sleeping in makes the next night harder."]) +
+    tipCard("Naps, travel and shifts", "var(--good)", ["Naps: 10–30 minutes, before mid-afternoon. Skip naps if you have insomnia.", "Jet lag: shift your schedule 1 hour a day before you fly; seek morning light after flying east and evening light after flying west.", "Shift work: keep the same sleep time on work days, use blackout curtains, and wear sunglasses on the way home after a night shift."]) +
+    '</section><section class="grid"><div class="card"><div class="row between"><h3>Sleep habits check</h3><span class="pill ' + (done >= 10 ? "g-strong" : done >= 6 ? "g-moderate" : "g-limited") + '">' + done + " of " + CHECKS.length + '</span></div><p class="small muted">Tick what is already true for you. The unticked items are your next steps; pick one or two at a time.</p><div>' + checks + "</div></div>" +
+    '<div class="card"><h3>When to see a doctor</h3><p class="small muted">Good habits help most people, but these signs need a medical check.</p>' +
+      '<p class="flag bad"><b>Now:</b> thoughts of harming yourself, call or text 988 (Suicide &amp; Crisis Lifeline). Chest pain, or sudden weakness, numbness or trouble speaking, call 911.</p>' +
+      '<p class="flag bad"><b>Soon:</b> falling asleep while driving or during conversations. Stop driving drowsy until you are checked.</p>' +
+      '<p class="flag">Loud snoring, gasping or choking, pauses in breathing, or morning headaches. These can be signs of sleep apnea, which is common and treatable.</p>' +
+      '<p class="flag">An uncomfortable urge to move your legs in the evening that eases with movement (restless legs). Ask about checking your iron (ferritin).</p>' +
+      '<p class="flag">Acting out dreams, such as kicking, punching or shouting in your sleep.</p>' +
+      '<p class="flag">Trouble sleeping at least 3 nights a week for 3 months, or poor sleep that affects your days.</p>' +
+      '<p class="flag">Pain, heartburn, needing to urinate, or low mood or worry that regularly keeps you awake.</p>' +
+      "</div></section>";
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html) {
+  document.getElementById("sheet-root").innerHTML = '<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">' + html + "</div></div>";
+  var f = document.querySelector(".sheet input, .sheet select"); if (f) f.focus();
+}
+function closeSheet() { document.getElementById("sheet-root").innerHTML = ""; }
+function sheetHead(title, k) { return '<div class="row between"><div class="stack" style="gap:0"><span class="eyebrow">' + dayName(k) + '</span><h2>' + title + '</h2></div><button class="iconbtn" type="button" data-act="close" aria-label="Close">×</button></div>'; }
+function defaultTime(k) { return k === todayKey() || k === cycle().key ? hhmm(nowMin()) : "12:00"; }
+function sheetButtons() { return '<div class="row"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" data-act="close">Cancel</button></div>'; }
+function nightSheet(k) {
+  var n = peekDay(k).night || {}, p = plan();
+  var q = n.quality || 3, ql = ["Very poor", "Poor", "OK", "Good", "Excellent"];
+  openSheet('<form class="stack" data-form="night" data-k="' + k + '">' + sheetHead("Sleep for the night of " + parseKey(k).toLocaleDateString(undefined, { weekday: "long" }), k) +
+    '<div class="fields"><label class="field">Went to bed<input type="time" id="n-bed" name="bed" value="' + (n.bed || hhmm(p.bed)) + '" required></label>' +
+    '<label class="field">Got up<input type="time" id="n-wake" name="wake" value="' + (n.wake || hhmm(p.wake)) + '" required></label>' +
+    '<label class="field">Minutes to fall asleep<input type="number" id="n-lat" name="latency" min="0" max="600" value="' + (n.latency != null ? n.latency : 15) + '"></label>' +
+    '<label class="field">Minutes awake in the night<input type="number" id="n-waso" name="waso" min="0" max="600" value="' + (n.waso != null ? n.waso : 0) + '"></label>' +
+    '<label class="field">Nap that day (min)<input type="number" id="n-nap" name="nap" min="0" max="300" value="' + (n.nap || 0) + '"></label></div>' +
+    '<fieldset style="border:none;padding:0;margin:0" class="stack"><legend class="small muted" style="margin-bottom:6px">How well did you sleep?</legend><div class="row">' + ql.map(function (l, i) { return '<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="radio" name="quality" value="' + (i + 1) + '"' + (q === i + 1 ? " checked" : "") + ' style="width:auto;accent-color:var(--accent)">' + (i + 1) + " " + l + "</label>"; }).join("") + "</div></fieldset>" +
+    '<label class="field">Notes<textarea id="n-notes" name="notes" rows="2" placeholder="Pain, stress, noise, dreams…">' + esc(n.notes || "") + "</textarea></label>" + sheetButtons() +
+    (n.bed ? '<button class="btn sm danger" type="button" data-act="del-night" data-k="' + k + '" style="align-self:flex-start">Delete this night</button>' : "") + "</form>");
+}
+function presetSheet(kind, k) {
+  var t = defaultTime(k), body = "", title = "";
+  if (kind === "caffeine") { title = "Add caffeine"; body = '<label class="field">Drink or food<select id="i-item" name="item" data-preset="caffeine">' + CAFF.map(function (c) { return '<option value="' + esc(c[0]) + '" data-v="' + c[1] + '">' + c[0] + " (" + c[1] + " mg)</option>"; }).join("") + '<option value="__custom">Other…</option></select></label><label class="field">Caffeine (mg)<input type="number" id="i-mg" name="mg" min="0" max="1000" value="' + CAFF[0][1] + '" required></label>'; }
+  if (kind === "alcohol") { title = "Add alcohol"; body = '<label class="field">Drink<select id="i-item" name="item" data-preset="alcohol">' + ALC.map(function (c) { return '<option value="' + esc(c[0]) + '" data-v="' + c[1] + '">' + c[0] + "</option>"; }).join("") + '<option value="__custom">Other…</option></select></label><label class="field">Standard drinks (each)<input type="number" id="i-drinks" name="drinks" step="0.1" min="0" max="20" value="1" required></label><label class="field">How many<input type="number" id="i-count" name="count" min="1" max="20" value="1"></label>'; }
+  if (kind === "meal") { title = "Add meal or snack"; body = '<label class="field">Type<select id="i-item" name="item">' + MEALS.map(function (m) { return '<option value="' + esc(m[0]) + '">' + m[0] + "</option>"; }).join("") + "</select></label>"; }
+  if (kind === "exercise") { title = "Log exercise"; body = '<div class="fields"><label class="field">Activity<select id="x-kind" name="kind">' + EX_KINDS.map(function (e) { return "<option>" + e + "</option>"; }).join("") + '</select></label><label class="field">Minutes<input type="number" id="x-min" name="minutes" min="1" max="600" value="30" required></label><label class="field">Effort<select id="x-int" name="intensity"><option value="light">Light: easy to talk and sing</option><option value="moderate" selected>Moderate: can talk, not sing</option><option value="vigorous">Vigorous: only a few words</option></select></label></div>'; }
+  if (kind === "supp") { title = "Log supplement or medicine"; body = '<label class="field">What<select id="s-name" name="name">' + MEDS.filter(function (m) { return m.cat !== "therapy"; }).map(function (m) { return "<option>" + esc(m.name) + "</option>"; }).join("") + '<option value="__custom">Other…</option></select></label><label class="field">Dose<input type="text" id="s-dose" name="dose" placeholder="e.g. 1 mg, 200 mg, 1 tablet"></label>'; }
+  openSheet('<form class="stack" data-form="add" data-kind="' + kind + '" data-k="' + k + '">' + sheetHead(title, k) + body +
+    '<label class="field" id="custom-wrap" hidden>Name<input type="text" id="i-custom" name="custom" maxlength="60"></label>' +
+    '<label class="field">Time<input type="time" id="i-time" name="t" value="' + t + '" required></label>' + sheetButtons() + "</form>");
+}
+
+/* ---------- toast ---------- */
+var toastTimer;
+function toast(msg, undo) {
+  var root = document.getElementById("toast-root");
+  root.innerHTML = '<div class="toast" role="status"><span>' + msg + "</span>" + (undo ? '<button data-act="undo">Undo</button>' : "") + "</div>";
+  window.__undo = undo || null; clearTimeout(toastTimer); toastTimer = setTimeout(function () { root.innerHTML = ""; window.__undo = null; }, 4500);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", function (ev) {
+  var el = ev.target.closest("[data-act]"); if (!el) return;
+  var a = el.dataset.act, k = el.dataset.k;
+  if (a === "scrim" && ev.target !== el) return;
+  if (a === "check") return;
+  switch (a) {
+    case "scrim": case "close": closeSheet(); break;
+    case "night": nightSheet(k); break;
+    case "add-caffeine": presetSheet("caffeine", k); break;
+    case "add-alcohol": presetSheet("alcohol", k); break;
+    case "add-meal": presetSheet("meal", k); break;
+    case "add-exercise": presetSheet("exercise", k); break;
+    case "add-supp": presetSheet("supp", k); break;
+    case "quick-caf": {
+      var c = CAFF[+el.dataset.i], e = { id: uid(), t: hhmm(nowMin()), type: "caffeine", item: c[0], mg: c[1] }, kk = UI.dietDay;
+      day(kk).intake.push(e); save(); render();
+      toast("Added " + c[0].split(",")[0] + " at " + fmt(nowMin()), function () { var d = day(kk); d.intake = d.intake.filter(function (x) { return x.id !== e.id; }); save(); render(); });
+      break; }
+    case "del": {
+      var kind = el.dataset.kind, list = kind === "intake" ? "intake" : kind === "exercise" ? "exercise" : "supps", d = day(k), idx = d[list].findIndex(function (x) { return x.id === el.dataset.id; });
+      if (idx < 0) break; var removed = d[list].splice(idx, 1)[0]; save(); render();
+      toast("Deleted", function () { day(k)[list].push(removed); save(); render(); }); break; }
+    case "del-night": { var old = day(k).night; delete day(k).night; save(); closeSheet(); render(); toast("Night deleted", function () { day(k).night = old; save(); render(); }); break; }
+    case "undo": if (window.__undo) { window.__undo(); window.__undo = null; } document.getElementById("toast-root").innerHTML = ""; break;
+    case "sel-day": UI.sel = k; render(); break;
+    case "month": { var p = UI.calMonth.split("-").map(Number), dt = new Date(p[0], p[1] - 1 + (+el.dataset.d), 1); UI.calMonth = dt.getFullYear() + "-" + pad(dt.getMonth() + 1); render(); break; }
+    case "diet-day": { var nk = addDays(UI.dietDay, +el.dataset.d); if (nk <= todayKey()) { UI.dietDay = nk; render(); } break; }
+    case "med-cat": UI.medCat = el.dataset.c; render(); break;
+    case "clear-sample": S.days = {}; S.sample = false; save(); render(); toast("Sample data cleared. Log your first night from the Tonight tab."); break;
+    case "export": {
+      var json = JSON.stringify(S);
+      document.getElementById("data-io").innerHTML = '<div class="stack"><textarea id="io-text" rows="5" readonly>' + esc(json) + '</textarea><div class="row"><button class="btn sm" data-act="copy">Copy</button></div></div>'; break; }
+    case "copy": {
+      var ta = document.getElementById("io-text");
+      var fallback = function () { ta.focus(); ta.select(); toast("Selected. Press Copy on your keyboard or menu."); };
+      try { navigator.clipboard.writeText(ta.value).then(function () { toast("Copied to clipboard"); }, fallback); } catch (e) { fallback(); }
+      break; }
+    case "import": document.getElementById("data-io").innerHTML = '<div class="stack"><textarea id="io-text" rows="5" placeholder="Paste an export here"></textarea><div class="row"><button class="btn sm primary" data-act="do-import">Replace my data with this</button></div></div>'; break;
+    case "do-import": {
+      try { var obj = JSON.parse(document.getElementById("io-text").value); if (!obj || typeof obj.days !== "object") throw 0; S = obj; S.settings = Object.assign({}, DEFAULTS.settings, S.settings || {}); S.checklist = S.checklist || {}; save(); render(); toast("Data imported"); }
+      catch (e) { toast("That text isn't a Sleep Compass export. Copy the whole export and try again."); }
+      break; }
+    case "wipe": document.getElementById("data-io").innerHTML = '<div class="flag bad stack"><p>This deletes every night, log entry and setting in this browser. It can\'t be undone.</p><div class="row"><button class="btn sm danger" data-act="wipe-yes">Delete everything</button><button class="btn sm ghost" data-act="wipe-no">Keep my data</button></div></div>'; break;
+    case "wipe-no": document.getElementById("data-io").innerHTML = ""; break;
+    case "wipe-yes": S = JSON.parse(JSON.stringify(DEFAULTS)); save(); render(); toast("All data deleted"); break;
+    case "stretch-start": stretchState = { i: 0, left: STRETCHES[0][2] }; startStretchTimer(); render(); break;
+    case "stretch-next": nextStretch(); break;
+    case "stretch-stop": stopStretch(); render(); break;
+  }
+});
+function startStretchTimer() {
+  clearInterval(stretchTimer);
+  stretchTimer = setInterval(function () {
+    if (!stretchState) return clearInterval(stretchTimer);
+    stretchState.left--; var el = document.getElementById("stretch-left");
+    if (stretchState.left <= 0) nextStretch(); else if (el) el.textContent = stretchState.left + "s";
+  }, 1000);
+}
+function nextStretch() {
+  if (!stretchState) return;
+  stretchState.i++;
+  if (stretchState.i >= STRETCHES.length) { stopStretch(); render(); toast("Routine done. Time for bed."); return; }
+  stretchState.left = STRETCHES[stretchState.i][2]; render();
+}
+function stopStretch() { clearInterval(stretchTimer); stretchState = null; }
+
+document.addEventListener("change", function (ev) {
+  var t = ev.target;
+  if (t.dataset.act === "check") { S.checklist[t.dataset.i] = t.checked; save(); render(); return; }
+  if (t.matches("select[data-preset]")) {
+    var opt = t.selectedOptions[0], custom = t.value === "__custom";
+    document.getElementById("custom-wrap").hidden = !custom;
+    if (!custom && opt.dataset.v) { var inp = document.getElementById(t.dataset.preset === "caffeine" ? "i-mg" : "i-drinks"); if (inp) inp.value = opt.dataset.v; }
+  }
+  if (t.id === "s-name") document.getElementById("custom-wrap").hidden = t.value !== "__custom";
+});
+document.addEventListener("input", function (ev) {
+  if (ev.target.id === "med-q") { UI.medQ = ev.target.value; var pos = ev.target.selectionStart; render(); var n = document.getElementById("med-q"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }
+});
+document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && document.querySelector(".scrim")) closeSheet(); });
+document.addEventListener("submit", function (ev) {
+  var f = ev.target; if (!f.dataset.form) return; ev.preventDefault();
+  var fd = new FormData(f), v = {}; fd.forEach(function (val, key) { v[key] = val; });
+  var k = f.dataset.k;
+  if (f.dataset.form === "settings") {
+    S.settings.wake = v.wake || S.settings.wake; S.settings.weekendWake = v.weekendWake || S.settings.weekendWake;
+    S.settings.hours = +v.hours; S.settings.age = v.age; S.settings.clock12 = v.clock12 === "1"; S.settings.halfLife = +v.halfLife;
+    save(); render(); toast("Schedule saved. Lights out at " + fmt(plan().bed) + "."); return;
+  }
+  if (f.dataset.form === "night") {
+    day(k).night = { bed: v.bed, wake: v.wake, latency: +v.latency || 0, waso: +v.waso || 0, nap: +v.nap || 0, quality: +v.quality || 3, notes: (v.notes || "").slice(0, 500) };
+    save(); closeSheet(); render(); var st = nightStats(day(k).night); toast("Saved: " + dur(st.asleep) + " asleep"); return;
+  }
+  if (f.dataset.form === "add") {
+    var kind = f.dataset.kind, d = day(k), name = (v.item === "__custom" || v.name === "__custom") ? (v.custom || "Other").slice(0, 60) : (v.item || v.name);
+    if (kind === "caffeine") d.intake.push({ id: uid(), t: v.t, type: "caffeine", item: name, mg: Math.max(0, +v.mg || 0) });
+    if (kind === "alcohol") d.intake.push({ id: uid(), t: v.t, type: "alcohol", item: name + ((+v.count || 1) > 1 ? " ×" + v.count : ""), drinks: Math.round((+v.drinks || 1) * (+v.count || 1) * 10) / 10 });
+    if (kind === "meal") { var m = MEALS.find(function (x) { return x[0] === name; }); d.intake.push({ id: uid(), t: v.t, type: "meal", item: name, size: m ? m[1] : "regular" }); }
+    if (kind === "exercise") d.exercise.push({ id: uid(), t: v.t, kind: v.kind, minutes: +v.minutes || 0, intensity: v.intensity });
+    if (kind === "supp") d.supps.push({ id: uid(), t: v.t, name: name, dose: (v.dose || "").slice(0, 40) });
+    save(); closeSheet(); render(); toast("Logged for " + dayName(k)); return;
+  }
+});
+window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
+setInterval(function () { if (!document.querySelector(".scrim") && !document.activeElement.matches("input,select,textarea")) render(); }, 60000);
+render();
+})();
+</script>
+
+</body>
+</html>
