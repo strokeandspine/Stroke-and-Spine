@@ -36,33 +36,39 @@ final class AppWalkthroughUITests: XCTestCase {
         snapshot("06-Specialty")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        // Search for an operation and open its condition
+        // Search finds a condition from an operation name
         let search = app.searchFields.firstMatch
         if !search.exists { app.swipeDown() }
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("microdiscectomy")
+        XCTAssertTrue(button("Lumbar disc herniation with sciatica").waitForExistence(timeout: 5), "Search found nothing")
+        snapshot("07-Search")
+        if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
+
+        // Open a condition
+        tap(button("Spine"))
         tap(button("Lumbar disc herniation with sciatica"))
-        XCTAssertTrue(app.staticTexts["Don't wait — get help if"].waitForExistence(timeout: 5) || app.collectionViews.firstMatch.exists)
-        snapshot("07-Condition")
+        XCTAssertTrue(app.navigationBars["Lumbar disc herniation with sciatica"].waitForExistence(timeout: 5))
+        snapshot("08-Condition")
 
         tap(button("Compare outcomes and side effects"))
         XCTAssertTrue(app.navigationBars["Compare options"].waitForExistence(timeout: 5))
-        snapshot("08-Compare")
+        snapshot("09-Compare")
 
         tap(app.buttons["Serious risks"])
-        snapshot("09-Compare-risks")
+        snapshot("10-Compare-risks")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         // Open an option and save it to the discussion list
         tap(button("Microdiscectomy"))
         XCTAssertTrue(app.navigationBars["Microdiscectomy"].waitForExistence(timeout: 5))
-        snapshot("10-Option")
+        snapshot("11-Option")
         app.navigationBars["Microdiscectomy"].buttons["Save to discuss"].tap()
         XCTAssertTrue(app.navigationBars["Microdiscectomy"].buttons["Saved to discuss"].waitForExistence(timeout: 3))
         app.swipeUp()
         app.swipeUp()
-        snapshot("11-Option-side-effects")
+        snapshot("12-Option-side-effects")
     }
 
     // MARK: - Helpers
@@ -103,11 +109,20 @@ final class AppWalkthroughUITests: XCTestCase {
         return value == "1" || value?.lowercased() == "on"
     }
 
-    /// Scrolls until the element is on screen, then taps it.
+    /// Scrolls until the element exists and is on screen, then taps it. List rows below the fold
+    /// aren't created until scrolled to, so existence alone can't be waited for.
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 5), "Missing \(element)", file: file, line: line)
-        var tries = 0
-        while !element.isHittable && tries < 10 { app.swipeUp(); tries += 1 }
+        if !element.waitForExistence(timeout: 3) {
+            var swipes = 0
+            while !element.exists && swipes < 12 { app.swipeUp(); swipes += 1 }
+        }
+        guard element.exists else {
+            print("UI HIERARCHY when \(element) was missing:\n\(app.debugDescription)")
+            XCTFail("Missing \(element)", file: file, line: line)
+            return
+        }
+        var swipes = 0
+        while !element.isHittable && swipes < 6 { app.swipeUp(); swipes += 1 }
         element.tap()
     }
 
