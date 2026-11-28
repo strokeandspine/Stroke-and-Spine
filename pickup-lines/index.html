@@ -1,0 +1,624 @@
+<title>Opening Line</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: two-column workbench — choices on the left, line cards on the right; stacks on phones. */
+:root {
+  --bg: #F3F4F7;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5B6476;
+  --line: #DCE0E8;
+  --accent: #A3284F;
+  --accent-soft: #F6E3EA;
+  --warn: #8A5A00;
+  --warn-soft: #FFF3D6;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151C; --surface: #1B2029; --ink: #EDEFF4; --muted: #A2AABB; --line: #2E3542;
+    --accent: #F0759C; --accent-soft: #3A1E2A; --warn: #F3C969; --warn-soft: #3A2F14; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151C; --surface: #1B2029; --ink: #EDEFF4; --muted: #A2AABB; --line: #2E3542;
+  --accent: #F0759C; --accent-soft: #3A1E2A; --warn: #F3C969; --warn-soft: #3A2F14; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 24px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 5vw, 44px); letter-spacing: -0.02em; margin: 0; line-height: 1; }
+h1 span { color: var(--accent); }
+.tag { color: var(--muted); margin: 6px 0 0; max-width: 52ch; }
+.tabs { display: flex; gap: 6px; }
+.tabs button { font: 600 14px var(--body); background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.grid { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 20px; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+legend, .label { font: 600 11px var(--body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 0; margin-bottom: 8px; }
+.hint { font-size: 12px; color: var(--muted); margin: -2px 0 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 13px var(--body); border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] .chip[aria-pressed="true"] { color: #1B0D13; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip[aria-pressed="true"] { color: #1B0D13; } }
+.chip:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+.chip:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > summary { cursor: pointer; font: 600 13px var(--body); color: var(--accent); list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details .chips { margin-top: 10px; }
+.group-title { font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+input[type="text"] { font: 15px var(--body); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; width: 100%; }
+.go { font: 700 16px var(--display); background: var(--accent); color: #fff; border: 0; border-radius: 12px; padding: 14px; cursor: pointer; letter-spacing: 0.01em; }
+:root[data-theme="dark"] .go { color: #1B0D13; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .go { color: #1B0D13; } }
+.results { display: grid; gap: 14px; min-width: 0; }
+.advice { border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; background: var(--warn-soft); color: var(--ink); border: 1px solid transparent; }
+.advice strong { color: var(--warn); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.advice p { margin: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; align-content: space-between; min-width: 0; }
+.card q { font-family: var(--display); font-weight: 500; font-size: 19px; line-height: 1.3; quotes: "\201C" "\201D"; text-wrap: pretty; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pill { font: 600 11px var(--body); text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.pill.src { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.actions { margin-left: auto; display: flex; gap: 4px; }
+.icon { font: 600 12px var(--body); background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+.icon[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.bar h2 { font: 700 20px var(--display); margin: 0; }
+.bar .count { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); padding: 24px; text-align: center; border: 1px dashed var(--line); border-radius: 14px; }
+.tips { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.tip { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.tip h3 { font: 700 16px var(--display); margin: 0 0 6px; }
+.tip p { margin: 0; color: var(--muted); }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+footer { color: var(--muted); font-size: 12px; text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .card { animation: rise .25s ease both; } @keyframes rise { from { transform: translateY(6px); opacity: .6; } } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Opening<span>Line</span></h1>
+      <p class="tag">Pick where you are, who she's with and what caught your eye. Get openers that fit the moment, from classy to bold.</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-gen" aria-selected="true">Generator</button>
+      <button role="tab" id="tab-saved" aria-selected="false">Saved <span id="savedCount"></span></button>
+      <button role="tab" id="tab-tips" aria-selected="false">Delivery tips</button>
+    </div>
+  </header>
+
+  <section id="view-gen" class="grid">
+    <form class="panel" id="form">
+      <fieldset>
+        <legend>Where are you?</legend>
+        <div class="chips" id="envChips"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Her situation</legend>
+        <div class="chips" id="sitChips"></div>
+      </fieldset>
+      <fieldset>
+        <legend>What you notice about her</legend>
+        <p class="hint">Optional. Pick up to two.</p>
+        <div id="traitGroups"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Tone</legend>
+        <div class="chips" id="toneChips"></div>
+        <p class="hint" id="toneHint"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Humor</legend>
+        <div class="chips" id="humorChips"></div>
+      </fieldset>
+      <fieldset>
+        <label class="label" for="name">Your first name (fills in the lines)</label>
+        <input type="text" id="name" placeholder="e.g. Marcus" autocomplete="given-name">
+      </fieldset>
+      <button class="go" type="submit" id="go">Give me lines</button>
+    </form>
+
+    <div class="results">
+      <div id="advice"></div>
+      <div class="bar">
+        <h2 id="resultsTitle">Your lines</h2>
+        <span class="count" id="resultsCount"></span>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <section id="view-saved" hidden>
+    <div class="results">
+      <div class="bar"><h2>Saved lines</h2><span class="count">Stored in this browser only</span></div>
+      <div class="cards" id="savedCards"></div>
+    </div>
+  </section>
+
+  <section id="view-tips" hidden>
+    <div class="tips" id="tipsList"></div>
+  </section>
+
+  <footer>The line opens the door. Your read of the room, your body language and how you take a "no" do the rest.</footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ---------- Data ----------
+// Tones: classy, witty, pro (professional / low-key), casual, bold (flirty & suggestive).
+// A leading "*" marks a humorous line outside the witty tone. Witty lines are always humorous.
+const TONES = [
+  { id: "classy", label: "Classy" },
+  { id: "witty", label: "Witty" },
+  { id: "pro", label: "Professional" },
+  { id: "casual", label: "Casual & playful" },
+  { id: "bold", label: "Flirty & bold" }
+];
+
+const ENVS = {
+  school: { label: "School (18+)", noBold: true, note: "Adults only: night classes, trade school, grad programs. You'll see her every week, so keep it light and low-pressure.",
+    classy: ["I've been meaning to say hi all week. I'm [name]. What made you sign up for this class?", "You always ask the question everyone else is thinking. I'd love to hear the rest of your take over coffee after class."],
+    witty: ["I'll trade you my notes for your honest opinion on whether any of this is on the test.", "I need a study partner who actually does the reading. Word is that's you."],
+    pro: ["Want to compare notes before the exam? I learn better talking it through.", "We keep ending up in the same group, so I figured I should introduce myself properly. I'm [name]."],
+    casual: ["Real talk: did you follow any of that? Because I'm lost.", "*A few of us are grabbing food after this. You should come and save me from their conversation."] },
+  college: { label: "College", note: "Campus life gives you repeat chances. A friendly hello today makes a bolder ask easier next week.",
+    classy: ["You looked like the only person in that lecture who was actually listening. What's your major?", "I'm heading to the coffee place across campus. Walk with me?"],
+    witty: ["Unscientific survey: best food on campus that doesn't come from a vending machine. Go.", "I'd ask your major, but I'd rather guess. Something with a lot of reading and strong opinions?", "My group project partner ghosted me. Would you be my emotional-support classmate?"],
+    pro: ["Is there room in your study group? I'd like to join.", "I've seen you around the library for weeks. Figured it was time I said hi. I'm [name]."],
+    casual: ["This party's playlist is questionable. What would you put on?", "You look like you know where the good part of this party is."],
+    bold: ["I came here to study. You're making that very difficult.", "Fair warning: if you keep smiling at me like that, I'm asking for your number."] },
+  work: { label: "Work", noBold: true, note: "Know your company policy. Never pursue someone you manage. Make one clear, easy-to-decline ask. If it's a no, it's a no for good, and you stay professional.",
+    classy: ["I've really enjoyed working with you on this. Would you want to grab dinner sometime, outside of work?", "You handled that meeting better than anyone in the room. I'd like to buy you a drink and hear how you do it."],
+    witty: ["I've officially run out of work reasons to stop by your desk. So: coffee?", "If we keep running into each other in the break room by accident, we might as well do it on purpose."],
+    pro: ["I'd like to get to know you outside the office. No pressure at all. If you'd rather keep it professional, I completely understand.", "A few of us are getting drinks Friday. I'd really like it if you came."],
+    casual: ["This week's been brutal. Up for a drink after work?", "*You're the only person here who laughs at my jokes. That's a dangerous amount of power."] },
+  gym: { label: "Gym", note: "Never interrupt a set. Catch her between sets, at the water fountain, or on the way out. Headphones in usually means not now.",
+    classy: ["I don't want to interrupt your workout, so I'll be quick. I'm [name], and I'd like to take you for a smoothie sometime.", "I see you here every morning. That kind of discipline is impressive."],
+    witty: ["I came over to ask for a spot. Mostly I wanted an excuse to talk to you.", "Settle a debate: is leg day real, or did someone invent it to sell squat racks?", "I've been 'resting between sets' for five minutes working up the nerve to say hi."],
+    pro: ["Your deadlift form is really solid. Did you work with a coach?", "Are you using this? Also, hi. I'm [name]."],
+    casual: ["Okay, what's your secret? You make that look easy.", "Want to be gym buddies? I need someone to shame me into showing up."],
+    bold: ["You make it really hard to focus on my reps.", "You clearly work hard for that. Let me buy you dinner so you can refuel."] },
+  yoga: { label: "Yoga class", note: "Respect the practice. Talk before or after class, never during. The lobby and the walk out are your moments.",
+    classy: ["That was a great class. Do you come to this one often? I'm [name].", "You have a calm about you that I'm trying very hard to learn in there."],
+    witty: ["I spent most of that class trying not to fall over. How do you make it look so easy?", "I came for inner peace and got a hamstring cramp. Want to get tea and tell me what I did wrong?"],
+    pro: ["Can you recommend other teachers here? I'm new and trying to find the right class.", "Your balance poses were beautiful. How long have you been practicing?"],
+    casual: ["Post-class smoothie? I've earned it, mostly by surviving.", "*Namaste. Also, I'm [name]."],
+    bold: ["Pretty sure I lost my balance because I was looking at you.", "Flexible, calm and gorgeous. I'm one for three and could use private lessons."] },
+  bar: { label: "Bar", note: "Approach from the front or side, never from behind. Ask before buying a drink, and let her order it from the bartender.",
+    classy: ["I'd like to buy you a drink, but I'd like to know your name first.", "You have great taste in bars. What else do you have great taste in?"],
+    witty: ["I was told to come up with a clever line. I didn't, so: hi, I'm [name].", "My friends bet I wouldn't come talk to you. Help me win for about five minutes?", "What are you drinking? I want to judge you a little, then order the same thing."],
+    pro: ["Is this seat taken? I'd like to buy you a drink, if that's alright.", "You seem like the most interesting person here, so I'm starting with you. I'm [name]."],
+    casual: ["It's loud in here, but I'd still like to talk to you. Want to find somewhere quieter?", "You look like you know the bartender's best drink. What should I order?"],
+    bold: ["I've been deciding all night whether to come over. I'm glad I did.", "You're trouble. I can tell. I like it.", "One drink. If I'm boring, you leave. If I'm not, we'll see where the night goes."] },
+  restaurant: { label: "Restaurant", note: "Don't interrupt a meal for long. A short compliment on your way out, or your number left with the server, is the classic move.",
+    classy: ["I didn't want to interrupt your dinner, but I'd kick myself if I didn't tell you that you look stunning tonight.", "What are you having? You look like someone who orders well."],
+    witty: ["I'm about to order. Is there anything here I'll regret, or should I just copy you?", "My food is taking forever, so I'm using the time to be brave. Hi."],
+    pro: ["Excuse me, what's that dish? It looks fantastic.", "If you're ever back here, I'd love to share a table. Here's my number."],
+    casual: ["Is that the pasta? I've been debating it for ten minutes.", "Solo dinner? Me too. Want to make it a table for two?"],
+    bold: ["I'd love to take you to dinner. Somewhere we're actually sitting at the same table.", "I've been trying not to look over here all night. I've failed every time."] },
+  coffee: { label: "Coffee shop", note: "If she's working on a laptop, keep it to one sentence and let her decide whether to keep talking.",
+    classy: ["What are you reading? It looks better than whatever I'm pretending to work on.", "I see you here most mornings. I figured it's time I said hello. I'm [name]."],
+    witty: ["I need a recommendation. I've ordered the same drink here for two years like a coward.", "You've got that second-coffee-of-the-day look. Same. Want to compare notes?"],
+    pro: ["Mind if I share this table? It's the only one with an outlet.", "Would you like to grab coffee sometime? Somewhere we're not both on laptops."],
+    casual: ["Iced coffee in this weather? Bold. I respect it.", "Okay, what is that? It looks way better than mine."],
+    bold: ["I'd like to buy your next coffee. And maybe the one after that.", "You're very distracting for a place where people come to concentrate."] },
+  carshow: { label: "Car show", note: "Ask about the cars. If she knows more than you, say so. People love explaining their passion.",
+    classy: ["Which one here would you take home if you could? I want to know your taste.", "You clearly know your cars. What drew you to this one?"],
+    witty: ["I'm trying to look like I know what I'm talking about. Is that a V8, or am I about to embarrass myself?", "Everyone here is looking at the cars. I'm looking at the person who knows more about them than I do."],
+    pro: ["Is this yours? The restoration is beautiful. How long did it take?", "You seem to know this crowd. What's the one car I shouldn't miss?"],
+    casual: ["Classic or modern? Choose wisely, this matters.", "If you could take one of these on a road trip, which one?"],
+    bold: ["Nice lines on that one. You're still the best-looking thing here.", "Pick any car in this lot. You and me, a long drive, no plans."] },
+  sports: { label: "Sporting event", note: "Shared excitement is your best friend. A big play is a natural moment to turn and talk.",
+    classy: ["Who are you cheering for? I want to make sure we're on the same side.", "You know this game better than the guys in front of us. I'd love to hear your breakdown over a drink after."],
+    witty: ["Honestly, I'm here for the snacks. Explain what's happening and I'll buy you a beer.", "If we lose, I'll need someone to commiserate with. If we win, someone to celebrate with. Either way, you're hired."],
+    pro: ["Season tickets? I keep seeing you at these.", "Great seats. Are you here for the team or the atmosphere?"],
+    casual: ["That call was terrible, right? Tell me I'm not crazy.", "High five for that play. Also, hi. I'm [name]."],
+    bold: ["Win or lose, I want to take you out after this.", "You're louder than the whole section, and somehow that's the most attractive thing in this stadium."] },
+  club: { label: "Concert / nightclub", note: "It's loud. Lean in to the side, keep it short, and let the music do some of the work.",
+    classy: ["If you're here, you've got great taste in music. Who else should I be listening to?", "Can I buy you a drink between sets?"],
+    witty: ["I'll dance with you, but fair warning: I have the rhythm of a filing cabinet.", "I'm going to stand next to you and pretend I know all the words."],
+    pro: ["Is this your first time seeing them live?", "Best show you've ever been to? I'm collecting recommendations."],
+    casual: ["This song though. Dance?", "Okay, your dancing is better than everyone's in here. Teach me one move."],
+    bold: ["Dance with me. I'll make it worth the song.", "You keep looking over here. I keep looking back. Let's stop pretending."] },
+  bookstore: { label: "Bookstore / library", note: "A book recommendation is the easiest ask in the world, and it tells you a lot about her.",
+    classy: ["What's the best book you've read this year? You look like you'd have a good answer.", "That's one of my favorites. What made you pick it up?"],
+    witty: ["I'm judging books by their covers again. Please stop me.", "If you recommend a book and I hate it, you owe me a coffee. If I love it, I owe you one."],
+    pro: ["Have you read anything else by this author? I'm trying to figure out where to start."],
+    casual: ["Fiction or nonfiction person? This tells me everything I need to know."],
+    bold: ["I came in for one book. Now I'd like your number too."] },
+  grocery: { label: "Grocery store", note: "Ask for genuine help. People like being the expert, and it's a natural opener.",
+    classy: ["You look like you know what you're doing. What would you make with this?"],
+    witty: ["I have no idea how to pick a ripe avocado. You look like an expert. Help me out?", "Your cart is so organized. Mine looks like a raccoon did my shopping."],
+    pro: ["Do you know where they keep the spices? I've done three laps."],
+    casual: ["What are you making tonight? That looks good."],
+    bold: ["Judging by that cart, you can cook. I'd love to find out over dinner."] },
+  dogpark: { label: "Dog park", note: "Talk to the dog first. It's the most natural opener there is.",
+    classy: ["Your dog has excellent taste. She went straight for mine. What's her name?"],
+    witty: ["Our dogs are clearly hitting it off. We should get to know each other, for their sake.", "I'm going to need your number for a playdate. For the dogs. Mostly."],
+    pro: ["What breed is she? She's beautiful."],
+    casual: ["How old is he? He has so much energy."],
+    bold: ["Our dogs moved fast. I'm thinking we follow their lead: dinner this weekend?"] },
+  wedding: { label: "Wedding", note: "Everyone's in a good mood and everyone has a connection to the couple. That's your built-in topic.",
+    classy: ["How do you know the couple? I'm [name], from the groom's side.", "Would you like to dance?"],
+    witty: ["Bride's side or groom's side? Choose carefully. I need to know if we're rivals.", "I've been told I have to dance at least once. Save me from doing it alone?"],
+    pro: ["That was a beautiful ceremony. How do you know them?"],
+    casual: ["This open bar is dangerous. What are you drinking?"],
+    bold: ["Save me the last dance. And maybe the after-party."] },
+  travel: { label: "Airport / travel", note: "Delays and lines give you time. Keep it relaxed and don't trap someone who can't walk away.",
+    classy: ["Where are you headed? You look like someone with a good story."],
+    witty: ["Our flight's delayed. I'd call it fate, but it's probably just the airline."],
+    pro: ["Is this gate still boarding for the next flight out? I'm a little lost."],
+    casual: ["Business trip or vacation?"],
+    bold: ["If you're not in a rush, let me buy you a drink before boarding."] },
+  swingers: { label: "Swingers club", note: "Consent is everything here. Approach couples together, follow house rules, ask before anything, and accept a no instantly and graciously.",
+    classy: ["Hi, I'm [name]. First time here, or are you regulars? I'd love to buy you both a drink.", "You two have great energy. Would you be open to some company?"],
+    witty: ["I'm told the first rule here is communication, so I'll communicate: I think you're stunning.", "I've been working up the nerve for twenty minutes. In this place, that's a little embarrassing."],
+    pro: ["What are you two looking for tonight? I want to be sure I respect your boundaries.", "I'm new and still learning the etiquette. Mind if I introduce myself?"],
+    casual: ["First time? It's mine, and I'm doing my best not to look nervous."],
+    bold: ["I'd like to get to know you a lot better tonight, if you're both interested.", "Tell me what you're into. I'm a very good listener."] },
+  strip: { label: "Strip club", note: "Dancers are at work. Tip well, be polite, never touch without permission, and don't expect a phone number. Enjoy the conversation for what it is.",
+    classy: ["You're an incredible dancer. How long have you been doing this?", "Honestly, I'd enjoy the conversation as much as a dance. Can I buy some of your time?"],
+    witty: ["I'm terrible at this, so I'm going to tip generously and hope that counts as charm."],
+    pro: ["What's your stage name? I'd like to request you next time."],
+    casual: ["Long night? Sit down for a minute and I'll buy you a drink."],
+    bold: ["You've got the whole room watching you. I'd like a private dance.", "I've been hoping you'd come over here all night."] }
+};
+
+const TRAIT_GROUPS = [
+  { title: "Style & look", items: ["tattoos", "piercings", "glasses", "freckles", "smile"] },
+  { title: "Hair", items: ["curly", "redhead", "shorthair", "braids", "colorhair"] },
+  { title: "Build", items: ["petite", "tall", "curvy", "athletic", "plussize"] },
+  { title: "Background & culture", items: ["accent", "cultural"] },
+  { title: "Clothing", items: ["dressed", "business", "athleisure", "bandtee", "jersey", "boho"] },
+  { title: "Her confidence", items: ["shy", "confident"] }
+];
+
+const TRAITS = {
+  tattoos: { label: "Tattoos",
+    classy: ["Your tattoos are beautiful. Is there a story behind that one?"],
+    witty: ["I've been trying to read your tattoo for five minutes without looking creepy. I've failed. What does it say?"],
+    pro: ["That's incredible linework. Who's your artist?"],
+    casual: ["Okay, which one hurt the most?"],
+    bold: ["I'd love to find out how many more tattoos you've got."] },
+  piercings: { label: "Piercings",
+    classy: ["That's a striking look. It really suits you."],
+    witty: ["You look like you'd win every argument, and I'm a little intimidated. Hi."],
+    casual: ["Where'd you get that done? It's really well placed."],
+    bold: ["You've got some edge to you. I like it."] },
+  glasses: { label: "Glasses",
+    classy: ["Those frames really suit you."],
+    witty: ["Those glasses make you look like you've read everything, and I'm nervous you'll quiz me."],
+    pro: ["Great frames. Where'd you get them? I'm due for new ones."],
+    bold: ["Glasses on or off, I'm guessing you look great both ways."] },
+  freckles: { label: "Freckles",
+    classy: ["You have beautiful freckles."],
+    witty: ["I tried counting your freckles from across the room. I lost count, so I came over to start again."],
+    bold: ["I'd like to get close enough to count those freckles."] },
+  smile: { label: "Great smile",
+    classy: ["You have a great smile. I wanted to tell you before I lost my nerve."],
+    witty: ["Whatever you just laughed at, I need to hear it."],
+    casual: ["Your laugh carries across the whole room. It's the best sound in here."],
+    bold: ["That smile is going to get me in trouble."] },
+  curly: { label: "Curly hair",
+    classy: ["Your hair is gorgeous. I've been trying not to stare."],
+    witty: ["I'm guessing your hair has its own weather forecast. It's winning today."],
+    casual: ["Your curls are amazing. Is it always this good, or is today special?"],
+    bold: ["I'd love to run my fingers through that hair one day."] },
+  redhead: { label: "Red hair",
+    classy: ["That color is stunning on you."],
+    witty: ["I promise I won't make a single ginger joke. I just came to say hello."],
+    bold: ["You've got fire. In the hair and in the eyes."] },
+  shorthair: { label: "Short hair",
+    classy: ["Not many people can pull off short hair. You make it look effortless."],
+    witty: ["That haircut says you make decisions. I respect that a lot."],
+    bold: ["That cut shows off your neck. That's not fair to the rest of us."] },
+  braids: { label: "Braids / locs",
+    classy: ["Your hair is beautiful. Whoever did those braids is an artist."],
+    witty: ["Your hair has more patience in it than I've had my entire life. It looks amazing."],
+    casual: ["Love your hair. That style really suits you."],
+    bold: ["You walked in looking like royalty, and you know it."] },
+  colorhair: { label: "Dyed / bright hair",
+    classy: ["That color is bold, and it suits you perfectly."],
+    witty: ["If the hair matches the personality, you're the most fun person here."],
+    casual: ["Okay, the hair. What made you go for that color?"],
+    bold: ["Anyone who wears that color owns the room. You do."] },
+  petite: { label: "Petite",
+    classy: ["You've got a big presence. I noticed you the second you walked in."],
+    witty: ["I'll reach the top shelf, you handle the conversation. Fair trade?"],
+    bold: ["Small and dangerous. I can tell."] },
+  tall: { label: "Tall",
+    classy: ["You carry yourself beautifully."],
+    witty: ["I bet people ask you about basketball all the time. I'm going to ask your name instead."],
+    bold: ["I love a woman who can look me straight in the eye."] },
+  curvy: { label: "Curvy",
+    classy: ["That dress was made for you. You look incredible."],
+    witty: ["I was going to play it cool, but you walked by and I forgot how."],
+    bold: ["You look incredible, and I'm having a very hard time being subtle about it."] },
+  athletic: { label: "Athletic",
+    classy: ["You look strong and confident. How do you train?"],
+    witty: ["You look like you could beat me at any sport. Please don't. My ego is fragile."],
+    pro: ["Do you compete? You have an athlete's build."],
+    bold: ["Strong looks good on you. Really good."] },
+  plussize: { label: "Full-figured",
+    classy: ["You have amazing style. Everything about that outfit works."],
+    witty: ["You walked in with so much confidence that I forgot what I was saying."],
+    casual: ["Love your energy. You light up the room."],
+    bold: ["You're gorgeous and you know it. That's the most attractive thing in here."] },
+  accent: { label: "Accent / other language",
+    classy: ["I love your accent. Where are you from?"],
+    witty: ["I'm going to keep asking you questions so I can keep hearing your accent. Is that weird? It's a little weird."],
+    pro: ["Was that another language I heard you speaking? I've always wanted to learn one properly."],
+    casual: ["Teach me one phrase in your language. Something I can't embarrass myself with."],
+    bold: ["Say something in your language. I don't even care what it means."] },
+  cultural: { label: "Cultural jewelry / attire",
+    classy: ["That's a beautiful piece. Does it have a special meaning?"],
+    witty: ["Your outfit has more history than my whole wardrobe. Tell me about it."],
+    pro: ["That design is stunning. Is it traditional?"],
+    bold: ["You wear that with so much pride. It looks beautiful on you."] },
+  dressed: { label: "Dressed up",
+    classy: ["You look stunning tonight. What's the occasion?"],
+    witty: ["You're dressed far too well for this place. Where are you actually supposed to be?"],
+    bold: ["You look incredible in that. I'd love to take you somewhere that deserves the outfit."] },
+  business: { label: "Business attire",
+    classy: ["You look like you just closed a big deal. Let me buy you a drink to celebrate."],
+    witty: ["You look like you're about to fire someone, and I'm a little worried it's me."],
+    pro: ["Long day at the office? What do you do?"],
+    bold: ["The power suit is working. On me, at least."] },
+  athleisure: { label: "Casual / athleisure",
+    classy: ["You make casual look effortless."],
+    witty: ["You're the only person who looks good in workout clothes outside a gym. Teach me."],
+    casual: ["Coming from the gym, or just living the comfy life?"] },
+  bandtee: { label: "Band tee / vintage",
+    classy: ["Great shirt. Have you seen them live?"],
+    witty: ["Great band shirt. Settle something for me: what's their best album?"],
+    casual: ["Where'd you find that? Vintage?"],
+    bold: ["Good taste in music and that look? I'm in trouble."] },
+  jersey: { label: "Team jersey",
+    classy: ["Great team. You clearly have good taste."],
+    witty: ["Nice jersey. I need to know: real fan situation or fashion situation?"],
+    bold: ["You make that jersey look better than the players do."] },
+  boho: { label: "Boho / artsy",
+    classy: ["Your style is so unique. Where do you find your pieces?"],
+    witty: ["You look like you've got great travel stories. Tell me the best one."],
+    casual: ["Love the look. Are you an artist?"] },
+  shy: { label: "Seems shy",
+    classy: ["I don't want to bother you. I just wanted to say hi, and that you have a lovely smile."],
+    witty: ["I'm a little nervous too, if that helps at all."],
+    pro: ["I'll keep this short. I'm [name], and I'd like to get to know you. No pressure."],
+    casual: ["The quiet ones are always the most interesting. What's your story?"],
+    bold: ["I've wanted to talk to you all night. I'm glad I finally did."] },
+  confident: { label: "Clearly confident",
+    classy: ["You walked in like you owned the place. I wanted to meet the person who does that."],
+    witty: ["You seem like someone who'd tell me if this line is bad. So, how am I doing?"],
+    pro: ["You don't seem like a small-talk person, so I'll skip it. I'm [name], and I'd like to take you out."],
+    casual: ["You're clearly the most fun person here. What's the plan tonight?"],
+    bold: ["I like a woman who knows what she wants. Do you?"] }
+};
+
+const SITUATIONS = {
+  alone: { label: "Alone", tip: "The easiest approach. Keep it brief, introduce yourself, and give her an easy way out. That makes her more likely to stay.", lines: [] },
+  friend: { label: "With a friend", tip: "Win the friend first. Talk to both of them, then turn to her. Never leave her friend standing alone.",
+    lines: [["classy", "I don't want to crash your night, but I'd regret not saying hi. I'm [name]."], ["witty", "Quick question for you both, and you have to be honest. Settle a debate for me?"], ["casual", "*Mind if I steal your friend for five minutes? I'll bring her back, promise."]] },
+  group: { label: "With a group", tip: "Approach the group, not just her. Be friendly to everyone, and if one of her friends is wary, win that person over.",
+    lines: [["casual", "You all look like you're having the most fun in here. Mind if I join for a minute?"], ["witty", "I need an impartial jury. Can I borrow your group for one quick question?"]] },
+  partner: { label: "With her boyfriend", restricted: true, tip: "She's taken. Don't hit on her. If you say anything, make it one genuine compliment that both of them can enjoy, then walk away.",
+    lines: [["classy", "Sorry to interrupt. You two make a great-looking couple. Enjoy your night."], ["pro", "I just wanted to say I love your style. Have a great night, both of you."], ["witty", "Settle a quick bet for me and my friends: is this place worth coming back to? Thanks, have a good one."]] },
+  family: { label: "With family", noBold: true, tip: "Keep it short, clean and friendly. Be polite to her family. One respectful ask, then let her come to you.",
+    lines: [["classy", "Sorry to interrupt your family time. I just wanted to say hi. If you'd ever like to grab coffee, here's my number."], ["pro", "I didn't want to intrude, but I'd regret not introducing myself. I'm [name]."]] },
+  kids: { label: "With her kids", noBold: true, tip: "She's in parent mode. Be kind to the kids, keep it low-pressure, and make it easy for her to follow up later.",
+    lines: [["casual", "Your kids are hilarious. You're clearly doing something right."], ["pro", "Here's my number, if you'd ever like an adult conversation over coffee."]] },
+  working: { label: "She's working there", noBold: true, tip: "She's paid to be friendly, so friendliness isn't interest. Be brief, tip well, leave your number once, and don't linger or ask again.",
+    lines: [["classy", "You've made my night better. If you'd ever want to grab a drink when you're off the clock, here's my number. No pressure."], ["witty", "I'll leave a good tip either way. I'll also leave my number, which you can feel free to ignore."]] },
+  busy: { label: "Headphones / busy", tip: "Headphones or deep focus usually mean not now. A smile or a small wave is enough. If she takes them out, that's your opening.",
+    lines: [["pro", "Sorry to interrupt, I'll be quick. I'd kick myself if I didn't say hi."]] },
+  looked: { label: "She looked at you", tip: "Eye contact plus a smile is your green light. Go within ten seconds, before you overthink it.",
+    lines: [["casual", "I saw you look over, so I figured I'd come say hi before I overthought it."], ["witty", "We've made eye contact three times now. I think that means we're supposed to talk."], ["bold", "You've been looking at me. I've been looking back. I'm [name]."]] }
+};
+
+const TIPS = [
+  ["Lead with presence", "Stand tall, slow down and keep your voice relaxed. How you say it matters more than the words."],
+  ["Use her name", "Once she tells you her name, use it once or twice. It makes the conversation feel personal."],
+  ["Ask, then listen", "Every good line ends in a question or an invitation. Then actually listen to the answer."],
+  ["Read the signals", "Short answers, turning away, or checking her phone mean wrap it up. Smiling, asking questions back and leaning in mean keep going."],
+  ["Take no gracefully", "\"No worries, enjoy your night\" and walk away. How you handle a no is what people remember."],
+  ["Compliment choices", "Praise what she chose: her style, her taste, her laugh, her book. Comments on her body work only once there's mutual flirting."],
+  ["Respect the setting", "Bold lines belong in bold places. At work, around family or when she's working, stay clean and brief."],
+  ["Curiosity beats stereotypes", "Never open with assumptions about her race or background. Ask about her story and let her tell it."],
+  ["Have an exit and a close", "Ask for her number or suggest a plan within a few minutes, then leave on a high note."]
+];
+
+// ---------- State ----------
+const state = { env: "bar", sit: "alone", traits: [], tones: ["classy", "witty", "casual"], humor: "any", name: "" };
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem("openingline.saved") || "[]"); } catch (e) { saved = []; }
+function persist() { try { localStorage.setItem("openingline.saved", JSON.stringify(saved)); } catch (e) {} }
+
+const $ = (id) => document.getElementById(id);
+function chip(label, pressed, onClick, disabled) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = label;
+  b.setAttribute("aria-pressed", pressed ? "true" : "false");
+  if (disabled) b.disabled = true;
+  b.addEventListener("click", onClick);
+  return b;
+}
+function boldBlocked() {
+  return !!(ENVS[state.env].noBold || SITUATIONS[state.sit].noBold || SITUATIONS[state.sit].restricted);
+}
+
+// ---------- Render controls ----------
+function renderControls() {
+  const envBox = $("envChips"); envBox.replaceChildren();
+  for (const [k, v] of Object.entries(ENVS)) envBox.append(chip(v.label, state.env === k, () => { state.env = k; renderControls(); generate(); }));
+
+  const sitBox = $("sitChips"); sitBox.replaceChildren();
+  for (const [k, v] of Object.entries(SITUATIONS)) sitBox.append(chip(v.label, state.sit === k, () => { state.sit = k; renderControls(); generate(); }));
+
+  const tg = $("traitGroups"); tg.replaceChildren();
+  TRAIT_GROUPS.forEach((g) => {
+    const t = document.createElement("div"); t.className = "group-title"; t.textContent = g.title;
+    const c = document.createElement("div"); c.className = "chips";
+    g.items.forEach((id) => {
+      const on = state.traits.includes(id);
+      c.append(chip(TRAITS[id].label, on, () => {
+        if (on) state.traits = state.traits.filter((x) => x !== id);
+        else { state.traits.push(id); if (state.traits.length > 2) state.traits.shift(); }
+        renderControls(); generate();
+      }));
+    });
+    tg.append(t, c);
+  });
+
+  const blocked = boldBlocked();
+  if (blocked) state.tones = state.tones.filter((t) => t !== "bold");
+  if (!state.tones.length) state.tones = ["classy"];
+  const toneBox = $("toneChips"); toneBox.replaceChildren();
+  TONES.forEach((t) => {
+    const on = state.tones.includes(t.id);
+    const dis = t.id === "bold" && blocked;
+    toneBox.append(chip(t.label, on, () => {
+      if (on && state.tones.length > 1) state.tones = state.tones.filter((x) => x !== t.id);
+      else if (!on) state.tones.push(t.id);
+      renderControls(); generate();
+    }, dis));
+  });
+  $("toneHint").textContent = blocked ? "Flirty & bold is turned off for this place or situation." : "Pick one or more. Flirty & bold lines are suggestive, for adults.";
+
+  const humorBox = $("humorChips"); humorBox.replaceChildren();
+  [["any", "Mix it up"], ["with", "With humor"], ["without", "No humor"]].forEach(([k, l]) =>
+    humorBox.append(chip(l, state.humor === k, () => { state.humor = k; renderControls(); generate(); })));
+}
+
+// ---------- Generate ----------
+function parse(raw, tone) {
+  const funny = tone === "witty" || raw.startsWith("*");
+  return { text: raw.replace(/^\*/, ""), tone, funny };
+}
+function humorOk(l) { return state.humor === "any" || (state.humor === "with" ? l.funny : !l.funny); }
+function fill(t) { return t.replace(/\[name\]/g, state.name.trim() || "[your name]"); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function generate() {
+  const env = ENVS[state.env], sit = SITUATIONS[state.sit];
+  const tones = state.tones.filter((t) => !(t === "bold" && boldBlocked()));
+  let pools = [];
+
+  const sitLines = sit.lines.map(([tone, raw]) => ({ ...parse(raw, tone), src: sit.label }))
+    .filter((l) => (sit.restricted || tones.includes(l.tone)) && humorOk(l) && !(l.tone === "bold" && boldBlocked()));
+
+  if (sit.restricted) {
+    pools = [sitLines];
+  } else {
+    const envLines = [], traitLines = [];
+    tones.forEach((tone) => {
+      (env[tone] || []).forEach((raw) => envLines.push({ ...parse(raw, tone), src: env.label }));
+      state.traits.forEach((id) => (TRAITS[id][tone] || []).forEach((raw) => traitLines.push({ ...parse(raw, tone), src: TRAITS[id].label })));
+    });
+    pools = [shuffle(traitLines.filter(humorOk)), shuffle(sitLines), shuffle(envLines.filter(humorOk))];
+  }
+
+  // Interleave the pools so every result set mixes trait, situation and place lines.
+  const out = [], seen = new Set(), max = sit.restricted ? 3 : 8;
+  let added = true;
+  while (out.length < max && added) {
+    added = false;
+    for (const p of pools) {
+      const l = p.shift();
+      if (l && !seen.has(l.text)) { seen.add(l.text); out.push(l); added = true; if (out.length >= max) break; }
+    }
+  }
+
+  // Advice
+  const adv = $("advice"); adv.replaceChildren();
+  const box = document.createElement("div"); box.className = "advice";
+  const h = document.createElement("strong"); h.textContent = sit.restricted ? "Read this first" : "Game plan";
+  box.append(h);
+  [sit.tip, sit.restricted ? null : env.note].filter(Boolean).forEach((t) => { const p = document.createElement("p"); p.textContent = t; box.append(p); });
+  if (state.traits.some((t) => t === "accent" || t === "cultural")) {
+    const p = document.createElement("p"); p.textContent = "Ask about her story instead of guessing where she's from. Curiosity is attractive; assumptions aren't."; box.append(p);
+  }
+  adv.append(box);
+
+  $("resultsTitle").textContent = sit.restricted ? "If you say anything" : "Your lines";
+  $("resultsCount").textContent = out.length ? out.length + " lines" : "";
+  lastOut = out;
+  renderCards($("cards"), out, "Nothing matches that mix. Try adding a tone or switching humor to \"Mix it up\".");
+}
+
+function renderCards(box, lines, emptyText) {
+  box.replaceChildren();
+  if (!lines.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = emptyText; box.append(e); return; }
+  lines.forEach((l) => {
+    const text = fill(l.text);
+    const card = document.createElement("article"); card.className = "card";
+    const q = document.createElement("q"); q.textContent = text;
+    const meta = document.createElement("div"); meta.className = "meta";
+    const tone = document.createElement("span"); tone.className = "pill"; tone.textContent = TONES.find((t) => t.id === l.tone).label;
+    const src = document.createElement("span"); src.className = "pill src"; src.textContent = l.src;
+    meta.append(tone, src);
+    if (l.funny) { const f = document.createElement("span"); f.className = "pill src"; f.textContent = "Humor"; meta.append(f); }
+    const acts = document.createElement("div"); acts.className = "actions";
+    const copy = document.createElement("button"); copy.type = "button"; copy.className = "icon"; copy.textContent = "Copy";
+    copy.addEventListener("click", () => {
+      navigator.clipboard.writeText(text).then(() => toast("Copied")).catch(() => {
+        const r = document.createRange(); r.selectNodeContents(q); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selected. Press copy on your device.");
+      });
+    });
+    const isSaved = saved.some((s) => s.text === l.text);
+    const save = document.createElement("button"); save.type = "button"; save.className = "icon";
+    save.textContent = isSaved ? "Saved" : "Save"; save.setAttribute("aria-pressed", isSaved ? "true" : "false");
+    save.addEventListener("click", () => {
+      if (saved.some((s) => s.text === l.text)) saved = saved.filter((s) => s.text !== l.text);
+      else saved.unshift({ text: l.text, tone: l.tone, src: l.src, funny: l.funny });
+      persist(); updateSavedCount();
+      const now = saved.some((s) => s.text === l.text);
+      save.textContent = now ? "Saved" : "Save"; save.setAttribute("aria-pressed", now ? "true" : "false");
+      toast(now ? "Saved" : "Removed");
+      if (box.id === "savedCards") renderSaved();
+    });
+    acts.append(copy, save); meta.append(acts);
+    card.append(q, meta); box.append(card);
+  });
+}
+
+function renderSaved() { renderCards($("savedCards"), saved, "No saved lines yet. Tap Save on any line you like."); }
+function updateSavedCount() { $("savedCount").textContent = saved.length ? "(" + saved.length + ")" : ""; }
+
+let toastTimer, lastOut = [];
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 1600); }
+
+// ---------- Tabs, tips, events ----------
+const views = { gen: "view-gen", saved: "view-saved", tips: "view-tips" };
+function showTab(k) {
+  for (const [key, id] of Object.entries(views)) { $(id).hidden = key !== k; $("tab-" + key).setAttribute("aria-selected", key === k ? "true" : "false"); }
+  if (k === "saved") renderSaved();
+}
+Object.keys(views).forEach((k) => $("tab-" + k).addEventListener("click", () => showTab(k)));
+
+TIPS.forEach(([h, p]) => {
+  const d = document.createElement("div"); d.className = "tip";
+  const hh = document.createElement("h3"); hh.textContent = h;
+  const pp = document.createElement("p"); pp.textContent = p;
+  d.append(hh, pp); $("tipsList").append(d);
+});
+
+$("name").addEventListener("input", (e) => { state.name = e.target.value; renderCards($("cards"), lastOut, ""); });
+$("form").addEventListener("submit", (e) => { e.preventDefault(); generate(); $("go").textContent = "Shuffle new lines"; });
+
+renderControls(); updateSavedCount(); generate();
+</script>
