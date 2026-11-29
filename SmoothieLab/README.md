@@ -82,3 +82,12 @@ Requires iOS 17. No account, network access or special permissions.
 - Shopping list from saved recipes
 - Log smoothies to Apple Health (dietary energy and macros)
 - Swap protein powder brand to use your label's exact numbers
+
+## Build and run (Mac)
+
+With Xcode installed, one command installs XcodeGen if needed, generates the project, builds, runs the tests and launches the app in an iPhone simulator:
+
+```bash
+./scripts/build_and_run.sh            # newest iPhone simulator
+./scripts/build_and_run.sh "iPhone 16" # or a specific one
+```
