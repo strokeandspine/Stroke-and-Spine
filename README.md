@@ -42,7 +42,7 @@ A separate iPhone app in the same project (target `StrongerYears`, bundle ID `co
 
 Unit tests for the catalog, workout builder, settings, schedule and progression rules are in `StrongerYearsTests/`. In Xcode, choose the **StrongerYears** scheme to run or test it.
 
-> **Content is a draft.** All exercise, guide and health check wording needs review by a physician and a physical therapist or exercise physiologist before release, like the back pain app's content (see `docs/CONTENT_REVIEW.md`). As with the back pain app, this code has not been compiled yet.
+> **Content is a draft.** All exercise, guide and health check wording needs review by a physician and a physical therapist or exercise physiologist before release, like the back pain app's content (see `docs/CONTENT_REVIEW.md`).
 
 **Not yet built for Stronger Years:** exercise videos and pictures, workout reminders, Apple Health (workouts and heart rate), Apple Watch, metric (kg) units, a printable report for the doctor, and a Premium subscription.
 
@@ -53,7 +53,7 @@ Unit tests for the catalog, workout builder, settings, schedule and progression 
 3. Open `SpineCare.xcodeproj`, choose your Apple developer team under *Signing & Capabilities*, pick an iPhone simulator, and press **Run** (⌘R).
 4. Run tests with **Product → Test** (⌘U).
 
-> The code was written in an environment without Xcode or a Swift compiler, so it has **not yet been compiled**. Expect to fix a few small compile errors on the first build.
+> Both apps are built and their unit tests run on an iPhone simulator by GitHub Actions on every push (`.github/workflows/ios-build.yml`). This uses a macOS runner with Xcode 16 and needs no signing.
 
 HealthKit needs a paid Apple Developer account to run on a real iPhone. The rest of the app works in the simulator without one.
 
