@@ -5,9 +5,9 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS" },
-  "vars": {
-    "AMAZON_ASSOCIATE_TAG": "yourtag-20"
-  }
+  "keep_vars": true
+  // Affiliate IDs go in the Cloudflare dashboard (Worker > Settings > Variables) or with
+  // `npx wrangler secret put AMAZON_ASSOCIATE_TAG`, so a redeploy doesn't wipe them.
   // To keep click records for commission matching, create a KV namespace and add:
   // "kv_namespaces": [{ "binding": "CLICKS", "id": "<namespace id>" }]
 }

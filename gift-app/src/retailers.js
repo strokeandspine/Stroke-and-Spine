@@ -91,7 +91,8 @@ function fill(template, vars) {
 export function affiliateUrl(product, env = {}, subid = '') {
   const url = productUrl(product);
   if (product.retailer === 'amazon') {
-    const tag = env.AMAZON_ASSOCIATE_TAG || 'yourtag-20';
+    const tag = env.AMAZON_ASSOCIATE_TAG;
+    if (!tag) { console.warn('AMAZON_ASSOCIATE_TAG is not set; linking without commission tracking.'); return url; }
     const u = new URL(url);
     u.searchParams.set('tag', tag);
     // Amazon does not report sub-IDs on standard links; tracking IDs per
@@ -109,9 +110,9 @@ export function affiliateUrl(product, env = {}, subid = '') {
 // cart at once, credited to our Associates tag. The shopper confirms and pays
 // on Amazon.
 export function amazonCartUrl(items, env = {}) {
-  const tag = env.AMAZON_ASSOCIATE_TAG || 'yourtag-20';
+  const tag = env.AMAZON_ASSOCIATE_TAG;
   const u = new URL('https://www.amazon.com/gp/aws/cart/add.html');
-  u.searchParams.set('AssociateTag', tag);
+  if (tag) u.searchParams.set('AssociateTag', tag);
   items.forEach(({ product, qty }, i) => {
     u.searchParams.set(`ASIN.${i + 1}`, product.sku);
     u.searchParams.set(`Quantity.${i + 1}`, String(qty));
