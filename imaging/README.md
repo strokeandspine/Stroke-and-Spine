@@ -22,6 +22,10 @@ npm test           # 27 unit + API tests
 npm run reset      # delete data/ and re-seed (demo slots are relative to today)
 ```
 
+### Clickable demo (no server)
+
+`npm run build:demo` writes `demo/dist/open-imaging-slots.html`, a single page that runs the whole app in the browser. It uses the same front end and validation rules, with `demo/backend.js` standing in for the server. Demo data is saved only in that browser, and **Reset demo data** starts it over. It's for showing the product only; it has no real security boundary, so never enter real patient information.
+
 On first start the app seeds 6 fictional Dallas–Fort Worth practices with two weeks of open slots and these demo accounts (password `demo1234`):
 
 | Role | Email |

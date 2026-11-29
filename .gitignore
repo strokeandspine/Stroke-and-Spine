@@ -12,3 +12,4 @@ SpineCare/Resources/SpineCare.entitlements
 # Imaging web app runtime data
 imaging/data/
 imaging/node_modules/
+imaging/demo/dist/

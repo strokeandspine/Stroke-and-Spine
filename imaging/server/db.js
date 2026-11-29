@@ -195,4 +195,4 @@ function seed(db, { days = 14 } = {}) {
   return true;
 }
 
-module.exports = { openDb, seed, tx, DEMO_PASSWORD, DEMO_USERS };
+module.exports = { openDb, seed, tx, DEMO_PASSWORD, DEMO_USERS, PRACTICES, ZIPS };

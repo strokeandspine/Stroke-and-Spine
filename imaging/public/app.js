@@ -15,14 +15,29 @@ const main = $('#main');
 // Each navigation bumps routeSeq. A response that arrives after the user has moved
 // on never resolves, so a slow earlier page can't overwrite the current one.
 let routeSeq = 0;
+// Set only by the standalone demo build: { api, nav, noPrint, noDownloads }.
+const DEMO = window.__IMAGING_DEMO__ || null;
+// Where the current route lives: the URL hash in the real app, page memory in the demo.
+const nav = (DEMO && DEMO.nav) || {
+  get: () => location.hash,
+  set: (h) => { location.hash = h; },
+  listen: (fn) => window.addEventListener('hashchange', fn),
+};
 async function api(method, url, body) {
   const seq = routeSeq;
-  const res = await fetch(url, {
-    method, credentials: 'same-origin',
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  const data = await res.json().catch(() => ({}));
+  let res, data;
+  if (DEMO) {
+    // Standalone demo: the "server" runs inside the page (see demo/backend.js).
+    const r = await DEMO.api(method, url, body === undefined ? undefined : JSON.parse(JSON.stringify(body)));
+    res = { ok: r.status < 400, status: r.status }; data = r.data;
+  } else {
+    res = await fetch(url, {
+      method, credentials: 'same-origin',
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    data = await res.json().catch(() => ({}));
+  }
   if (seq !== routeSeq) return new Promise(() => {});
   if (!res.ok) { const e = new Error(data.error || 'Request failed'); e.details = data.details; e.status = res.status; throw e; }
   return data;
@@ -65,11 +80,11 @@ function formToObject(form) {
   return out;
 }
 function parseHash() {
-  const h = location.hash.replace(/^#/, '') || '/';
+  const h = nav.get().replace(/^#/, '') || '/';
   const [p, qs] = h.split('?');
   return { path: p, query: new URLSearchParams(qs || '') };
 }
-function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+function go(hash) { if (nav.get() === hash) route(); else nav.set(hash); }
 function setTitle(t) { document.title = t ? `${t} · Open Imaging Slots` : 'Open Imaging Slots'; }
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -364,7 +379,7 @@ function pageRegister(query) {
 async function pageBook(slotId, query) {
   setTitle('Request appointment');
   if (!state.me) {
-    const next = location.hash;
+    const next = nav.get();
     main.innerHTML = part(html`<div class="card narrow"><h1>Sign in to request this time</h1>
       <p>Requests include health information, so we need an account to keep it private and send you updates.</p>
       <div class="row"><a class="btn" href="#/login?next=${encodeURIComponent(next)}">Sign in</a>
@@ -684,7 +699,7 @@ async function pagePracticeQueue(query) {
 }
 
 async function pageReferral(id, query) {
-  if (!state.me) return go('#/login?next=' + encodeURIComponent(location.hash));
+  if (!state.me) return go('#/login?next=' + encodeURIComponent(nav.get()));
   const { referral: r } = await api('GET', '/api/referrals/' + id);
   setTitle(r.refCode);
   const tz = r.practice.tz;
@@ -696,7 +711,7 @@ async function pageReferral(id, query) {
   const p = r.patient, o = r.order;
   main.innerHTML = part(html`
     ${query.get('new') ? html`<div class="alert success" role="status"><strong>Request sent.</strong> Reference <strong>${r.refCode}</strong>. ${r.slot ? 'Your time is held while the center reviews the request.' : 'The center will contact the patient to schedule.'} You'll see updates here.</div>` : ''}
-    <div class="row between"><h1>${r.examName}</h1><div class="row">${statusBadge(r.status, r.statusLabel)}<button class="btn ghost small" id="print">Print</button></div></div>
+    <div class="row between"><h1>${r.examName}</h1><div class="row">${statusBadge(r.status, r.statusLabel)}${DEMO && DEMO.noPrint ? '' : html`<button class="btn ghost small" id="print">Print</button>`}</div></div>
     <p class="muted">${r.refCode} · ${r.pathwayLabel} · ${r.paymentLabel} · CPT ${r.cpt}${r.priority !== 'routine' ? html` · <strong class="danger-text">${r.priority.toUpperCase()}</strong>` : ''}</p>
     ${r.flags.length ? html`<div class="alert warn"><strong>Needs attention before the scan</strong><ul>${r.flags.map((f) => html`<li>${f}</li>`)}</ul></div>` : ''}
     <div class="grid2">
@@ -720,7 +735,8 @@ async function pageReferral(id, query) {
           ${o.sendReportTo ? html`<dt>Send report to</dt><dd>${o.sendReportTo}</dd>` : ''}
           ${r.pathway === 'patient_selfpay' && !r.files.some((f) => f.kind === 'rx') ? html`<dt>Order source</dt><dd>Physician order review requested</dd>` : ''}
         </dl>
-        ${r.files.length ? html`<h3>Documents</h3><ul>${r.files.map((f) => html`<li><a href="/api/uploads/${f.id}">${{ rx: 'Prescription / order', lop: 'Letter of protection / lien', other: 'Document' }[f.kind]}: ${f.filename}</a> <span class="muted small">(${Math.ceil(f.size / 1024)} KB)</span></li>`)}</ul>` : ''}
+        ${r.files.length ? html`<h3>Documents</h3><ul>${r.files.map((f) => html`<li>${DEMO && DEMO.noDownloads ? html`<span>${{ rx: 'Prescription / order', lop: 'Letter of protection / lien', other: 'Document' }[f.kind]}: ${f.filename}</span>`
+          : html`<a href="/api/uploads/${f.id}">${{ rx: 'Prescription / order', lop: 'Letter of protection / lien', other: 'Document' }[f.kind]}: ${f.filename}</a>`} <span class="muted small">(${Math.ceil(f.size / 1024)} KB)</span></li>`)}</ul>` : ''}
       </section>
       ${r.insurance ? html`<section class="card"><h2>Insurance</h2><dl class="facts"><dt>Carrier</dt><dd>${r.insurance.carrier}</dd><dt>Member ID</dt><dd>${r.insurance.memberId}</dd>
         ${r.insurance.groupNumber ? html`<dt>Group</dt><dd>${r.insurance.groupNumber}</dd>` : ''}${r.insurance.subscriber ? html`<dt>Subscriber</dt><dd>${r.insurance.subscriber}</dd>` : ''}
@@ -749,10 +765,10 @@ async function pageReferral(id, query) {
     <section class="card no-print"><h2>Activity</h2>
       <ol class="timeline">${r.events.map((e) => html`<li><span class="muted small">${new Date(e.created_at).toLocaleString('en-US', { timeZone: tz })} · ${e.user_name || 'System'}</span>
         <div>${e.kind === 'status' ? html`${statusBadge(e.status)} ` : ''}${e.text || ''}</div></li>`)}</ol>
-      <form id="msg" class="row"><input name="text" placeholder="Message the ${isPractice ? 'requester' : 'imaging center'}" aria-label="Message"><button class="btn ghost">Send</button></form>
+      <div id="msgerr"></div><form id="msg" class="row"><input name="text" placeholder="Message the ${isPractice ? 'requester' : 'imaging center'}" aria-label="Message"><button class="btn ghost">Send</button></form>
     </section>`);
 
-  $('#print').onclick = () => window.print();
+  if ($('#print')) $('#print').onclick = () => window.print();
   const slotPick = $('#slotPick');
   if (slotPick) {
     const { slots } = await api('GET', `/api/practice/slots?modality=${r.modality}&days=31`);
@@ -765,7 +781,12 @@ async function pageReferral(id, query) {
   if (act) act.onsubmit = async (e) => {
     e.preventDefault();
     const status = e.submitter && e.submitter.value;
-    if (status === 'cancelled' && !confirm('Cancel this request? The held time will be released.')) return;
+    if (status === 'cancelled' && e.submitter.dataset.armed !== '1') {
+      // Ask twice in the page itself rather than with confirm(), which some embeds block.
+      e.submitter.dataset.armed = '1';
+      e.submitter.textContent = 'Click again to cancel (releases the held time)';
+      return;
+    }
     try {
       await api('POST', `/api/referrals/${r.id}/status`, { status, note: act.elements.note.value, slotId: slotPick ? slotPick.value : undefined });
       route();
@@ -773,7 +794,7 @@ async function pageReferral(id, query) {
   };
   $('#msg').onsubmit = async (e) => {
     e.preventDefault();
-    try { await api('POST', `/api/referrals/${r.id}/messages`, { text: e.target.elements.text.value }); route(); } catch (ex) { alert(ex.message); }
+    try { await api('POST', `/api/referrals/${r.id}/messages`, { text: e.target.elements.text.value }); route(); } catch (ex) { $('#msgerr').innerHTML = part(errorBox(ex)); }
   };
 }
 
@@ -812,6 +833,7 @@ async function pagePracticeSlots(query) {
         <a class="btn ghost small" href="#/practice/slots?from=${shift(from, 7)}${modality ? '&modality=' + modality : ''}">Next week →</a></div>
       <form id="mfilter"><select name="modality" aria-label="Filter by modality"><option value="">All modalities</option>${practice.modalities.map((m) => html`<option value="${m}" ${m === modality ? 'selected' : ''}>${modalityName(m)}</option>`)}</select></form>
     </div>
+    <div id="slotmsg"></div>
     <p class="muted">${counts.open || 0} open · ${counts.held || 0} held for review · ${counts.booked || 0} booked</p>
     <div class="week">${Object.entries(byDay).map(([, list]) => html`<div class="card day-col"><h3>${fmtDay(list[0].starts_at, tz)}</h3>
       <ul class="slotlist">${list.map((s) => html`<li class="slot-${s.status}"><span>${fmtTime(s.starts_at, tz)}</span><span class="muted small">${modalityName(s.modality)}${s.equipment ? ' · ' + s.equipment : ''} · ${s.duration_min}m</span>
@@ -827,7 +849,7 @@ async function pagePracticeSlots(query) {
       setTimeout(route, 900);
     } catch (ex) { $('#bulkmsg').innerHTML = part(errorBox(ex)); }
   };
-  $$('.del').forEach((b) => (b.onclick = async () => { try { await api('DELETE', '/api/practice/slots/' + b.dataset.id, {}); route(); } catch (ex) { alert(ex.message); } }));
+  $$('.del').forEach((b) => (b.onclick = async () => { try { await api('DELETE', '/api/practice/slots/' + b.dataset.id, {}); route(); } catch (ex) { $('#slotmsg').innerHTML = part(errorBox(ex)); } }));
 }
 
 // ----- practice: profile -----
@@ -899,7 +921,7 @@ async function route() {
     if (!query.get('new')) window.scrollTo(0, 0);
     wireRowLinks();
   } catch (e) {
-    if (e.status === 401) { state.me = null; renderNav(); return go('#/login?next=' + encodeURIComponent(location.hash)); }
+    if (e.status === 401) { state.me = null; renderNav(); return go('#/login?next=' + encodeURIComponent(nav.get())); }
     main.innerHTML = part(errorBox(e));
   }
 }
@@ -907,6 +929,6 @@ async function route() {
 (async function start() {
   [state.meta, { user: state.me }] = await Promise.all([api('GET', '/api/meta'), api('GET', '/api/auth/me')]);
   renderNav();
-  window.addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });
+  nav.listen(() => { route(); main.focus({ preventScroll: true }); });
   route();
 })();
