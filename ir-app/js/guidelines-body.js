@@ -368,47 +368,6 @@
   });
 
   IR.guide({
-    id: 'ufe', title: 'Uterine fibroid embolisation', cat: 'GU · Women’s health',
-    source: 'SIR, ACOG and CIRSE standards; FEMME, REST, EMMY trials',
-    summary: 'Patient selection, imaging and technique.',
-    related: ['figo', 'volume'],
-    sections: [
-      { h: 'Selection', items: [
-        'Symptomatic fibroids (bleeding, bulk) in patients who want uterine preservation or avoid surgery. ACOG supports UFE as a safe option, including for patients considering future fertility after counselling.',
-        'Pre-procedure contrast MRI: fibroid number, size, FIGO type, enhancement; exclude adenomyosis (also treatable) and suspicious features (leiomyosarcoma).',
-        'Contraindications: pregnancy, active infection, suspected malignancy.'
-      ] },
-      { h: 'Technique and outcomes', items: [
-        'Bilateral uterine artery embolisation with calibrated microspheres (500–900 µm) to near-stasis; spare the ovarian anastomoses.',
-        'Look for ovarian artery supply if residual perfusion; utero-ovarian anastomoses increase ovarian failure risk (age >45).',
-        'Symptom improvement 80–90%; FEMME showed myomectomy slightly better QoL; reintervention ~15–20% at 5 years.',
-        'Post-embolisation syndrome is expected; fibroid expulsion with submucosal types.'
-      ] }
-    ],
-    refs: ['Daniels J et al. FEMME. NEJM 2020;383:440–51.', 'Dariushnia SR et al. J Vasc Interv Radiol 2014;25:1737–47 (SIR quality improvement guideline).']
-  });
-
-  IR.guide({
-    id: 'pae', title: 'Prostate artery embolisation', cat: 'GU · Prostate',
-    source: 'AUA BPH guideline (2023 amendment); SIR, CIRSE and NICE guidance',
-    summary: 'PAE for BPH-related lower urinary tract symptoms.',
-    related: ['ipss', 'volume'],
-    sections: [
-      { h: 'Selection', items: [
-        'Moderate–severe LUTS (IPSS ≥8–12, QoL ≥3) refractory to medical therapy, typically prostate volume ≥40 mL; also urinary retention and hematuria of prostatic origin.',
-        'AUA: PAE may be offered with counselling that improvement is less than surgical options; good for large glands, anticoagulated or high-surgical-risk patients, and those prioritising ejaculatory function.',
-        'Pre-procedure CTA mapping of prostatic arteries (de Assis types) and atherosclerosis.'
-      ] },
-      { h: 'Technique', items: [
-        'Bilateral selective embolisation with 100–300 µm or 300–500 µm particles; PErFecTED technique (proximal then distal injection).',
-        'Protect against non-target embolisation: rectal (middle rectal), bladder (vesical), penile (accessory pudendal) — coil protective branches if needed.',
-        'Cone-beam CT confirms prostatic parenchymal enhancement.'
-      ] }
-    ],
-    refs: ['Sandhu JS et al. J Urol 2024 (AUA BPH guideline amendment).', 'Carnevale FC et al. J Vasc Interv Radiol 2014 (PErFecTED technique).']
-  });
-
-  IR.guide({
     id: 'pelvicvenous', title: 'Varicocele and pelvic venous disorders', cat: 'Venous',
     source: 'AUA/ASRM 2020 male infertility; SVF/AVF pelvic venous disorder consensus (SVP classification)',
     summary: 'Gonadal vein embolisation indications.',

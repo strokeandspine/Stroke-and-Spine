@@ -1,10 +1,11 @@
 /* IR Atlas registry and calculator engine. No DOM access here so tests can run it in Node. */
 (function (root) {
-  const IR = root.IR = root.IR || { calcs: [], guides: [], anatomy: [] };
+  const IR = root.IR = root.IR || { calcs: [], guides: [], anatomy: [], procs: [] };
 
   IR.calc = def => { IR.calcs.push(def); return def; };
   IR.guide = def => { IR.guides.push(def); return def; };
   IR.anat = def => { IR.anatomy.push(def); return def; };
+  IR.proc = def => { IR.procs.push(def); return def; };
 
   /* Option helper: o(value, text, description) */
   IR.o = (v, t, d) => ({ v, t, d });

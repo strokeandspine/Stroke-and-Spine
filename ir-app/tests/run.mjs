@@ -8,7 +8,7 @@ const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'js');
 const ctx = { console, Math, module: undefined };
 ctx.window = ctx; ctx.globalThis = ctx;
 vm.createContext(ctx);
-for (const f of ['engine.js', 'calc-neuro.js', 'calc-body.js', 'calc-tools.js', 'guidelines-neuro.js', 'guidelines-body.js', 'anatomy.js']) {
+for (const f of ['engine.js', 'calc-neuro.js', 'calc-body.js', 'calc-tools.js', 'calc-procedures.js', 'procedures.js', 'guidelines-neuro.js', 'guidelines-body.js', 'anatomy.js']) {
   vm.runInContext(readFileSync(join(dir, f), 'utf8'), ctx, { filename: f });
 }
 const IR = ctx.IR;
@@ -19,7 +19,7 @@ const run = (id, over) => { const c = calc(id); const v = Object.assign(IR.defau
 const near = (a, b, tol, msg) => ok(Math.abs(Number(a) - b) <= tol, `${msg}: got ${a}, expected ${b}±${tol}`);
 
 // Unique ids
-for (const list of [IR.calcs, IR.guides, IR.anatomy]) {
+for (const list of [IR.calcs, IR.guides, IR.anatomy, IR.procs]) {
   const ids = list.map(x => x.id); ok(new Set(ids).size === ids.length, 'duplicate ids: ' + ids.filter((x, i) => ids.indexOf(x) !== i));
 }
 
@@ -114,6 +114,16 @@ ok(run('raddose', { kar: 6 }).score === 'Yes', 'Radiation SRDL');
 ok(run('hemostasis', { risk: 'high', inr: 2.0, plt: 120 }).score === 'Below', 'Hemostasis high-risk INR 2.0');
 ok(run('hemostasis', { risk: 'low', inr: 2.0, plt: 30 }).score === 'OK', 'Hemostasis low-risk OK');
 
+// Procedure calculators
+near(run('painresponse', { scale: 10, base: 8, now: 3 }).score, 63, 0, 'Pain response 63%');
+ok(run('painresponse', { scale: 10, base: 8, now: 3 }).level === 'low', 'Pain response success');
+ok(run('painresponse', { scale: 10, base: 8, now: 12 }).missing, 'Pain response range check');
+near(run('fibroidinfarct', { tot: 200, enh: 10 }).score, 95, 0, 'Fibroid infarction 95%');
+ok(run('fibroidinfarct', { tot: 200, enh: 10 }).label === 'Near-complete infarction', 'Near-complete');
+ok(run('paeresponse', { i0: 24, i1: 10, q1: 2 }).label === 'Clinical success', 'PAE success');
+ok(run('paeresponse', { i0: 24, i1: 20, q1: 4 }).label === 'Clinical failure', 'PAE failure');
+ok(IR.procs.length === 3 && IR.procs.every(p => p.sections.length >= 8), 'Procedure pages complete');
+
 // Every grading system returns a result for every grade; every calc handles defaults without throwing
 for (const c of IR.calcs) {
   const r = IR.run(c, IR.defaults(c));
@@ -121,8 +131,8 @@ for (const c of IR.calcs) {
   if (c.kind === 'grade') for (const op of c.fields[0].options) { const g = IR.run(c, { g: op.v }); ok(g && g.score !== undefined && !g.error, `${c.id} grade ${op.v}`); }
 }
 // Every related link resolves
-const keys = new Set([...IR.calcs, ...IR.guides, ...IR.anatomy].map(x => x.id));
-for (const d of [...IR.guides, ...IR.anatomy, ...IR.calcs]) for (const r of d.related || []) ok(keys.has(r), `${d.id} related → ${r}`);
+const keys = new Set([...IR.calcs, ...IR.guides, ...IR.anatomy, ...IR.procs].map(x => x.id));
+for (const d of [...IR.guides, ...IR.anatomy, ...IR.calcs, ...IR.procs]) for (const r of d.related || []) ok(keys.has(r), `${d.id} related → ${r}`);
 
-console.log(`${pass} passed, ${fail} failed · ${IR.calcs.length} calculators, ${IR.guides.length} guidelines, ${IR.anatomy.length} anatomy topics`);
+console.log(`${pass} passed, ${fail} failed · ${IR.calcs.length} calculators, ${IR.guides.length} guidelines, ${IR.anatomy.length} anatomy topics, ${IR.procs.length} procedures`);
 process.exit(fail ? 1 : 0);

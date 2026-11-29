@@ -8,7 +8,7 @@
     set(k, v) { try { localStorage.setItem('iratlas:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
   };
 
-  const KINDS = { c: { list: IR.calcs, tab: 'calculators', label: 'Calc' }, g: { list: IR.guides, tab: 'guidelines', label: 'Guide' }, a: { list: IR.anatomy, tab: 'anatomy', label: 'Anat' } };
+  const KINDS = { c: { list: IR.calcs, tab: 'calculators', label: 'Calc' }, g: { list: IR.guides, tab: 'guidelines', label: 'Guide' }, a: { list: IR.anatomy, tab: 'anatomy', label: 'Anat' }, p: { list: IR.procs, tab: 'procedures', label: 'Proc' } };
   const byKey = {};
   for (const k in KINDS) for (const it of KINDS[k].list) { it.key = k + '-' + it.id; it.kind = k; byKey[it.key] = it; }
   const catOrder = c => { const order = ['Neuro', 'Spine', 'Periprocedural', 'Tools', 'Arterial', 'Venous', 'Hepatic', 'Oncology', 'GI', 'GU', 'Trauma', 'Thoracic']; const i = order.findIndex(p => c.startsWith(p)); return i < 0 ? 99 : i; };
@@ -18,21 +18,23 @@
   let currentTab = 'calculators', currentKey = null;
 
   /* ---------- Search ---------- */
-  const haystack = it => [it.title, it.subtitle, it.cat, (it.tags || []).join(' '), it.summary || '', it.about || ''].join(' ').toLowerCase();
-  const deep = it => { if (it._deep) return it._deep; const parts = []; for (const s of it.sections || []) { if (s.h) parts.push(s.h); (s.items || []).forEach(x => parts.push(x)); if (s.table) s.table.rows.forEach(r => parts.push(r.join(' '))); if (s.note) parts.push(s.note); } it._deep = parts.join(' ').toLowerCase(); return it._deep; };
+  const norm = s => s.toLowerCase().replace(/isation/g, 'ization').replace(/ise\b/g, 'ize').replace(/haem/g, 'hem').replace(/aem/g, 'em').replace(/oedema/g, 'edema').replace(/oesoph/g, 'esoph');
+  const haystack = it => norm([it.title, it.subtitle, it.cat, (it.tags || []).join(' '), it.summary || '', it.about || ''].join(' '));
+  const deep = it => { if (it._deep) return it._deep; const parts = []; for (const s of it.sections || []) { if (s.h) parts.push(s.h); (s.items || []).forEach(x => parts.push(x)); if (s.table) s.table.rows.forEach(r => parts.push(r.join(' '))); if (s.note) parts.push(s.note); } it._deep = norm(parts.join(' ')); return it._deep; };
   function search(q) {
-    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const all = [...IR.calcs, ...IR.guides, ...IR.anatomy];
+    const terms = norm(q).split(/\s+/).filter(Boolean);
+    const all = [...IR.calcs, ...IR.procs, ...IR.guides, ...IR.anatomy];
     const scored = [];
     for (const it of all) {
-      const h = haystack(it), t = it.title.toLowerCase();
+      const h = haystack(it), t = norm(it.title);
       let score = 0, ok = true;
       for (const term of terms) {
         if (t.includes(term)) score += 5; else if (h.includes(term)) score += 2; else if (deep(it).includes(term)) score += 1; else { ok = false; break; }
       }
       if (ok) scored.push([score, it]);
     }
-    return scored.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    const rank = { p: 0, g: 1, c: 2, a: 3 };
+    return scored.sort((a, b) => b[0] - a[0] || rank[a[1].kind] - rank[b[1].kind]).map(x => x[1]);
   }
 
   /* ---------- List ---------- */
@@ -51,7 +53,7 @@
       const items = favs.map(k => byKey[k]).filter(Boolean);
       html = '<div class="group-h">Saved</div>' + (items.length ? items.map(it => itemRow(it, true)).join('') : '<p class="empty">Tap the star on any calculator, guideline or anatomy page to keep it here for quick access.</p>');
     } else {
-      const list = KINDS[{ calculators: 'c', guidelines: 'g', anatomy: 'a' }[currentTab]].list;
+      const list = KINDS[{ calculators: 'c', guidelines: 'g', anatomy: 'a', procedures: 'p' }[currentTab]].list;
       const groups = {};
       for (const it of list) (groups[it.cat] = groups[it.cat] || []).push(it);
       const cats = Object.keys(groups).sort((a, b) => catOrder(a) - catOrder(b) || a.localeCompare(b));
@@ -66,13 +68,13 @@
   /* ---------- Shared detail pieces ---------- */
   function head(it) {
     const on = favs.includes(it.key);
-    return `<a class="back" href="#${KINDS[it.kind].tab}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc({ c: 'Calculators', g: 'Guidelines', a: 'Anatomy' }[it.kind])}</a>
+    return `<a class="back" href="#${KINDS[it.kind].tab}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc({ c: 'Calculators', g: 'Guidelines', a: 'Anatomy', p: 'Procedures' }[it.kind])}</a>
       <div class="doc-h"><div><div class="eyebrow">${esc(it.cat)}</div><h1>${esc(it.title)}</h1>${it.subtitle || it.summary ? `<p class="sub">${esc(it.subtitle || it.summary)}</p>` : ''}${it.source ? `<p class="source">Source: ${esc(it.source)}</p>` : ''}</div>
       <button class="star" id="star" type="button" aria-pressed="${on}" aria-label="${on ? 'Remove from saved' : 'Save'}" title="${on ? 'Remove from saved' : 'Save'}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>`;
   }
   function related(it) {
     if (!it.related || !it.related.length) return '';
-    const links = it.related.map(id => byKey['c-' + id] || byKey['g-' + id] || byKey['a-' + id]).filter(Boolean);
+    const links = it.related.map(id => byKey['c-' + id] || byKey['p-' + id] || byKey['g-' + id] || byKey['a-' + id]).filter(Boolean);
     if (!links.length) return '';
     return `<section><h2>Related</h2><div class="chips">${links.map(l => `<a class="chip" href="#${l.key}"><span class="kind ${l.kind === 'c' ? 'c' : ''}">${KINDS[l.kind].label}</span>${esc(l.title)}</a>`).join('')}</div></section>`;
   }
@@ -213,10 +215,10 @@
 
   /* ---------- Home ---------- */
   function renderHome() {
-    const feat = ['c-nihss', 'c-aspects', 'c-mtici', 'c-meld', 'c-hemostasis', 'g-evt', 'g-anticoag', 'a-ecaica', 'a-hepatic'].map(k => byKey[k]).filter(Boolean);
+    const feat = ['c-nihss', 'c-aspects', 'c-mtici', 'c-meld', 'c-hemostasis', 'g-evt', 'g-anticoag', 'p-gae', 'p-ufe', 'p-pae', 'a-ecaica', 'a-hepatic'].map(k => byKey[k]).filter(Boolean);
     $('#detail').innerHTML = `<article class="doc"><div class="hero"><div class="eyebrow">Interventional radiology reference</div><h1>Scores, guidelines and vascular anatomy at the table side</h1>
       <p>Calculators and grading systems that score as you tap, condensed society guidelines with the numbers that matter, and collateral pathways to check before you embolise. Works offline once loaded.</p></div>
-      <div class="stats"><a class="stat" href="#calculators"><b>${IR.calcs.length}</b><span>calculators and grading systems</span></a><a class="stat" href="#guidelines"><b>${IR.guides.length}</b><span>guideline summaries</span></a><a class="stat" href="#anatomy"><b>${IR.anatomy.length}</b><span>anatomy and collateral topics</span></a></div>
+      <div class="stats"><a class="stat" href="#calculators"><b>${IR.calcs.length}</b><span>calculators and grading systems</span></a><a class="stat" href="#procedures"><b>${IR.procs.length}</b><span>procedure deep dives</span></a><a class="stat" href="#guidelines"><b>${IR.guides.length}</b><span>guideline summaries</span></a><a class="stat" href="#anatomy"><b>${IR.anatomy.length}</b><span>anatomy and collateral topics</span></a></div>
       <section><h2>Start here</h2><div class="chips">${feat.map(l => `<a class="chip" href="#${l.key}"><span class="kind ${l.kind === 'c' ? 'c' : ''}">${KINDS[l.kind].label}</span>${esc(l.title)}</a>`).join('')}</div></section>
       <section><h2>Tips</h2><ul><li>Search finds scores, tags and text inside guidelines (try “Adamkiewicz”, “metformin”, “LSF”).</li><li>Star items to keep them under <strong>Saved</strong>.</li><li><strong>Copy</strong> on a result puts the score, inputs and interpretation on the clipboard for your report.</li><li>On a phone, use your browser’s “Add to Home Screen” to install the app.</li></ul></section>
       ${disclaimer}</article>`;
@@ -235,7 +237,7 @@
       if (window.matchMedia('(max-width: 820px)').matches) window.scrollTo(0, 0); else $('#detail').scrollTop = 0;
     } else {
       currentKey = null;
-      if (['calculators', 'guidelines', 'anatomy', 'saved'].includes(h)) currentTab = h;
+      if (['calculators', 'procedures', 'guidelines', 'anatomy', 'saved'].includes(h)) currentTab = h;
       document.body.classList.remove('show-detail');
       document.title = 'IR Atlas';
       renderHome();

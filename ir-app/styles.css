@@ -75,7 +75,7 @@ h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 
   background: var(--surface); border-bottom: 1px solid var(--line);
 }
 .tabs a { flex: none; padding: 11px 12px 10px; text-decoration: none; color: var(--muted); font: 600 14px/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; border-bottom: 3px solid transparent; }
-@media (max-width: 420px) { .tabs { gap: 0; } .tabs a { padding: 11px 9px 10px; font-size: 13px; } }
+@media (max-width: 460px) { .tabs { gap: 0; justify-content: space-between; padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); } .tabs a { padding: 11px 5px 10px; font-size: 12px; letter-spacing: .01em; } }
 .tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
 .tabs a .count { font: 500 11px var(--font-mono); margin-left: 5px; color: var(--muted); }
 

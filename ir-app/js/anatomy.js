@@ -475,4 +475,33 @@
     related: ['french'],
     refs: ['Seto AH et al. JACC Cardiovasc Interv 2010;3:751–8 (FAUST).']
   });
+  IR.anat({
+    id: 'genicular', title: 'Genicular arteries', cat: 'MSK · Knee',
+    summary: 'The peri-articular arterial network of the knee, targeted in genicular artery embolisation.',
+    related: ['gae', 'kl', 'lowerlimb'],
+    sections: [
+      { h: 'Branches', table: { head: ['Artery', 'Origin and course', 'GAE notes'], rows: [
+        ['Descending genicular', 'Distal SFA in the adductor canal, about 10 cm above the joint; saphenous, articular and musculoarticular branches', 'Supplies superomedial synovium. The saphenous branch runs to the skin with the saphenous nerve — avoid it'],
+        ['Superior medial genicular', 'Popliteal artery, curving around the medial femur above the condyle', 'Common target for medial compartment pain'],
+        ['Superior lateral genicular', 'Popliteal artery, curving laterally above the lateral condyle under the biceps femoris', 'Suprapatellar and superolateral pain'],
+        ['Middle genicular', 'Popliteal artery posteriorly, pierces the posterior capsule', 'Supplies cruciates and posterior synovium; rarely embolised'],
+        ['Inferior medial genicular', 'Popliteal artery below the joint line, deep to the medial collateral ligament', 'Inferomedial pain, pes anserinus region'],
+        ['Inferior lateral genicular', 'Popliteal artery along the lateral joint line, above the fibular head', 'Inferolateral and infrapatellar fat pad pain'],
+        ['Anterior tibial recurrent', 'Anterior tibial artery just after it pierces the interosseous membrane', 'Inferolateral and infrapatellar supply'],
+        ['Descending branch of the lateral circumflex femoral', 'Profunda femoris, along the vastus lateralis', 'Can contribute to superolateral and suprapatellar synovium'],
+        ['Posterior tibial recurrent / circumflex fibular', 'Proximal tibial vessels', 'Minor contributors']
+      ] } },
+      { h: 'The patellar network', items: [
+        'The genicular arteries form a rich anastomotic ring around the patella (superficial and deep) — embolised territory is backfilled, which is why proximal occlusion does not cause knee ischaemia.',
+        'In osteoarthritis, the synovium and Hoffa fat pad develop hyperaemic neovessels with early venous drainage; these match the painful areas.',
+        'The same network collateralises around a popliteal or distal SFA occlusion.'
+      ] },
+      { h: 'Angiographic tips', items: [
+        'Antegrade CFA access gives the best catheter control. Run the distal SFA and popliteal artery in AP and lateral views; the descending genicular is best seen in a slight ipsilateral oblique.',
+        'Cone-beam CT localises the blush to medial, lateral, suprapatellar or infrapatellar synovium and identifies skin branches.',
+        'Expect variant origins: genicular arteries may share trunks (e.g. superior lateral and middle) or arise from the sural arteries.'
+      ] }
+    ],
+    refs: ['Taslakian B et al. Cardiovasc Intervent Radiol 2024 (CIRSE GAE standards).']
+  });
 })(window.IR);
