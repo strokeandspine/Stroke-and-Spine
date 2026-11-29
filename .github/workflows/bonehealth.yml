@@ -1,0 +1,40 @@
+name: Bone Health iOS build
+
+on:
+  push:
+    paths:
+      - "BoneHealth/**"
+      - ".github/workflows/bonehealth.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: BoneHealth
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode
+        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Pick a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))')
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          echo "Using simulator $UDID"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project BoneHealth.xcodeproj \
+            -scheme BoneHealth \
+            -destination "id=$SIM_UDID" \
+            CODE_SIGNING_ALLOWED=NO \
+            > xcodebuild.log 2>&1 && status=0 || status=$?
+          grep -E "error:|Test Case .* (passed|failed)|Executed|\*\* (BUILD|TEST)" xcodebuild.log | sort -u | head -300
+          exit $status
