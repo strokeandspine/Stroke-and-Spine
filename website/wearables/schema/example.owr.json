@@ -1,0 +1,17 @@
+{
+  "schema": "open-wearable-record/1",
+  "source": { "vendor": "other", "device": "Example band", "name": "Example band" },
+  "records": [
+    { "date": "2026-11-28", "metric": "sleep_total", "value": 412, "unit": "min" },
+    { "date": "2026-11-28", "metric": "bedtime", "value": 1395, "unit": "clock" },
+    { "date": "2026-11-28", "metric": "wake_time", "value": 435, "unit": "clock" },
+    { "date": "2026-11-28", "metric": "rhr", "value": 56, "unit": "bpm" },
+    { "date": "2026-11-28", "metric": "hrv_rmssd", "value": 47, "unit": "ms" },
+    { "date": "2026-11-28", "metric": "resp_rate", "value": 14.8, "unit": "br/min" },
+    { "date": "2026-11-28", "metric": "skin_temp_dev", "value": -0.1, "unit": "°C" },
+    { "date": "2026-11-28", "metric": "steps", "value": 8240, "unit": "steps" },
+    { "date": "2026-11-29", "metric": "sleep_total", "value": 446, "unit": "min" },
+    { "date": "2026-11-29", "metric": "rhr", "value": 55, "unit": "bpm" },
+    { "date": "2026-11-29", "metric": "hrv_rmssd", "value": 51, "unit": "ms" }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strokeandspineneuroscience.com/wearables/schema/open-wearable-record.schema.json",
+  "title": "Open Wearable Record v1",
+  "description": "A minimal, vendor-neutral format for daily wearable metrics. One record per metric per day. Dates are the calendar day the person woke up (the night of 1→2 March is 2 March). Clock metrics are local minutes after midnight. Durations are minutes. Skin temperature is the deviation from the person's own baseline in °C.",
+  "type": "object",
+  "required": ["schema", "records"],
+  "properties": {
+    "schema": { "const": "open-wearable-record/1" },
+    "source": {
+      "type": "object",
+      "properties": {
+        "vendor": { "type": "string", "examples": ["oura", "whoop", "ultrahuman", "apple", "garmin", "fitbit", "samsung", "polar", "other"] },
+        "device": { "type": "string", "examples": ["Ring Gen 4", "WHOOP 5.0", "Forerunner 265"] },
+        "name": { "type": "string", "description": "Label shown to the person." }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "metric", "value"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "metric": {
+            "enum": ["sleep_total", "time_in_bed", "sleep_efficiency", "sleep_latency", "waso", "sleep_deep", "sleep_rem", "sleep_light", "bedtime", "wake_time", "sleep_score", "rhr", "hrv_rmssd", "hrv_sdnn", "resp_rate", "spo2", "skin_temp_dev", "readiness", "strain", "steps", "active_energy", "vo2max", "glucose_avg"]
+          },
+          "value": { "type": "number" },
+          "unit": { "type": "string", "description": "Informational. Values must already be in the canonical unit: min, %, clock (minutes after midnight), score, bpm, ms, br/min, °C, vendor, steps, kcal, ml/kg/min, mg/dL." }
+        }
+      }
+    }
+  }
+}

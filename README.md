@@ -22,6 +22,12 @@ See [`docs/FEATURES.md`](docs/FEATURES.md) for the full product plan, [`docs/LIC
 
 Unit tests for scoring, warning signs, medication safety and insights are in `SpineCareTests/`.
 
+## Readout: wearable data guide (web app)
+
+A separate, vendor-agnostic web app at `website/wearables/` (published at `/wearables/` with the website). It explains every marker from Oura, WHOOP, Ultrahuman, Apple Watch, Garmin, Fitbit, Samsung and Polar, rates how reliable each one is for a single night versus a trend, analyses the person's own data against their baseline, suggests evidence-graded ways to improve specific markers, and has a free and a Premium tier. It imports CSV, JSON, Apple Health XML and an open interchange format. See [`docs/WEARABLES.md`](docs/WEARABLES.md).
+
+Run it locally with `python3 -m http.server --directory website` and open `http://localhost:8000/wearables/`. Tests: `node --test tests/wearables/*.test.mjs`.
+
 ## Build and run (requires a Mac)
 
 1. Install Xcode 15 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
