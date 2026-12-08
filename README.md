@@ -62,6 +62,12 @@ While developing, the scheme uses `SpineCare/Resources/Products.storekit`, so pu
 
 **Free vs Premium:** everything related to safety and record-keeping is free. That covers check-ins, questionnaires, warning signs, crisis support, the medicine log, spine history, 30-day trends, the appointment report, and the Getting started and After surgery programs. Premium adds the other programs, the full exercise library, 90-day and 1-year trends, and pattern insights.
 
+## Other tools
+
+| Tool | What it does | Folder |
+|---|---|---|
+| MRI body composition | Command-line program that calculates body fat % and visceral fat volume from whole-body MRI DICOM (Dixon preferred, T1 fallback), with QC images. Research use only | [`tools/mri_body_composition`](tools/mri_body_composition/README.md) |
+
 ## Not yet built
 
 - Exercise videos (the shot list is in `docs/CONTENT_REVIEW.md`)
