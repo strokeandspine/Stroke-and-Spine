@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wbmri-stitch"
+version = "0.1.0"
+description = "Stitch whole-body MRI stations (DICOM) into one composed volume"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22", "scipy>=1.8", "pydicom>=2.3", "pillow>=9"]
+
+[project.scripts]
+wbmri-stitch = "wbmri_stitch.cli:main"
+
+[tool.setuptools]
+packages = ["wbmri_stitch"]

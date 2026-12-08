@@ -22,6 +22,12 @@ See [`docs/FEATURES.md`](docs/FEATURES.md) for the full product plan, [`docs/LIC
 
 Unit tests for scoring, warning signs, medication safety and insights are in `SpineCareTests/`.
 
+## Other tools
+
+| Tool | What it does |
+|---|---|
+| [`tools/wbmri_stitch`](tools/wbmri_stitch/README.md) | Stitches whole-body MRI stations (DICOM series acquired at several table positions) into one composed series |
+
 ## Build and run (requires a Mac)
 
 1. Install Xcode 15 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
