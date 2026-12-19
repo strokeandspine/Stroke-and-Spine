@@ -481,7 +481,7 @@ struct RequirementEditView: View {
         cycleStart = draft.cycleStart
         cycleEnd = draft.cycleEnd
         topic = draft.topic
-        acceptedTypes = template == .stateLicense || template == .deaMATE ? [] : acceptedTypes
+        acceptedTypes = []
         notes = template == .deaMATE ? template.guidance : ""
     }
 

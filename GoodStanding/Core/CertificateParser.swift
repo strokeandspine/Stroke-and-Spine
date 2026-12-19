@@ -37,7 +37,7 @@ enum CertificateParser {
         if lower.contains("ama pra category 1") || lower.contains("category 1 credit") { return .amaPRA1 }
         if lower.contains("ama pra category 2") || lower.contains("category 2 credit") { return .amaPRA2 }
         if lower.contains("prescribed credit") || lower.contains("aafp") { return .aafpPrescribed }
-        if lower.contains("moc") || lower.contains("maintenance of certification") { return .moc }
+        if lower.contains("maintenance of certification") || lower.range(of: #"\bmoc\b"#, options: .regularExpression) != nil { return .moc }
         return nil
     }
 

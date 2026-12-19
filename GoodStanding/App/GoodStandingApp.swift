@@ -3,6 +3,8 @@ import SwiftData
 
 @main
 struct GoodStandingApp: App {
+    init() { TempFiles.purge() }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -29,8 +31,15 @@ struct RootView: View {
                 OnboardingView(existingProfile: profiles.first)
             }
         }
+        .overlay {
+            // Hide documents from the app switcher snapshot whenever the app isn't frontmost.
+            if scenePhase != .active, profiles.first?.appLockEnabled == true, isUnlocked {
+                PrivacyCover()
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { isUnlocked = false }
+            if phase == .active { TempFiles.purge(olderThan: 3600) }
         }
     }
 }
@@ -85,6 +94,15 @@ struct MainTabView: View {
         let reqs = requirements.map { "\($0.id)\($0.cycleEnd?.timeIntervalSince1970 ?? 0)\($0.requiredCredits)" }.sorted()
         let cme = activities.reduce(0) { $0 + $1.credits }
         return (creds + reqs).joined() + "\(cme)\(profile.reminderHour)\(profile.remindersEnabled)"
+    }
+}
+
+struct PrivacyCover: View {
+    var body: some View {
+        ZStack {
+            Color(.systemBackground).ignoresSafeArea()
+            Image(systemName: "lock.shield").font(.system(size: 56)).foregroundStyle(.tint)
+        }
     }
 }
 

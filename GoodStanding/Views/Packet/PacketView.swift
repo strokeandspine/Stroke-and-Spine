@@ -129,7 +129,7 @@ struct PacketView: View {
             .alert("Couldn't create packet", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(errorText ?? "") }
-            .onAppear(perform: loadOnce)
+            .onAppear(perform: refresh)
             .onChange(of: selected) { _, _ in saveSelection() }
         }
     }
@@ -155,27 +155,29 @@ struct PacketView: View {
         (try? JSONDecoder().decode([String: [String]].self, from: Data(selectionsJSON.utf8))) ?? [:]
     }
 
-    private func loadOnce() {
-        guard !didLoad else { return }
-        didLoad = true
-        choose(PacketPreset(rawValue: lastPresetRaw) ?? .hospitalReappointment)
+    private func uuids(_ key: String) -> Set<UUID>? {
+        savedSelections[key].map { Set($0.compactMap(UUID.init(uuidString:))) }
     }
 
-    private func choose(_ newPreset: PacketPreset) {
+    /// Runs every time the tab appears, so items added to the vault since the last visit join the packet.
+    private func refresh() {
+        choose(didLoad ? preset : PacketPreset(rawValue: lastPresetRaw) ?? .hospitalReappointment, resetOptions: !didLoad)
+        didLoad = true
+    }
+
+    private func choose(_ newPreset: PacketPreset, resetOptions: Bool = true) {
         preset = newPreset
         lastPresetRaw = newPreset.rawValue
-        let existing = Set(credentials.map(\.id))
-        if let saved = savedSelections[newPreset.rawValue] {
-            selected = Set(saved.compactMap(UUID.init(uuidString:))).intersection(existing)
-            // Items added to the vault since the last export join if the recipe would include them.
-            let newer = credentials.filter { cred in !saved.contains(cred.id.uuidString) && newPreset.kinds.contains(cred.kind) }
-            let known = Set(savedSelections["\(newPreset.rawValue).seen"] ?? [])
-            selected.formUnion(newer.filter { !known.contains($0.id.uuidString) }.map(\.id))
+        if let saved = uuids(newPreset.rawValue) {
+            selected = PacketPlanner.mergedSelection(saved: saved, seen: uuids("\(newPreset.rawValue).seen") ?? saved,
+                                                     preset: newPreset, candidates: candidates)
         } else {
             selected = Set(PacketPlanner.defaultSelection(for: newPreset, from: candidates))
         }
-        includeTranscript = newPreset.includesCMEByDefault
-        includeCertificates = false
+        if resetOptions {
+            includeTranscript = newPreset.includesCMEByDefault
+            includeCertificates = false
+        }
         saveSelection()
     }
 

@@ -182,6 +182,11 @@ final class CertificateParserTests: XCTestCase {
         XCTAssertNil(CertificateParser.credits(in: "Thank you for attending"))
     }
 
+    func testMOCMatchesWholeWordOnly() {
+        XCTAssertEqual(CertificateParser.creditType(in: "10 MOC points, ABIM"), .moc)
+        XCTAssertNil(CertificateParser.creditType(in: "Democratizing ultrasound: 2 contact hours"))
+    }
+
     func testDateFormatsAndInvalidDates() {
         let dates = CertificateParser.dates(in: "5 January 2026, 2026-02-03, Sept. 9, 2025, 02/30/2026", calendar: utc)
             .map { utc.dateComponents([.year, .month, .day], from: $0) }
@@ -207,6 +212,18 @@ final class PacketPlannerTests: XCTestCase {
         let selection = PacketPlanner.defaultSelection(for: .hospitalReappointment, from: [cv, dea, privileges, license])
         XCTAssertEqual(selection, [license.id, dea.id, cv.id])
         XCTAssertEqual(PacketPlanner.defaultSelection(for: .everything, from: [cv, privileges]).count, 2)
+    }
+
+    func testMergedSelectionKeepsChoicesAndAddsNewItems() {
+        let license = candidate(.stateLicense, "License")
+        let cv = candidate(.cv, "CV")                       // seen earlier and left unticked
+        let newDEA = candidate(.dea, "DEA")                 // added to the vault since
+        let newPrivileges = candidate(.hospitalPrivileges, "Privileges") // new, but not in this recipe
+        let deleted = UUID()
+        let merged = PacketPlanner.mergedSelection(saved: [license.id, deleted], seen: [license.id, cv.id, deleted],
+                                                   preset: .hospitalReappointment,
+                                                   candidates: [license, cv, newDEA, newPrivileges])
+        XCTAssertEqual(merged, [license.id, newDEA.id])
     }
 
     func testWarnings() {

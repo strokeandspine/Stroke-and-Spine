@@ -32,6 +32,34 @@ enum AppLock {
     }
 }
 
+// MARK: - Temporary copies
+
+/// Quick Look and the share sheet need real files. Copies go in one folder that is emptied
+/// at launch, and cleared of anything older than an hour whenever the app comes forward,
+/// so licenses and packets don't linger outside the encrypted store.
+enum TempFiles {
+    static var directory: URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Shared", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    static func url(named name: String) -> URL {
+        let safe = name.components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined(separator: "-")
+        return directory.appendingPathComponent(safe.isEmpty ? "Document" : safe)
+    }
+
+    static func purge(olderThan age: TimeInterval = 0) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory,
+                                                                  includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        let cutoff = Date().addingTimeInterval(-age)
+        for file in files {
+            let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+            if modified <= cutoff { try? FileManager.default.removeItem(at: file) }
+        }
+    }
+}
+
 // MARK: - Renewal reminders
 
 /// Local notifications ahead of each expiration and CME deadline. iOS keeps at most 64
@@ -52,12 +80,17 @@ enum RenewalReminders {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
+    static func cancelAll() async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        center.removePendingNotificationRequests(withIdentifiers: pending)
+    }
+
     @MainActor
     static func reschedule(credentials: [Credential], requirements: [CMERequirement],
                            activities: [CMEActivity], hour: Int, enabled: Bool) async {
         let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending)
+        await cancelAll()
         guard enabled else { return }
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
@@ -146,9 +179,7 @@ enum DocumentFactory {
 
     /// A temporary file for Quick Look or sharing.
     static func temporaryURL(for document: StoredDocument) -> URL? {
-        let safe = document.name.components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined(separator: "-")
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(safe.isEmpty ? "Document" : safe)-\(document.id.uuidString.prefix(6))")
+        let url = TempFiles.url(named: "\(document.name.isEmpty ? "Document" : document.name)-\(document.id.uuidString.prefix(6))")
             .appendingPathExtension(document.fileExtension)
         do {
             try document.data.write(to: url, options: [.atomic, .completeFileProtection])
@@ -156,6 +187,12 @@ enum DocumentFactory {
         } catch {
             return nil
         }
+    }
+
+    /// Password-protected PDFs can't be previewed or added to a packet.
+    static func isUnlockedPDF(_ data: Data) -> Bool {
+        guard let pdf = PDFDocument(data: data) else { return false }
+        return !pdf.isLocked && pdf.pageCount > 0
     }
 
     static func thumbnail(for document: StoredDocument, size: CGSize = CGSize(width: 160, height: 200)) -> UIImage? {

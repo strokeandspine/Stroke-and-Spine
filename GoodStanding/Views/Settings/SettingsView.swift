@@ -72,14 +72,27 @@ struct SettingsView: View {
         }
     }
 
+    /// Deletes records one by one (so documents cascade) and resets the profile in place.
+    /// The profile row is kept and sent back through setup, because this screen is still
+    /// showing it while the delete runs.
     private func deleteAll() {
-        try? context.delete(model: StoredDocument.self)
-        try? context.delete(model: Credential.self)
-        try? context.delete(model: CMEActivity.self)
-        try? context.delete(model: CMERequirement.self)
-        try? context.delete(model: ProviderProfile.self)
+        for item in (try? context.fetch(FetchDescriptor<Credential>())) ?? [] { context.delete(item) }
+        for item in (try? context.fetch(FetchDescriptor<CMEActivity>())) ?? [] { context.delete(item) }
+        for item in (try? context.fetch(FetchDescriptor<CMERequirement>())) ?? [] { context.delete(item) }
+        for item in (try? context.fetch(FetchDescriptor<StoredDocument>())) ?? [] { context.delete(item) }
+        profile.fullName = ""
+        profile.specialty = ""
+        profile.npi = ""
+        profile.email = ""
+        profile.phone = ""
+        profile.address = ""
+        profile.appLockEnabled = false
+        profile.isOnboarded = false
         try? context.save()
-        UserDefaults.standard.removeObject(forKey: "packet.selections")
-        UserDefaults.standard.removeObject(forKey: "packet.recipient")
+        for key in ["packet.selections", "packet.recipient", "packet.lastPreset"] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        TempFiles.purge()
+        Task { await RenewalReminders.cancelAll() }
     }
 }

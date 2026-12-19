@@ -30,9 +30,13 @@ struct PacketBuilder {
     @MainActor
     func build() throws -> URL {
         let output = PDFDocument()
+        // Copied pages can lose their content if the source document is released before the
+        // packet is written, so keep every source alive until then.
+        var sources: [PDFDocument] = []
 
         func append(_ data: Data) {
-            guard let doc = PDFDocument(data: data) else { return }
+            guard let doc = PDFDocument(data: data), !doc.isLocked else { return }
+            sources.append(doc)
             for index in 0..<doc.pageCount {
                 if let page = doc.page(at: index)?.copy() as? PDFPage {
                     output.insert(page, at: output.pageCount)
@@ -59,9 +63,10 @@ struct PacketBuilder {
         if output.pageCount == 0 { append(summaryPages()) }
 
         let name = PacketPlanner.fileName(preset: preset, recipient: options.recipient)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        let url = TempFiles.url(named: name)
         guard let data = output.dataRepresentation() else { throw BuildError.couldNotWrite }
         try data.write(to: url, options: [.atomic, .completeFileProtection])
+        sources.removeAll()
         return url
     }
 

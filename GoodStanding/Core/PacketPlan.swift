@@ -87,6 +87,16 @@ enum PacketPlanner {
         ordered(candidates.filter { preset.kinds.contains($0.kind) }).map(\.id)
     }
 
+    /// A recipe's remembered selection, updated for the vault as it is now: deleted items drop out,
+    /// and items added since the selection was saved join if the recipe includes their kind.
+    /// Items the user had seen and left unticked stay unticked.
+    static func mergedSelection(saved: Set<UUID>, seen: Set<UUID>, preset: PacketPreset,
+                                candidates: [PacketCandidate]) -> Set<UUID> {
+        let existing = Set(candidates.map(\.id))
+        let added = candidates.filter { !seen.contains($0.id) && preset.kinds.contains($0.kind) }.map(\.id)
+        return saved.intersection(existing).union(added)
+    }
+
     /// Packet order: by kind (the order of `CredentialKind.allCases`), then title.
     static func ordered(_ candidates: [PacketCandidate]) -> [PacketCandidate] {
         let rank = Dictionary(uniqueKeysWithValues: CredentialKind.allCases.enumerated().map { ($1, $0) })

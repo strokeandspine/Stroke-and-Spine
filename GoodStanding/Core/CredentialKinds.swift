@@ -296,7 +296,7 @@ enum RequirementTemplate: String, CaseIterable, Identifiable {
         case .stateLicense:
             "Enter the hours and cycle dates from your licensing board. Requirements differ by state and by MD vs DO."
         case .deaMATE:
-            "Since June 27, 2023, DEA registrants must attest at their next registration (new or renewal) to a one-time total of 8 hours of training on treating and managing patients with opioid or other substance use disorders. Board certification in addiction medicine or addiction psychiatry, or graduating within 5 years from a program that included this content, also satisfies it. Check current DEA guidance."
+            "Since June 27, 2023, DEA registrants must attest at their next registration (new or renewal) to a one-time total of 8 hours of training on treating and managing patients with opioid or other substance use disorders. Board certification in addiction medicine or addiction psychiatry also satisfies it, as does graduating within 5 years of June 27, 2023 from a US medical, dental, PA or advanced practice nursing school whose curriculum included at least 8 hours of this content. Check current DEA guidance."
         case .boardMOC:
             "Enter your board's continuing certification points and cycle. Many boards use 2- to 5-year cycles."
         case .hospital:

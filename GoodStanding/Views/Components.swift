@@ -79,7 +79,7 @@ struct CreditProgressBar: View {
 
     var body: some View {
         ProgressView(value: progress.fraction)
-            .tint(progress.isMet ? .green : (progress.status == .atRisk || progress.status == .overdue ? .orange : .accentColor))
+            .tint(progress.isMet ? Color.green : (progress.status == .atRisk || progress.status == .overdue ? Color.orange : Color.accentColor))
     }
 }
 
@@ -139,6 +139,10 @@ struct AddDocumentMenu<Label: View>: View {
                 guard let data = try? Data(contentsOf: url) else { errorText = "Couldn't read that file."; return }
                 let name = url.deletingPathExtension().lastPathComponent
                 if UTType(filenameExtension: url.pathExtension)?.conforms(to: .pdf) == true {
+                    guard DocumentFactory.isUnlockedPDF(data) else {
+                        errorText = "That PDF is password-protected or empty. Save an unlocked copy and import that."
+                        return
+                    }
                     onAdd(StoredDocument(name: name, data: data, isPDF: true), [])
                 } else if let image = UIImage(data: data), let doc = DocumentFactory.make(from: [image], name: name) {
                     onAdd(doc, [image])
