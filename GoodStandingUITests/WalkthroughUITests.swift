@@ -10,6 +10,11 @@ final class WalkthroughUITests: XCTestCase {
         app = XCUIApplication()
     }
 
+    override func tearDown() {
+        // A picture of wherever the walkthrough stopped.
+        if (testRun?.failureCount ?? 0) > 0 { snap("zz-stopped-here-\(name.contains("Empty") ? "setup" : "sample")") }
+    }
+
     private func snap(_ name: String) {
         let screenshot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)

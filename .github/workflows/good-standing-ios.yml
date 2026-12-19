@@ -69,6 +69,18 @@ jobs:
         if: failure()
         run: grep -n -B2 -A6 "error:" xcodebuild.log | head -300 || tail -100 xcodebuild.log
 
+      # Small copies in the job log, so they can be read without downloading the artifact.
+      - name: Print screenshots
+        if: always()
+        run: |
+          for f in screenshots/*.png; do
+            [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 45 -Z 760 "$f" --out /tmp/small.jpg >/dev/null
+            echo "SHOT-BEGIN $(basename "$f" .png)"
+            base64 -i /tmp/small.jpg | tr -d '\n'; echo
+            echo "SHOT-END"
+          done
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

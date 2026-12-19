@@ -7,9 +7,13 @@ import UIKit
 /// Tests that need the iOS frameworks (SwiftData, PDFKit, Vision), so they run on a simulator only.
 @MainActor
 final class AppIntegrationTests: XCTestCase {
+    /// Kept for the whole test: a context must not outlive its container.
+    private var container: ModelContainer?
+
     private func makeContext() throws -> ModelContext {
         let schema = Schema(AppSchema.models)
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        self.container = container
         return container.mainContext
     }
 
