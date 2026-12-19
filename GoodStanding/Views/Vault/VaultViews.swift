@@ -94,7 +94,9 @@ struct CredentialDetailView: View {
                         .foregroundStyle(.tint)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(credential.displayTitle).font(.title3.bold())
-                        Text(credential.kind.title).font(.subheadline).foregroundStyle(.secondary)
+                        if credential.title != credential.kind.title {
+                            Text(credential.kind.title).font(.subheadline).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 if credential.kind.expires {

@@ -30,9 +30,10 @@ struct CMEProgress: Equatable {
     var fraction: Double { required <= 0 ? 1 : min(1, earned / required) }
     var isMet: Bool { earned + 0.0001 >= required }
 
-    /// Credits per month still needed to finish on time, or nil if met / no deadline / past due.
+    /// Credits per month still needed to finish on time, or nil if met, no deadline, or
+    /// under 45 days left (a monthly pace means nothing that close to the deadline).
     var creditsPerMonthNeeded: Double? {
-        guard !isMet, let daysLeft, daysLeft > 0 else { return nil }
+        guard !isMet, let daysLeft, daysLeft >= 45 else { return nil }
         return remaining / max(1, Double(daysLeft) / 30.44)
     }
 

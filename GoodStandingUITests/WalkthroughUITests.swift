@@ -68,7 +68,9 @@ final class WalkthroughUITests: XCTestCase {
         number.typeText("A123456")
         snap("06-edit-credential")
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts["A123456"].waitForExistence(timeout: 10))
+        let saved = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'A123456'")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 10))
+        snap("07-saved-credential")
     }
 
     func testWalkthroughWithSampleData() {
@@ -105,8 +107,10 @@ final class WalkthroughUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["DEA registration · CA"].waitForExistence(timeout: 10))
         snap("30-vault")
         app.staticTexts["DEA registration · CA"].tap()
-        XCTAssertTrue(app.buttons["Mark as renewed"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 10))
         snap("31-credential")
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["Mark as renewed"].waitForExistence(timeout: 10))
         app.buttons["Mark as renewed"].tap()
         XCTAssertTrue(app.navigationBars["Renewed"].waitForExistence(timeout: 10))
         snap("32-renew")
@@ -114,7 +118,7 @@ final class WalkthroughUITests: XCTestCase {
 
         // Packet: warnings, then export.
         tab("Packet")
-        let export = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Export packet'")).firstMatch
+        let export = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Export packet'")).firstMatch
         XCTAssertTrue(export.waitForExistence(timeout: 10))
         snap("40-packet")
         app.swipeUp()

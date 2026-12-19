@@ -90,6 +90,7 @@ final class CMEProgressTests: XCTestCase {
         XCTAssertEqual(progress.matchingCount, 2)
         XCTAssertEqual(progress.status, .atRisk)
         XCTAssertFalse(progress.isMet)
+        XCTAssertNil(progress.creditsPerMonthNeeded) // 12 days left: no monthly pace
     }
 
     func testAnyTypeCountsWhenNoneSelected() {
