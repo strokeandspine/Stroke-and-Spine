@@ -13,7 +13,7 @@ A second iPhone app in this repository for physicians and other clinicians. It d
 |---|---|---|
 | **Good Standing** (working name) | The phrase boards and hospitals use for a clean license. Sounds calm and professional | Common phrase, so a trademark and App Store name search is needed |
 | **Lapse-Free** | Says the benefit: nothing lapses | Slightly negative framing |
-| **CredVault** | Plain about the vault half | Says little about CME |
+| **CredVault** | Plain about the vault half | **Avoid:** a competitor called CredVaultMD already exists |
 | **Renew MD** | Clear, short, says doctor | Excludes DO, PA and NP users by name |
 | **Recert** | Short, one word, covers boards and licenses | Reads as board-only to some |
 | **Docket** | A docket of deadlines and documents | Legal connotation |
@@ -23,6 +23,8 @@ A second iPhone app in this repository for physicians and other clinicians. It d
 | **Stroke & Spine Credentials** | Fits the existing brand | Ties a general physician tool to a specialty brand |
 
 Check App Store names, US trademarks (USPTO search) and domain availability before deciding.
+
+Pricing options are in [`GOOD_STANDING_PRICING.md`](GOOD_STANDING_PRICING.md).
 
 ## What's built (v0.1)
 
