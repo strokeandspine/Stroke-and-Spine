@@ -3,14 +3,33 @@ import SwiftData
 
 @main
 struct GoodStandingApp: App {
-    init() { TempFiles.purge() }
+    private let container: ModelContainer
+
+    init() {
+        TempFiles.purge()
+        let schema = Schema(AppSchema.models)
+        // Automated walkthroughs use a throwaway store so they never touch real records.
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: LaunchMode.isUITest)
+        do {
+            container = try ModelContainer(for: schema, configurations: [configuration])
+        } catch {
+            fatalError("Could not open the data store: \(error)")
+        }
+        if LaunchMode.wantsDemoData { DemoData.seed(into: container.mainContext) }
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: AppSchema.models)
+        .modelContainer(container)
     }
+}
+
+/// Launch arguments used by the automated walkthrough and for App Store screenshots.
+enum LaunchMode {
+    static let isUITest = ProcessInfo.processInfo.arguments.contains("-uiTest")
+    static let wantsDemoData = ProcessInfo.processInfo.arguments.contains("-demoData")
 }
 
 struct RootView: View {

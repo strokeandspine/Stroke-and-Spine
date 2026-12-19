@@ -8,6 +8,7 @@ on:
     paths:
       - "GoodStanding/**"
       - "GoodStandingTests/**"
+      - "GoodStandingUITests/**"
       - "project.yml"
       - ".github/workflows/good-standing-ios.yml"
   push:
@@ -15,6 +16,7 @@ on:
     paths:
       - "GoodStanding/**"
       - "GoodStandingTests/**"
+      - "GoodStandingUITests/**"
       - "project.yml"
       - ".github/workflows/good-standing-ios.yml"
   workflow_dispatch:
@@ -50,16 +52,27 @@ jobs:
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
 
       - name: Build and test
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
         run: |
           set -o pipefail
           xcodebuild test \
             -project SpineCare.xcodeproj \
             -scheme GoodStanding \
             -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
-            | tee xcodebuild.log | grep -E "error:|warning: unre|Test Suite|Test Case.*failed|BUILD|TEST|Executed" || true
+            | tee xcodebuild.log | grep -E "error:|Test Suite|Test Case|BUILD|TEST|Executed|XCTAssert|skipped" || true
           grep -q "TEST SUCCEEDED" xcodebuild.log
 
       - name: Show errors
         if: failure()
         run: grep -n -B2 -A6 "error:" xcodebuild.log | head -300 || tail -100 xcodebuild.log
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: warn

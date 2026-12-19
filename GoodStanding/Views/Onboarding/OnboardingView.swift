@@ -134,6 +134,6 @@ struct OnboardingView: View {
         }
         profile.isOnboarded = true
         try? context.save()
-        Task { _ = await RenewalReminders.requestPermission() }
+        if !LaunchMode.isUITest { Task { _ = await RenewalReminders.requestPermission() } }
     }
 }

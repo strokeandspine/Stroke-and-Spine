@@ -80,6 +80,17 @@ targets:
       - path: GoodStandingTests
     dependencies:
       - target: GoodStanding
+  GoodStandingUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: GoodStandingUITests
+    dependencies:
+      - target: GoodStanding
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.strokeandspine.goodstanding.uitests
+        GENERATE_INFOPLIST_FILE: true
 schemes:
   SpineCare:
     build:
@@ -96,6 +107,8 @@ schemes:
       targets:
         GoodStanding: all
         GoodStandingTests: [test]
+        GoodStandingUITests: [test]
     test:
       targets:
         - GoodStandingTests
+        - GoodStandingUITests
