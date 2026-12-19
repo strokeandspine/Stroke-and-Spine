@@ -1,5 +1,7 @@
 # Stroke & Spine — Lower Back Pain App (iPhone)
 
+> **Also in this repository:** *Good Standing*, an iPhone app for clinicians that tracks CME and license renewals and keeps a credentialing vault with one-tap packet export. See [`docs/GOOD_STANDING.md`](docs/GOOD_STANDING.md).
+
 A direct-to-patient iPhone app for people with lower back pain. Patients track pain, sleep and mood, complete validated questionnaires, keep over-the-counter pain relievers within label limits, check for warning signs, and keep a record of their spine surgeries and procedures.
 
 See [`docs/FEATURES.md`](docs/FEATURES.md) for the full product plan, [`docs/LICENSING.md`](docs/LICENSING.md) for the questionnaire licences that must be in place before release, and [`docs/CONTENT_REVIEW.md`](docs/CONTENT_REVIEW.md) for the medical content review checklist and the video shot list.
