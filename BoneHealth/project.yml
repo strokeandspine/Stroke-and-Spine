@@ -28,6 +28,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSFaceIDUsageDescription: "Use Face ID to keep your health information private."
         NSPhotoLibraryUsageDescription: "Attach photos of DEXA scans, X-ray reports and other radiology reports to your records."
+        NSCameraUsageDescription: "Scan your DEXA or radiology report so Bone Health can read the results for you. Scans stay on your iPhone."
         NSHealthShareUsageDescription: "Bone Health reads your weight, height, blood pressure and resting heart rate from Apple Health so you don't have to type them in. It never writes to Apple Health."
     entitlements:
       path: BoneHealth/Resources/BoneHealth.entitlements

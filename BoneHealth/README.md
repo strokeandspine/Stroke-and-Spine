@@ -19,6 +19,7 @@ A direct-to-patient iPhone app for people with osteoporosis or osteopenia, or at
 | Falls | Record falls and near-misses (where, what happened, injuries, hit head, got up alone, long lie, care sought) with after-fall 911/see-a-doctor advice and a prompt to add any fracture to the history. CDC STEADI *Stay Independent* 12-item checklist (score ≥ 4 = at risk), recommendations (≥ 2 falls or an injurious fall → falls assessment), CDC home-safety checklist, how to get up after a fall | `Core/Falls.swift`, `Views/Falls` |
 | Pain | 0–10 pain score with location, quality, "new and sudden", "after a fall", what helped; optional **PEG** 3-item pain/interference score with 30% change rule; charts. Alerts: sudden new back pain → possible vertebral fracture; hip/groin pain after a fall; thigh/groin pain on a bisphosphonate or denosumab (atypical femur fracture); jaw symptoms (ONJ) | `Core/Pain.swift`, `Views/Pain` |
 | Doctor summary | One-tap summary (DEXA, fractures, risk factors, medicines with last/next dose, supplement averages vs targets, vitals and height loss, labs, falls and checklist score, pain and PEG, exercise, other imaging, history) shareable as a multi-page PDF | `Views/More/ReportView.swift` |
+| Read a DEXA report | Scan the report with the camera (VisionKit) or pick a photo; on-device text recognition fills in BMD, T- and Z-scores by site and side, TBS, FRAX and machine for the person to check (Hologic and GE Lunar layouts) | `Core/DexaReportParser.swift`, `Views/Records/DexaScanViews.swift` |
 | Apple Health | Optional one-tap import (read only) of weight, height, blood pressure and resting heart rate from the last two years, without duplicates | `App/HealthImport.swift` |
 | Sample data | "Look around with sample data first" on the welcome screen; `-demo` launch argument for an in-memory sample patient, `-fresh` for an empty one | `App/DemoData.swift` |
 | Privacy | On-device SwiftData, optional Face ID lock, supplement reminder, JSON export, delete everything | `Views/More/MoreView.swift` |
@@ -43,6 +44,5 @@ GitHub Actions (`.github/workflows/bonehealth.yml`) builds the app on a Mac, run
 
 ## Not yet built
 
-- Reading values from a photographed DEXA report (VisionKit OCR)
 - Exercise videos and guided sessions with timers
 - Widgets and Apple Watch

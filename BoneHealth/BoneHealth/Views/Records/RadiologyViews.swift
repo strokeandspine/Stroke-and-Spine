@@ -204,6 +204,7 @@ struct EditRadiologyView: View {
     @State private var fraxHip: Double?
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var newImages: [Data] = []
+    @State private var scannedImages: [Data] = []
 
     var body: some View {
         NavigationStack {
@@ -227,6 +228,14 @@ struct EditRadiologyView: View {
                 }
 
                 if kind == .dexa {
+                    DexaScanSection { found, images in
+                        if !found.sites.isEmpty { results = found.sites }
+                        if let v = found.trabecularBoneScore { tbs = v }
+                        if let v = found.fraxMajorPercent { fraxMajor = v }
+                        if let v = found.fraxHipPercent { fraxHip = v }
+                        if machine.isEmpty, !found.machine.isEmpty { machine = found.machine }
+                        scannedImages += images
+                    }
                     ForEach($results) { $r in
                         Section {
                             Picker("Site", selection: $r.site) {
@@ -267,7 +276,8 @@ struct EditRadiologyView: View {
                     PhotosPicker(selection: $pickerItems, maxSelectionCount: 10, matching: .images) {
                         Label("Attach photos of the report", systemImage: "doc.viewfinder")
                     }
-                    if !newImages.isEmpty { Text("\(newImages.count) new photo\(newImages.count == 1 ? "" : "s") will be attached").font(.caption) }
+                    let newCount = newImages.count + scannedImages.count
+                    if newCount > 0 { Text("\(newCount) new photo\(newCount == 1 ? "" : "s") will be attached").font(.caption) }
                     if let report, !report.attachments.isEmpty {
                         Text("\(report.attachments.count) photo\(report.attachments.count == 1 ? "" : "s") already attached").font(.caption).foregroundStyle(.secondary)
                     }
@@ -323,7 +333,7 @@ struct EditRadiologyView: View {
         target.fraxMajorPercent = kind == .dexa ? fraxMajor : nil
         target.fraxHipPercent = kind == .dexa ? fraxHip : nil
         if report == nil { context.insert(target) }
-        for data in newImages {
+        for data in newImages + scannedImages {
             let attachment = ReportAttachment(imageData: data)
             context.insert(attachment)
             attachment.report = target
