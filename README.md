@@ -24,7 +24,7 @@ Unit tests for scoring, warning signs, medication safety and insights are in `Sp
 
 ## IR Atlas (interventional radiology web app)
 
-`ir-app/` holds a separate offline-capable web app for interventional radiologists. It has 72 calculators and grading systems, procedure deep dives (GAE, UFE, PAE), 30 guideline summaries and 20 anatomy and collateral-pathway topics. See [`ir-app/README.md`](ir-app/README.md).
+`ir-app/` holds a separate offline-capable web app for interventional radiologists. It has 91 calculators and grading systems, 39 step-by-step procedure guides, 30 guideline summaries and 28 anatomy and collateral-pathway topics. See [`ir-app/README.md`](ir-app/README.md). [`ir-ios/`](ir-ios/README.md) packages it as an offline iPhone and iPad app (XcodeGen project; built and tested in CI by `.github/workflows/ir-atlas.yml`).
 
 ## Build and run (requires a Mac)
 

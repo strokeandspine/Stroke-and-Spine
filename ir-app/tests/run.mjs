@@ -1,5 +1,5 @@
 // Run with: node ir-app/tests/run.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
@@ -8,7 +8,9 @@ const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'js');
 const ctx = { console, Math, module: undefined };
 ctx.window = ctx; ctx.globalThis = ctx;
 vm.createContext(ctx);
-for (const f of ['engine.js', 'calc-neuro.js', 'calc-body.js', 'calc-tools.js', 'calc-procedures.js', 'procedures.js', 'guidelines-neuro.js', 'guidelines-body.js', 'anatomy.js']) {
+// Load every data script in the order index.html lists them (app.js needs a DOM)
+const scripts = [...readFileSync(join(dir, '..', 'index.html'), 'utf8').matchAll(/src="js\/([^"]+)"/g)].map(m => m[1]).filter(f => f !== 'app.js');
+for (const f of scripts) {
   vm.runInContext(readFileSync(join(dir, f), 'utf8'), ctx, { filename: f });
 }
 const IR = ctx.IR;
@@ -122,7 +124,12 @@ near(run('fibroidinfarct', { tot: 200, enh: 10 }).score, 95, 0, 'Fibroid infarct
 ok(run('fibroidinfarct', { tot: 200, enh: 10 }).label === 'Near-complete infarction', 'Near-complete');
 ok(run('paeresponse', { i0: 24, i1: 10, q1: 2 }).label === 'Clinical success', 'PAE success');
 ok(run('paeresponse', { i0: 24, i1: 20, q1: 4 }).label === 'Clinical failure', 'PAE failure');
-ok(IR.procs.length === 3 && IR.procs.every(p => p.sections.length >= 8), 'Procedure pages complete');
+ok(IR.procs.length >= 3 && IR.procs.every(p => p.sections.length >= 8), 'Procedure pages complete');
+
+// Extra test modules: tests/extra-*.mjs export default (h) => { ... }
+for (const f of readdirSync(join(dir, '..', 'tests')).filter(f => /^extra-.*\.mjs$/.test(f)).sort()) {
+  const mod = await import('./' + f); mod.default({ IR, ok, near, run, calc });
+}
 
 // Every grading system returns a result for every grade; every calc handles defaults without throwing
 for (const c of IR.calcs) {

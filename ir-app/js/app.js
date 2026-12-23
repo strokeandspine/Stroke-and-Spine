@@ -11,11 +11,17 @@
   const KINDS = { c: { list: IR.calcs, tab: 'calculators', label: 'Calc' }, g: { list: IR.guides, tab: 'guidelines', label: 'Guide' }, a: { list: IR.anatomy, tab: 'anatomy', label: 'Anat' }, p: { list: IR.procs, tab: 'procedures', label: 'Proc' } };
   const byKey = {};
   for (const k in KINDS) for (const it of KINDS[k].list) { it.key = k + '-' + it.id; it.kind = k; byKey[it.key] = it; }
+  /* Back-links: anything that lists an item as related shows up on that item's page too */
+  const resolve = id => byKey['c-' + id] || byKey['p-' + id] || byKey['g-' + id] || byKey['a-' + id];
+  const backlinks = {};
+  for (const k in byKey) for (const r of byKey[k].related || []) { const t = resolve(r); if (t && t.key !== k) (backlinks[t.key] = backlinks[t.key] || []).push(k); }
+  const area = c => String(c || '').split(' · ')[0];
   const catOrder = c => { const order = ['Neuro', 'Spine', 'Periprocedural', 'Tools', 'Arterial', 'Venous', 'Hepatic', 'Oncology', 'GI', 'GU', 'Trauma', 'Thoracic']; const i = order.findIndex(p => c.startsWith(p)); return i < 0 ? 99 : i; };
 
   let favs = store.get('favs', []);
   const formState = {};   // key -> {sel:{fieldId:index}, num:{fieldId:string}, unit:{fieldId:index}, bool:{}}
   let currentTab = 'calculators', currentKey = null;
+  const filters = {};     // tab -> area filter ('' = all)
 
   /* ---------- Search ---------- */
   const norm = s => s.toLowerCase().replace(/isation/g, 'ization').replace(/ise\b/g, 'ize').replace(/haem/g, 'hem').replace(/aem/g, 'em').replace(/oedema/g, 'edema').replace(/oesoph/g, 'esoph');
@@ -51,11 +57,14 @@
       html = `<div class="group-h">${res.length} result${res.length === 1 ? '' : 's'} for “${esc(q)}”</div>` + (res.length ? res.map(it => itemRow(it, true)).join('') : '<p class="empty">Nothing matches. Try a score name (e.g. “MELD”), a procedure (“TIPS”, “PAE”) or a vessel (“Adamkiewicz”).</p>');
     } else if (currentTab === 'saved') {
       const items = favs.map(k => byKey[k]).filter(Boolean);
-      html = '<div class="group-h">Saved</div>' + (items.length ? items.map(it => itemRow(it, true)).join('') : '<p class="empty">Tap the star on any calculator, guideline or anatomy page to keep it here for quick access.</p>');
+      html = '<div class="group-h">Saved</div>' + (items.length ? items.map(it => itemRow(it, true)).join('') : '<p class="empty">Tap the star on any calculator, procedure, guideline or anatomy page to keep it here for quick access.</p>');
     } else {
       const list = KINDS[{ calculators: 'c', guidelines: 'g', anatomy: 'a', procedures: 'p' }[currentTab]].list;
+      const areas = [...new Set(list.map(it => area(it.cat)))].sort((a, b) => catOrder(a) - catOrder(b) || a.localeCompare(b));
+      const f = areas.includes(filters[currentTab]) ? filters[currentTab] : '';
+      if (areas.length > 3) html += `<div class="filters" role="group" aria-label="Filter by area">${['', ...areas].map(a => `<button type="button" class="fchip" data-area="${esc(a)}" aria-pressed="${a === f}">${esc(a || 'All')}</button>`).join('')}</div>`;
       const groups = {};
-      for (const it of list) (groups[it.cat] = groups[it.cat] || []).push(it);
+      for (const it of list) if (!f || area(it.cat) === f) (groups[it.cat] = groups[it.cat] || []).push(it);
       const cats = Object.keys(groups).sort((a, b) => catOrder(a) - catOrder(b) || a.localeCompare(b));
       for (const c of cats) html += `<div class="group-h">${esc(c)}</div>` + groups[c].map(it => itemRow(it, false)).join('');
     }
@@ -73,8 +82,8 @@
       <button class="star" id="star" type="button" aria-pressed="${on}" aria-label="${on ? 'Remove from saved' : 'Save'}" title="${on ? 'Remove from saved' : 'Save'}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>`;
   }
   function related(it) {
-    if (!it.related || !it.related.length) return '';
-    const links = it.related.map(id => byKey['c-' + id] || byKey['p-' + id] || byKey['g-' + id] || byKey['a-' + id]).filter(Boolean);
+    const links = (it.related || []).map(resolve).filter(Boolean);
+    for (const k of backlinks[it.key] || []) if (!links.some(l => l.key === k)) links.push(byKey[k]);
     if (!links.length) return '';
     return `<section><h2>Related</h2><div class="chips">${links.map(l => `<a class="chip" href="#${l.key}"><span class="kind ${l.kind === 'c' ? 'c' : ''}">${KINDS[l.kind].label}</span>${esc(l.title)}</a>`).join('')}</div></section>`;
   }
@@ -190,7 +199,9 @@
     const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; el.setAttribute('role', 'status');
     document.body.appendChild(el); setTimeout(() => el.remove(), 1800);
   }
+  const native = () => window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.irCopy;
   function copyText(text) {
+    if (native()) { native().postMessage(String(text)); toast('Copied to clipboard'); return; }
     const fallback = () => {
       let box = document.getElementById('copybox');
       if (!box) { box = document.createElement('textarea'); box.id = 'copybox'; box.className = 'copybox'; box.readOnly = true; $('#result').after(box); }
@@ -200,27 +211,35 @@
   }
 
   /* ---------- Documents (guidelines & anatomy) ---------- */
-  function sectionHtml(s) {
+  function sectionHtml(s, i) {
     let h = s.h ? `<h2>${esc(s.h)}</h2>` : '';
     if (s.p) h += `<p>${fmt(s.p)}</p>`;
-    if (s.items) h += `<ul>${s.items.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>`;
+    if (s.items) { const ul = `<ul>${s.items.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>`; h += s.tone && !s.note ? `<div class="callout ${s.tone}">${ul}</div>` : ul; }
     if (s.table) h += `<div class="tbl"><table><thead><tr>${s.table.head.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${fmt(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     if (s.note) h += `<div class="callout ${s.tone || ''}">${fmt(s.note)}</div>`;
-    return `<section>${h}</section>`;
+    return `<section id="sec-${i}">${h}</section>`;
+  }
+  function toc(it) {
+    const secs = (it.sections || []).map((s, i) => [s.h, i]).filter(x => x[0]);
+    if (secs.length < 5) return '';
+    return `<nav class="toc" aria-label="On this page"><span class="toc-h">On this page</span>${secs.map(([h, i]) => `<button type="button" class="toc-a" data-sec="sec-${i}">${esc(h)}</button>`).join('')}</nav>`;
   }
   function renderDoc(it) {
     const fig = it.figure ? `<figure class="figure">${it.figure.svg}<figcaption>${esc(it.figure.caption)}</figcaption></figure>` : '';
-    $('#detail').innerHTML = `<article class="doc">${head(it)}${fig}${(it.sections || []).map(sectionHtml).join('')}${related(it)}${refs(it)}${disclaimer}</article>`;
+    $('#detail').innerHTML = `<article class="doc">${head(it)}${toc(it)}${fig}${(it.sections || []).map(sectionHtml).join('')}${related(it)}${refs(it)}${disclaimer}</article>`;
   }
 
   /* ---------- Home ---------- */
   function renderHome() {
-    const feat = ['c-nihss', 'c-aspects', 'c-mtici', 'c-meld', 'c-hemostasis', 'g-evt', 'g-anticoag', 'p-gae', 'p-ufe', 'p-pae', 'a-ecaica', 'a-hepatic'].map(k => byKey[k]).filter(Boolean);
+    const feat = ['c-nihss', 'c-aspects', 'c-ctpmismatch', 'c-mtici', 'c-meld', 'c-hemostasis', 'p-mt', 'p-tace', 'p-tipsp', 'p-vpkp', 'p-gae', 'p-pecdt', 'g-evt', 'g-anticoag', 'a-ecaica', 'a-hepatic'].map(k => byKey[k]).filter(Boolean);
+    const recent = store.get('recent', []).map(k => byKey[k]).filter(Boolean).slice(0, 8);
+    const chip = l => `<a class="chip" href="#${l.key}"><span class="kind ${l.kind === 'c' ? 'c' : ''}">${KINDS[l.kind].label}</span>${esc(l.title)}</a>`;
     $('#detail').innerHTML = `<article class="doc"><div class="hero"><div class="eyebrow">Interventional radiology reference</div><h1>Scores, guidelines and vascular anatomy at the table side</h1>
-      <p>Calculators and grading systems that score as you tap, condensed society guidelines with the numbers that matter, and collateral pathways to check before you embolise. Works offline once loaded.</p></div>
+      <p>Calculators and grading systems that score as you tap, step-by-step procedure guides, condensed society guidelines with the numbers that matter, and collateral pathways to check before you embolise. Works offline once loaded.</p></div>
       <div class="stats"><a class="stat" href="#calculators"><b>${IR.calcs.length}</b><span>calculators and grading systems</span></a><a class="stat" href="#procedures"><b>${IR.procs.length}</b><span>procedure deep dives</span></a><a class="stat" href="#guidelines"><b>${IR.guides.length}</b><span>guideline summaries</span></a><a class="stat" href="#anatomy"><b>${IR.anatomy.length}</b><span>anatomy and collateral topics</span></a></div>
-      <section><h2>Start here</h2><div class="chips">${feat.map(l => `<a class="chip" href="#${l.key}"><span class="kind ${l.kind === 'c' ? 'c' : ''}">${KINDS[l.kind].label}</span>${esc(l.title)}</a>`).join('')}</div></section>
-      <section><h2>Tips</h2><ul><li>Search finds scores, tags and text inside guidelines (try “Adamkiewicz”, “metformin”, “LSF”).</li><li>Star items to keep them under <strong>Saved</strong>.</li><li><strong>Copy</strong> on a result puts the score, inputs and interpretation on the clipboard for your report.</li><li>On a phone, use your browser’s “Add to Home Screen” to install the app.</li></ul></section>
+      ${recent.length ? `<section><h2>Recently viewed</h2><div class="chips">${recent.map(chip).join('')}</div></section>` : ''}
+      <section><h2>Start here</h2><div class="chips">${feat.map(chip).join('')}</div></section>
+      <section><h2>Tips</h2><ul><li>Search finds scores, tags and text inside guidelines (try “Adamkiewicz”, “metformin”, “LSF”).</li><li>Star any calculator, procedure, guideline or anatomy page to keep it under <strong>Saved</strong>.</li><li>Use the area buttons above each list to narrow it (e.g. Neuro, Hepatic, Venous).</li><li><strong>Copy</strong> on a result puts the score, inputs and interpretation on the clipboard for your report.</li>${native() ? '' : '<li>On a phone, use your browser’s “Add to Home Screen” to install the app.</li>'}</ul></section>
       ${disclaimer}</article>`;
   }
 
@@ -248,6 +267,10 @@
   }
 
   document.addEventListener('click', e => {
+    const fc = e.target.closest('.fchip');
+    if (fc) { filters[currentTab] = fc.dataset.area; renderList(); $('#list').scrollTop = 0; return; }
+    const ta = e.target.closest('.toc-a');
+    if (ta) { const t = document.getElementById(ta.dataset.sec); if (t) t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
     const b = e.target.closest('#star'); if (!b || !currentKey) return;
     favs = favs.includes(currentKey) ? favs.filter(k => k !== currentKey) : [currentKey, ...favs];
     store.set('favs', favs);
