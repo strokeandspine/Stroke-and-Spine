@@ -8,7 +8,7 @@ enum ReportTextReader {
     /// Returns one string per printed row, top to bottom, so table rows stay together.
     static func rows(in imageData: Data) async -> [String] {
         guard let image = UIImage(data: imageData), let cgImage = image.cgImage else { return [] }
-        let orientation = orientation(image)
+        let orientation = Self.orientation(image)
         return await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 let request = VNRecognizeTextRequest()
