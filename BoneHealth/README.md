@@ -44,5 +44,5 @@ GitHub Actions (`.github/workflows/bonehealth.yml`) builds the app on a Mac, run
 
 ## Not yet built
 
-- Exercise videos and guided sessions with timers
+- Exercise videos
 - Widgets and Apple Watch

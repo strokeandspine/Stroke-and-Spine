@@ -108,6 +108,7 @@ struct ExerciseCategoryView: View {
 struct ExerciseDetailView: View {
     let exercise: BoneExercise
     @State private var logging = false
+    @State private var timing = false
 
     var body: some View {
         List {
@@ -133,16 +134,19 @@ struct ExerciseDetailView: View {
                 BulletList(items: exercise.stopIf + ExerciseLibrary.generalStopSigns, tint: .orange)
             }
             Section {
-                Button { logging = true } label: { Label("I did this", systemImage: "checkmark.circle.fill") }.bold()
+                Button { timing = true } label: { Label("Start a guided session", systemImage: "timer") }.bold()
+                Button { logging = true } label: { Label("I did this", systemImage: "checkmark.circle.fill") }
             }
         }
         .navigationTitle(exercise.name)
         .sheet(isPresented: $logging) { LogExerciseView(preset: exercise) }
+        .fullScreenCover(isPresented: $timing) { ExerciseTimerView(exercise: exercise) }
     }
 }
 
 struct LogExerciseView: View {
     var preset: BoneExercise?
+    var presetMinutes: Int?
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -213,6 +217,7 @@ struct LogExerciseView: View {
                     selectedIDs = [preset.id]
                     minutes = preset.category == .weightBearing ? 30 : 10
                 }
+                if let presetMinutes { minutes = presetMinutes }
             }
             .onChange(of: category) { _, newValue in
                 selectedIDs.removeAll { ExerciseLibrary.exercise($0)?.category != newValue }
