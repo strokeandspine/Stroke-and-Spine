@@ -110,6 +110,10 @@ export function scoreProduct(product, query, now = new Date()) {
   }
   if (product.reviews) score += Math.min(Math.log10(product.reviews), 5);
 
+  // Gift cards are a fallback: shown when they're the only thing that arrives
+  // in time, but ranked below real gifts otherwise.
+  if (product.category === 'giftcards') score -= 18;
+
   // Deals
   const deal = dealInfo(product, now);
   if (deal.isDeal) {

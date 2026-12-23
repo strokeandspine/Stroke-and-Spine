@@ -1,4 +1,6 @@
-// SAMPLE catalog used until live retailer feeds are connected.
+// SAMPLE catalog used until live retailer feeds are imported with
+// `npm run import-feed` (see scripts/import-feed.js). Once src/feed-products.js
+// has products, those replace this sample.
 // SKUs, prices and ratings are made up for development. Never show these to
 // shoppers as real offers: switch on the Amazon provider and the affiliate
 // product feeds (see README) before launch.
@@ -27,8 +29,11 @@ const T2 = ['two_day', 'standard'];
 const B2 = ['overnight', 'standard'];
 const B1 = ['standard'];
 const E2 = ['express', 'standard'];
+const EMAIL = ['email'];
 
-export const CATALOG = [
+import { FEED_PRODUCTS } from './feed-products.js';
+
+const SAMPLE = [
   // ---- Tech
   p('amz-anc-headphones', 'amazon', 'B0SAMPLE01', 'Wireless Noise-Cancelling Headphones', '🎧', 'electronics', 199.99, 349.99, 199.99, 4.6, 28410, [13, 99], ['any'], ALL.filter((r) => r !== 'coworker'), ['tech', 'music', 'travel'], A3),
   p('amz-smart-speaker', 'amazon', 'B0SAMPLE02', 'Smart Speaker with Voice Assistant', '🔊', 'electronics', 29.99, 49.99, 24.99, 4.7, 98012, [10, 99], ['any'], ALL, ['tech', 'music', 'home'], A3),
@@ -99,8 +104,21 @@ export const CATALOG = [
   p('amz-desk-plant', 'amazon', 'B0SAMPLE70', 'Self-Watering Desk Succulent Trio', '🪴', 'home', 21.99, 26.99, 21.99, 4.4, 5200, [16, 99], ['any'], ['coworker', 'friend', 'sibling'], ['home'], A2),
   p('amz-cocoa-set', 'amazon', 'B0SAMPLE71', 'Gourmet Hot Cocoa Gift Box', '🍫', 'kitchen', 16.99, 22.99, 16.99, 4.6, 6600, [6, 99], ['any'], ALL, ['cooking', 'coffee'], A3),
   p('tgt-notebook-set', 'target', '90000050', 'Hardcover Notebook and Pen Gift Set', '📓', 'books', 14.99, 19.99, 14.99, 4.6, 2000, [12, 99], ['any'], ['coworker', 'friend', 'sibling', 'child'], ['art', 'reading'], T3),
+
+  // ---- Instant e-gifts (arrive by email, even on Christmas morning)
+  p('amz-egift-25', 'amazon', 'B0SAMPLE90', 'Amazon eGift Card – $25', '💌', 'giftcards', 25, 25, 25, 4.9, 50000, [8, 120], ['any'], ALL, [], EMAIL),
+  p('amz-egift-50', 'amazon', 'B0SAMPLE91', 'Amazon eGift Card – $50', '💌', 'giftcards', 50, 50, 50, 4.9, 50000, [8, 120], ['any'], ALL, [], EMAIL),
+  p('amz-egift-100', 'amazon', 'B0SAMPLE92', 'Amazon eGift Card – $100', '💌', 'giftcards', 100, 100, 100, 4.9, 50000, [8, 120], ['any'], ALL, [], EMAIL),
+  p('tgt-egift-50', 'target', '90000090', 'Target eGiftCard – $50', '🎯', 'giftcards', 50, 50, 50, 4.8, 9000, [8, 120], ['any'], ALL, [], EMAIL),
+  p('bby-egift-100', 'bestbuy', '6500090', 'Best Buy e-Gift Card – $100', '💳', 'giftcards', 100, 100, 100, 4.8, 4000, [10, 120], ['any'], ALL, ['tech', 'gaming'], EMAIL),
+  p('etsy-coupon-book', 'etsy', '1500000090', 'Printable Christmas Coupon Book (instant download)', '🎟️', 'home', 8.5, 12.0, 8.5, 4.8, 9600, [5, 120], ['any'], ['partner', 'parent', 'child', 'grandparent', 'sibling'], ['art'], EMAIL),
 ];
 
+// Real products from imported affiliate feeds take over from the sample.
+export const USING_SAMPLE = FEED_PRODUCTS.length === 0;
+export const CATALOG = USING_SAMPLE ? SAMPLE : FEED_PRODUCTS;
+
+export const CATEGORIES = ['electronics', 'kitchen', 'home', 'beauty', 'fashion', 'jewelry', 'sports', 'toys', 'games', 'books', 'giftcards'];
 export const INTERESTS = ['tech', 'gaming', 'cooking', 'coffee', 'fitness', 'outdoors', 'sports', 'reading', 'music', 'art', 'beauty', 'fashion', 'home', 'wellness', 'travel', 'pets'];
 export const RELATIONSHIPS = ['partner', 'parent', 'child', 'sibling', 'friend', 'coworker', 'grandparent'];
 

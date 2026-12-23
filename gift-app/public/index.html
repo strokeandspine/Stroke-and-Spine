@@ -2,34 +2,44 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>MerryCart – Christmas Gift Finder</title>
   <meta name="description" content="Find the right Christmas gift by age, relationship and budget, spot real deals, and see what arrives in time — from Amazon and other retailers.">
   <meta name="theme-color" content="#14532d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MerryCart">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="top">
     <div class="wrap top-row">
       <a class="logo" href="/">🎄 MerryCart</a>
+      <form class="search" id="searchForm" role="search">
+        <input id="searchInput" type="search" placeholder="Search gifts…" aria-label="Search gifts" autocomplete="off">
+      </form>
       <div class="countdown" id="countdown"></div>
-      <button class="cart-btn" id="cartBtn" aria-label="Open cart">🛒 <span id="cartCount">0</span></button>
+      <button class="cart-btn" id="cartBtn" aria-label="Open gift list">🛒 <span id="cartCount">0</span></button>
     </div>
   </header>
 
   <div class="banner" id="deadlines" aria-live="polite"></div>
+  <div class="phase-note wrap" id="phaseNote" hidden></div>
   <div class="sample-note wrap" id="sampleNote" hidden>Showing sample products and prices for development. Connect live retailer feeds before launch.</div>
 
   <nav class="tabs wrap" role="tablist">
     <button role="tab" data-tab="finder" aria-selected="true">🎁 Gift Finder</button>
     <button role="tab" data-tab="deals" aria-selected="false">🔥 Deals</button>
     <button role="tab" data-tab="fast" aria-selected="false">🚚 Arrives Fast</button>
+    <button role="tab" data-tab="list" aria-selected="false">📝 My List</button>
   </nav>
 
   <main class="wrap">
     <section id="tab-finder" class="panel">
+      <div class="for-banner" id="forBanner" hidden></div>
       <form id="finder" class="finder">
         <div class="field">
           <label for="age">Their age</label>
@@ -88,23 +98,48 @@
     <section id="tab-fast" class="panel" hidden>
       <div class="toolbar">
         <h2>Gifts that arrive fastest</h2>
-        <label class="switch"><input type="checkbox" id="overnightOnly"> Overnight / same-day only</label>
+        <label class="switch"><input type="checkbox" id="overnightOnly"> Overnight, same-day or instant only</label>
         <label class="by">Arrive by <input type="date" id="fastBy"></label>
       </div>
       <p class="hint">Sorted by the earliest delivery date if you order now. Dates are estimates; the retailer confirms at checkout.</p>
       <div id="fastResults" class="grid"></div>
     </section>
+
+    <section id="tab-search" class="panel" hidden>
+      <div class="toolbar"><h2 id="searchTitle">Search</h2></div>
+      <div id="searchResults" class="grid"></div>
+    </section>
+
+    <section id="tab-list" class="panel" hidden>
+      <div class="toolbar">
+        <h2>Who I'm shopping for</h2>
+        <button class="secondary" id="shareList">Share list</button>
+      </div>
+      <p class="hint">Add the people on your list with a budget each. Gifts you add can be assigned to a person, and you can tick them off as bought. Your list stays on this device.</p>
+      <div class="summary" id="listSummary"></div>
+      <form id="personForm" class="person-form">
+        <input name="name" required maxlength="40" placeholder="Name, e.g. Mom" aria-label="Name">
+        <select name="relationship" aria-label="Relationship"></select>
+        <input name="age" type="number" min="0" max="110" placeholder="Age" aria-label="Age">
+        <select name="gender" aria-label="Gender">
+          <option value="any">Any</option><option value="female">Female</option><option value="male">Male</option>
+        </select>
+        <input name="budget" type="number" min="0" step="5" placeholder="Budget $" aria-label="Budget">
+        <button class="primary" type="submit">Add person</button>
+      </form>
+      <div id="people" class="people"></div>
+    </section>
   </main>
 
   <aside class="drawer" id="drawer" aria-hidden="true">
-    <div class="drawer-inner" role="dialog" aria-label="Your cart">
+    <div class="drawer-inner" role="dialog" aria-label="Your gift list">
       <div class="drawer-head">
         <h2>Your gift list</h2>
-        <button class="icon" id="closeDrawer" aria-label="Close cart">✕</button>
+        <button class="icon" id="closeDrawer" aria-label="Close gift list">✕</button>
       </div>
       <div id="cartItems"></div>
       <div class="drawer-foot">
-        <div class="total"><span>Total</span><strong id="cartTotal">$0.00</strong></div>
+        <div class="total"><span>Still to buy</span><strong id="cartTotal">$0.00</strong></div>
         <button class="primary block" id="checkoutBtn">Check out</button>
         <p class="fine">You'll pay on each retailer's secure checkout. We may earn a commission at no extra cost to you.</p>
       </div>
@@ -114,9 +149,17 @@
   <dialog id="checkoutDialog">
     <div class="dialog-head">
       <h2>Check out by retailer</h2>
-      <button class="icon" id="closeCheckout" aria-label="Close">✕</button>
+      <button class="icon" data-close aria-label="Close">✕</button>
     </div>
-    <div id="checkoutBody"></div>
+    <div id="checkoutBody" class="dialog-body"></div>
+  </dialog>
+
+  <dialog id="productDialog">
+    <div class="dialog-head">
+      <h2 id="productTitle">Gift</h2>
+      <button class="icon" data-close aria-label="Close">✕</button>
+    </div>
+    <div id="productBody" class="dialog-body"></div>
   </dialog>
 
   <footer class="wrap foot">
@@ -124,6 +167,7 @@
     <p>Prices and delivery estimates can change. The retailer's price at checkout applies.</p>
   </footer>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

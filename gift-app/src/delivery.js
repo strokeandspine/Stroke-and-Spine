@@ -42,6 +42,9 @@ export function arrivalDate(option, now = new Date(), extraProcessingDays = 0) {
   let day = new Date(Date.UTC(et.getUTCFullYear(), et.getUTCMonth(), et.getUTCDate()));
   const pastCutoff = et.getUTCHours() >= option.cutoffHourET;
 
+  // E-gift cards and downloads arrive the moment they're bought, any day.
+  if (option.instant) return ymd(day);
+
   // Same-day delivery runs every day except holidays.
   if (option.businessDays === 0) {
     if (pastCutoff || HOLIDAYS.has(ymd(day))) {
@@ -89,7 +92,21 @@ export function bestOptionBy(product, byDate, now = new Date()) {
 }
 
 export function isOvernight(option) {
-  return option && (option.method === 'overnight' || option.method === 'same_day');
+  return Boolean(option && (option.method === 'overnight' || option.method === 'same_day' || option.method === 'instant'));
+}
+
+// Where we are in the season, so the app can change what it leads with.
+//  shopping:    shipping still arrives by Christmas Eve
+//  last_minute: only same-day delivery and instant e-gifts make it
+//  after:       Dec 25 to Jan 6, after-Christmas sales
+//  off_season:  the rest of the year
+export function seasonPhase(now = new Date(), lastShipOrderDay = null) {
+  const et = toET(now);
+  const m = et.getUTCMonth();
+  const d = et.getUTCDate();
+  if ((m === 11 && d >= 25) || (m === 0 && d <= 6)) return 'after';
+  if (m === 11 || (m === 10 && d >= 1)) return lastShipOrderDay ? 'shopping' : 'last_minute';
+  return 'off_season';
 }
 
 export function daysUntil(dateStr, now = new Date()) {

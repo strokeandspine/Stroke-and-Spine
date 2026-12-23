@@ -100,7 +100,8 @@ test('needBy removes gifts that cannot arrive in time', () => {
   const { results } = recommend(CATALOG, { needBy: by, limit: 100 }, WED_10AM);
   assert.ok(results.length > 0);
   for (const r of results) assert.ok(r.delivery.arrives <= by);
-  assert.ok(!results.some((r) => r.product.retailer === 'etsy'));
+  // Made-to-order Etsy items can't make it; instant downloads can.
+  assert.ok(!results.some((r) => r.product.retailer === 'etsy' && !r.delivery.instant));
 });
 
 test('deals: discount, 30-day low and expiry', () => {

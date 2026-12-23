@@ -10,25 +10,30 @@
 // still ship that day. `saturday` means the carrier delivers on Saturdays.
 export const SHIPPING = {
   amazon: {
+    email: { method: 'instant', label: 'Email delivery (instant)', businessDays: 0, cutoffHourET: 24, price: 0, saturday: true, instant: true },
     overnight: { method: 'overnight', label: 'Overnight (Prime)', businessDays: 1, cutoffHourET: 12, price: 0, saturday: true },
     two_day: { method: 'two_day', label: '2-day (Prime)', businessDays: 2, cutoffHourET: 14, price: 0, saturday: true },
     standard: { method: 'standard', label: 'Free standard', businessDays: 5, cutoffHourET: 14, price: 0, saturday: false },
   },
   walmart: {
+    email: { method: 'instant', label: 'Email delivery (instant)', businessDays: 0, cutoffHourET: 24, price: 0, saturday: true, instant: true },
     overnight: { method: 'overnight', label: 'Next-day', businessDays: 1, cutoffHourET: 11, price: 0, saturday: true },
     two_day: { method: 'two_day', label: '2-day', businessDays: 2, cutoffHourET: 14, price: 0, saturday: false },
     standard: { method: 'standard', label: 'Standard', businessDays: 4, cutoffHourET: 14, price: 0, saturday: false },
   },
   target: {
+    email: { method: 'instant', label: 'Email delivery (instant)', businessDays: 0, cutoffHourET: 24, price: 0, saturday: true, instant: true },
     same_day: { method: 'same_day', label: 'Same-day delivery', businessDays: 0, cutoffHourET: 15, price: 9.99, saturday: true },
     two_day: { method: 'two_day', label: '2-day', businessDays: 2, cutoffHourET: 13, price: 0, saturday: false },
     standard: { method: 'standard', label: 'Standard', businessDays: 5, cutoffHourET: 14, price: 0, saturday: false },
   },
   bestbuy: {
+    email: { method: 'instant', label: 'Email delivery (instant)', businessDays: 0, cutoffHourET: 24, price: 0, saturday: true, instant: true },
     overnight: { method: 'overnight', label: 'Next-day', businessDays: 1, cutoffHourET: 13, price: 19.99, saturday: false },
     standard: { method: 'standard', label: 'Free standard', businessDays: 3, cutoffHourET: 15, price: 0, saturday: false },
   },
   etsy: {
+    email: { method: 'instant', label: 'Email delivery (instant)', businessDays: 0, cutoffHourET: 24, price: 0, saturday: true, instant: true },
     express: { method: 'express', label: 'Express (made to order)', businessDays: 4, cutoffHourET: 12, price: 14.99, saturday: false },
     standard: { method: 'standard', label: 'Standard (made to order)', businessDays: 9, cutoffHourET: 12, price: 4.99, saturday: false },
   },
@@ -49,14 +54,17 @@ export const RETAILERS = {
   etsy: { name: 'Etsy', defaultCommission: 0.04, cookieDays: 30, network: 'Awin' },
 };
 
+// Gift cards earn no commission in these programmes, so the app offers them
+// as a last-minute rescue, not a money-maker.
 export function commissionRate(product) {
   const r = RETAILERS[product.retailer];
-  if (!r) return 0;
+  if (!r || product.category === 'giftcards') return 0;
   return r.commissionByCategory?.[product.category] ?? r.defaultCommission;
 }
 
 // The plain product page on the retailer's own site.
 export function productUrl(product) {
+  if (product.url) return product.url;
   switch (product.retailer) {
     case 'amazon': return `https://www.amazon.com/dp/${product.sku}`;
     case 'walmart': return `https://www.walmart.com/ip/${product.sku}`;

@@ -6,11 +6,16 @@
 //   GET  /api/fast?overnight=1&by=    gifts sorted by how soon they arrive
 //   GET  /api/products/:id            one product with all delivery options
 //   POST /api/checkout                {items:[{id, qty}]} -> per-retailer checkout links + commission estimate
+//   GET  /api/search?q=               keyword search
 //   GET  /go/:id                      records the click, then redirects to the retailer with our affiliate tag
+//   GET  /api/admin/stats?days=30     owner dashboard data (needs ADMIN_TOKEN)
+//   POST /api/admin/conversions       import a commission report CSV (needs ADMIN_TOKEN)
 
-import { CATALOG, INTERESTS, RELATIONSHIPS, byId } from './catalog.js';
+import { CATALOG, INTERESTS, RELATIONSHIPS, USING_SAMPLE, byId } from './catalog.js';
 import { RETAILERS, affiliateUrl, amazonCartUrl, commissionRate } from './retailers.js';
-import { christmasEve, daysUntil, deliveryOptions, fastestDelivery, isOvernight, formatDay, arrivalDate } from './delivery.js';
+import { christmasEve, daysUntil, deliveryOptions, fastestDelivery, isOvernight, formatDay, arrivalDate, seasonPhase } from './delivery.js';
+import { search } from './search.js';
+import { recordClick, getStats, importConversions, tokenOk } from './stats.js';
 import { dealInfo, findDeals } from './deals.js';
 import { recommend } from './recommend.js';
 import * as amazon from './providers/amazon.js';
@@ -68,15 +73,24 @@ function meta(now) {
     }
     return { label, lastOrderDay: last, lastOrderDayLabel: last ? formatDay(last) : 'Passed' };
   });
+  const phase = seasonPhase(now, deadlines.find((d) => d.label === 'Overnight')?.lastOrderDay);
+  const PHASE_MESSAGES = {
+    shopping: null,
+    last_minute: 'Too late for shipping? Same-day delivery and instant e-gift cards still arrive in time.',
+    after: 'After-Christmas sales are on. Prices below are today\'s deals.',
+    off_season: null,
+  };
   return {
     now: now.toISOString(),
+    phase,
+    phaseMessage: PHASE_MESSAGES[phase],
     christmasEve: eve,
     daysToChristmas: daysUntil(eve, now) + 1,
     deadlines,
     interests: INTERESTS,
     relationships: RELATIONSHIPS,
     retailers: Object.entries(RETAILERS).map(([id, r]) => ({ id, name: r.name })),
-    sampleData: true,
+    sampleData: USING_SAMPLE,
     disclosure: 'We earn a commission from qualifying purchases made through links in this app, at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.',
   };
 }
@@ -115,14 +129,6 @@ function checkout(items, env, now) {
   };
 }
 
-async function recordClick(env, click) {
-  // Bind a KV namespace called CLICKS in wrangler.jsonc to keep these;
-  // the click ID is passed to the affiliate network as a sub-ID so their
-  // commission reports can be matched back to it.
-  if (env.CLICKS?.put) await env.CLICKS.put(`click:${click.id}`, JSON.stringify(click), { expirationTtl: 60 * 60 * 24 * 120 });
-  else console.log('click', JSON.stringify(click));
-}
-
 export async function handle(request, env = {}, ctx = {}) {
   const url = new URL(request.url);
   const now = url.searchParams.get('now') && env.ALLOW_TIME_TRAVEL ? new Date(url.searchParams.get('now')) : new Date();
@@ -159,6 +165,29 @@ export async function handle(request, env = {}, ctx = {}) {
       return json({ by, overnightOnly, results });
     }
 
+    if (path === '/api/search') {
+      const results = search(CATALOG, q.q ?? '', { maxPrice: Number(q.maxPrice) || Infinity });
+      return json({ q: q.q ?? '', results: results.map((p) => view(p, now)) });
+    }
+
+    if (path.startsWith('/api/admin/')) {
+      if (!env.ADMIN_TOKEN) return json({ error: 'Set the ADMIN_TOKEN secret to use the owner dashboard.' }, 503);
+      const given = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+      if (!tokenOk(given, env.ADMIN_TOKEN)) return json({ error: 'Wrong admin token' }, 401);
+      if (!env.CLICKS) return json({ error: 'Bind a KV namespace called CLICKS to store clicks and earnings.' }, 503);
+      if (path === '/api/admin/stats') {
+        const stats = await getStats(env.CLICKS, now, Math.min(Number(q.days) || 30, 120));
+        stats.totals.topProducts = stats.totals.topProducts.map((t) => ({ ...t, title: byId(t.id)?.title ?? t.id }));
+        return json(stats);
+      }
+      if (path === '/api/admin/conversions' && request.method === 'POST') {
+        const text = await request.text();
+        if (text.length > 5_000_000) return json({ error: 'File too large (5 MB max)' }, 413);
+        return json(await importConversions(env.CLICKS, text, q.retailer ?? ''));
+      }
+      return json({ error: 'Not found' }, 404);
+    }
+
     const prod = path.match(/^\/api\/products\/([\w-]+)$/);
     if (prod) {
       const p = byId(prod[1]);
@@ -178,7 +207,7 @@ export async function handle(request, env = {}, ctx = {}) {
       if (!p) return json({ error: 'Not found' }, 404);
       const id = crypto.randomUUID();
       const click = { id, productId: p.id, retailer: p.retailer, price: p.price, estCommission: round2(p.price * commissionRate(p)), at: now.toISOString(), source: q.src ?? 'app' };
-      const save = recordClick(env, click);
+      const save = recordClick(env.CLICKS, click);
       if (ctx.waitUntil) ctx.waitUntil(save); else await save;
       return new Response(null, { status: 302, headers: { location: affiliateUrl(p, env, id), 'cache-control': 'no-store', 'referrer-policy': 'no-referrer-when-downgrade' } });
     }

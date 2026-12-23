@@ -7,7 +7,10 @@
   "scripts": {
     "dev": "node dev-server.js",
     "test": "node --test test/*.test.js",
-    "deploy": "npx wrangler deploy"
+    "deploy": "npx wrangler deploy",
+    "import-feed": "node scripts/import-feed.js"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -1,9 +1,27 @@
 {
-  "name": "MerryCart – Christmas Gift Finder",
+  "name": "MerryCart \u2013 Christmas Gift Finder",
   "short_name": "MerryCart",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fbf8f3",
   "theme_color": "#14532d",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "description": "Find Christmas gifts by age, relationship and budget, spot real deals, and see what arrives in time."
 }
