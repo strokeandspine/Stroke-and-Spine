@@ -10,10 +10,18 @@ on:
       - "SmoothieLab/**"
   workflow_dispatch:
 
+concurrency:
+  group: smoothielab-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
-    runs-on: macos-15
-    timeout-minutes: 30
+    # Intel macOS runners: the arm64 pool often can't take the job ("not acquired by Runner").
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: SmoothieLab
