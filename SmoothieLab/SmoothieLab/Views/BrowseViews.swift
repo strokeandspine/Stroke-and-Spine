@@ -51,27 +51,3 @@ struct BrowseView: View {
         }
     }
 }
-
-struct SavedView: View {
-    @Environment(RecipeStore.self) private var store
-    @Environment(Favorites.self) private var favorites
-
-    var body: some View {
-        let saved = store.sorted(store.recipes.filter { favorites.contains($0) }, by: .name)
-        NavigationStack {
-            Group {
-                if saved.isEmpty {
-                    ContentUnavailableView("No saved smoothies",
-                                           systemImage: "heart",
-                                           description: Text("Tap the heart on any recipe to keep it here."))
-                } else {
-                    List(saved) { recipe in
-                        NavigationLink(value: recipe) { RecipeRow(recipe: recipe) }
-                    }
-                }
-            }
-            .navigationTitle("Saved")
-            .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
-        }
-    }
-}

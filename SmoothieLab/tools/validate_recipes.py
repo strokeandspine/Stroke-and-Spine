@@ -16,6 +16,8 @@ RES = Path(__file__).resolve().parent.parent / "SmoothieLab" / "Resources"
 
 # App-wide health rules (mirrored in Core/Nutrition.swift -> HealthRules).
 MAX_ADDED_SUGAR_G = 12
+MIN_PROTEIN_G = 2
+LOW_PROTEIN_OBJECTIVES = {"intra-workout"}
 MAX_KCAL = 900
 MIN_RECIPES_PER_OBJECTIVE = 4
 
@@ -102,6 +104,10 @@ def main():
             errors.append(f"{rid}: added sugar {n['addedSugar']:.1f} g > {MAX_ADDED_SUGAR_G}")
         if n["kcal"] > MAX_KCAL:
             errors.append(f"{rid}: {n['kcal']:.0f} kcal > {MAX_KCAL}")
+        # Mirrors HealthRules.minimumProtein: drinks meant only for sipping mid-workout may be protein-free.
+        min_protein = 0 if r["objectives"] and set(r["objectives"]) <= LOW_PROTEIN_OBJECTIVES else MIN_PROTEIN_G
+        if n["protein"] < min_protein:
+            errors.append(f"{rid}: {n['protein']:.1f} g protein < {min_protein}")
         for oid in r["objectives"]:
             if oid not in objectives:
                 errors.append(f"{rid}: unknown objective {oid}")

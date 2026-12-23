@@ -1,0 +1,75 @@
+name: SmoothieLab
+
+on:
+  push:
+    paths:
+      - "SmoothieLab/**"
+      - ".github/workflows/smoothielab.yml"
+  pull_request:
+    paths:
+      - "SmoothieLab/**"
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: SmoothieLab
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate recipe data
+        run: python3 tools/validate_recipes.py
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          xcodebuild -version
+          SIM_ID=$(xcrun simctl list devices available | grep -E '^\s+iPhone' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          echo "Using simulator $SIM_ID"
+          echo "id=$SIM_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project SmoothieLab.xcodeproj -scheme SmoothieLab \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.id }}" \
+            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E 'error:|warning:|BUILD (SUCCEEDED|FAILED)' || true
+          grep -q 'BUILD SUCCEEDED' build.log
+
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild -project SmoothieLab.xcodeproj -scheme SmoothieLab \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.id }}" \
+            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log | grep -E 'error:|Test Case .* failed|Executed|TEST (SUCCEEDED|FAILED)' || true
+          grep -q 'TEST SUCCEEDED' test.log
+
+      - name: Screenshot the running app
+        run: |
+          SIM=${{ steps.sim.outputs.id }}
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" build/DerivedData/Build/Products/Debug-iphonesimulator/SmoothieLab.app
+          xcrun simctl launch "$SIM" com.strokeandspine.smoothielab
+          sleep 8
+          xcrun simctl io "$SIM" screenshot launch.png
+
+      - name: Upload logs and screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoothielab-build
+          path: |
+            SmoothieLab/build.log
+            SmoothieLab/test.log
+            SmoothieLab/launch.png
+          if-no-files-found: ignore

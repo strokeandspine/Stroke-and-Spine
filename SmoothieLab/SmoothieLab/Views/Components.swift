@@ -34,6 +34,9 @@ func grams(_ value: Double) -> String {
     return "\(Int(value.rounded())) g"
 }
 
+/// Same as `grams(_:)`, for types that have their own `grams` property hiding the function.
+func formatGrams(_ value: Double) -> String { grams(value) }
+
 // MARK: - Macro bar
 
 struct MacroBar: View {

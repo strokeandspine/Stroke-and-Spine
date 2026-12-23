@@ -4,6 +4,9 @@ import SwiftUI
 struct SmoothieLabApp: App {
     @State private var store = RecipeStore()
     @State private var favorites = Favorites()
+    @State private var custom = CustomRecipes()
+    @State private var shopping = ShoppingList()
+    @State private var log = DailyLog()
     @AppStorage("acceptedDisclaimer") private var acceptedDisclaimer = false
 
     var body: some Scene {
@@ -11,6 +14,9 @@ struct SmoothieLabApp: App {
             RootView()
                 .environment(store)
                 .environment(favorites)
+                .environment(custom)
+                .environment(shopping)
+                .environment(log)
                 .sheet(isPresented: Binding(get: { !acceptedDisclaimer }, set: { _ in })) {
                     WelcomeView { acceptedDisclaimer = true }
                         .interactiveDismissDisabled()
@@ -31,10 +37,12 @@ struct RootView: View {
                     .tabItem { Label("Goals", systemImage: "target") }
                 BrowseView()
                     .tabItem { Label("Recipes", systemImage: "list.bullet") }
-                SavedView()
-                    .tabItem { Label("Saved", systemImage: "heart") }
-                GuideView()
-                    .tabItem { Label("Guide", systemImage: "book") }
+                BuilderView()
+                    .tabItem { Label("Build", systemImage: "wand.and.stars") }
+                TodayView()
+                    .tabItem { Label("Today", systemImage: "chart.bar") }
+                MoreView()
+                    .tabItem { Label("More", systemImage: "ellipsis.circle") }
             }
         }
     }

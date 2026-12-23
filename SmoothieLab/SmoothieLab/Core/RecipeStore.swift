@@ -67,20 +67,75 @@ final class RecipeStore {
     }
 
     private func computeNutrition(_ recipe: Recipe) -> Nutrition {
+        nutrition(lines: recipe.ingredients, servings: recipe.servings)
+    }
+
+    /// Nutrition per serving for any list of ingredient lines, such as a blend in the builder.
+    func nutrition(lines: [RecipeIngredient], servings: Int = 1) -> Nutrition {
         var total = NutrientValues.zero
         var added = 0.0
-        for line in recipe.ingredients {
+        for line in lines {
             guard let ing = ingredients[line.id] else { continue }
             let part = ing.per100g.scaled(by: line.grams / 100)
             total = total + part
             if ing.isAddedSugar { added += part.sugar }
         }
-        let servings = Double(max(recipe.servings, 1))
-        return Nutrition(values: total.scaled(by: 1 / servings), addedSugar: added / servings)
+        let count = Double(max(servings, 1))
+        return Nutrition(values: total.scaled(by: 1 / count), addedSugar: added / count)
     }
 
     func highlights(for recipe: Recipe) -> Set<String> {
-        highlightCache[recipe.id] ?? []
+        highlightCache[recipe.id] ?? highlights(lines: recipe.ingredients)
+    }
+
+    func highlights(lines: [RecipeIngredient]) -> Set<String> {
+        Set(lines.compactMap { ingredients[$0.id] }.flatMap(\.highlights))
+    }
+
+    /// The goals whose rules a blend meets, in the order the app lists goals.
+    func qualifyingObjectives(lines: [RecipeIngredient], servings: Int = 1) -> [Objective] {
+        let n = nutrition(lines: lines, servings: servings)
+        let h = highlights(lines: lines)
+        return objectives.filter { $0.rules.failures(for: n, highlights: h).isEmpty }
+    }
+
+    /// App-wide limits a blend breaks, in plain words. Empty means it is within them.
+    func healthWarnings(lines: [RecipeIngredient], servings: Int = 1) -> [String] {
+        let n = nutrition(lines: lines, servings: servings)
+        var out: [String] = []
+        if n.addedSugar.rounded() > HealthRules.maxAddedSugarGrams {
+            out.append("More than \(Int(HealthRules.maxAddedSugarGrams)) g of added sugar. Try less honey or maple, or more fruit.")
+        }
+        if n.kcal.rounded() > HealthRules.maxKcal {
+            out.append("Over \(Int(HealthRules.maxKcal)) kcal. Consider splitting it into two glasses.")
+        }
+        let wholeGrams = lines.filter { ingredients[$0.id]?.isSupplement == false }.map(\.grams).reduce(0, +)
+        let supplementGrams = lines.filter { ingredients[$0.id]?.isSupplement == true }.map(\.grams).reduce(0, +)
+        if supplementGrams > wholeGrams {
+            out.append("More supplement than whole food by weight. Add fruit, milk or yogurt.")
+        }
+        return out
+    }
+
+    // MARK: Builder helpers
+
+    /// How much of an ingredient recipes usually use: the median across bundled recipes.
+    /// Falls back to a sensible default for ingredients no recipe uses yet.
+    func typicalGrams(for ingredientID: String) -> Double {
+        let amounts = recipes.flatMap(\.ingredients).filter { $0.id == ingredientID }.map(\.grams).sorted()
+        if !amounts.isEmpty { return amounts[amounts.count / 2] }
+        return ingredients[ingredientID]?.isSupplement == true ? 10 : 100
+    }
+
+    /// Ingredients grouped for the picker, in a fixed category order, alphabetical inside each group.
+    var ingredientGroups: [IngredientGroup] {
+        let grouped = Dictionary(grouping: ingredients.values, by: \.category)
+        let order = IngredientGroup.categoryOrder
+        let categories = grouped.keys.sorted { (order.firstIndex(of: $0) ?? order.count, $0) < (order.firstIndex(of: $1) ?? order.count, $1) }
+        return categories.map { category in
+            IngredientGroup(category: category,
+                            items: (grouped[category] ?? []).sorted { $0.name.localizedCompare($1.name) == .orderedAscending })
+        }
     }
 
     func allergens(for recipe: Recipe) -> [String] {

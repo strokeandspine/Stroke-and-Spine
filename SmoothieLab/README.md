@@ -33,8 +33,13 @@ Nutrition is never typed in by hand. Each recipe lists ingredients by weight, an
 | Goals | Today's blend, plus a card for each of the 11 goals. Each goal lists its recipes (sorted by the measure that matters for that goal), a short explanation and tips |
 | Recipes | Search by name, flavor or ingredient; filter by goal, vegan, dairy-free, nut-free, no supplements, caffeine-free or no added sugar; sort by protein per calorie, protein, calories, carbs or net carbs |
 | Recipe | Calories, macro bar and split, protein per 100 kcal, full nutrition, ingredients split into whole foods and supplements (with grams and calories per ingredient), scale to 1–6 glasses, method, why it works, when to drink it, swaps, nutrient highlights, allergens, share, save |
-| Saved | Your favorites, stored on the device |
-| Guide | How recipes are built, macros in one minute, what each supplement does and who should check with a doctor, allergen and food safety notes |
+| Recipe actions | **Log a glass** adds it to today's totals; **Shopping list** adds its ingredients, scaled to the number of glasses |
+| Build | Make your own smoothie from any of the 72 ingredients. Calories and macros update as you change amounts, every goal shows whether the blend meets it (and what it's missing if not), and warnings flag too much added sugar, too many calories or more supplement than food. Save it to My Recipes |
+| Today | Calories, protein, carbs and fat from smoothies against your own targets, what you logged today (swipe to delete), a 7-day chart and a streak |
+| More → Saved | Your favorites, stored on the device |
+| More → My Recipes | Smoothies you built, with the same recipe page as the bundled ones |
+| More → Shopping List | Ingredients merged across recipes with total grams and which recipes need them; tick off, clear and share |
+| More → Guide | How recipes are built, macros in one minute, what each supplement does and who should check with a doctor, allergen and food safety notes |
 
 A one-time welcome screen explains that recipes are general nutrition information, not medical advice.
 
@@ -45,22 +50,31 @@ A one-time welcome screen explains that recipes are general nutrition informatio
 | `SmoothieLab/Resources/recipes.json` | The 48 recipes |
 | `SmoothieLab/Resources/ingredients.json` | 72 ingredients (58 whole foods, 14 supplements) with per-100 g nutrition, allergens and highlights |
 | `SmoothieLab/Resources/objectives.json` | The 11 goals, their rules, default sort and guidance text |
-| `SmoothieLab/Core` | Models, nutrition and rule logic (`Models.swift`), data loading, filters, sort and search (`RecipeStore.swift`), favorites |
+| `SmoothieLab/Core` | Models, nutrition and rule logic (`Models.swift`), data loading, filters, sort, search and builder helpers (`RecipeStore.swift`), favorites, custom recipes, shopping list, daily log, JSON file storage |
 | `SmoothieLab/Views` | SwiftUI screens |
-| `SmoothieLabTests` | Data and logic tests |
+| `SmoothieLabTests` | Data, logic and feature tests (33) |
 | `tools/validate_recipes.py` | Checks the data without Xcode. Add `--table` to print every recipe's numbers and which other goals it qualifies for |
 | `tools/export_recipes_md.py` | Regenerates `RECIPES.md` |
 
 ## Build and run (requires a Mac)
+
+With Xcode installed, one command installs XcodeGen if needed, generates the project, builds, runs the tests and launches the app in an iPhone simulator:
+
+```bash
+./scripts/build_and_run.sh             # newest iPhone simulator
+./scripts/build_and_run.sh "iPhone 16" # or a specific one
+```
+
+Or by hand:
 
 1. Install Xcode 15 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
 2. From this folder (`SmoothieLab/`) run `xcodegen generate`. This creates `SmoothieLab.xcodeproj`.
 3. Open it, choose your team under *Signing & Capabilities*, pick an iPhone simulator, and press **Run** (⌘R).
 4. Run tests with **Product → Test** (⌘U).
 
-Requires iOS 17. No account, network access or special permissions.
+Requires iOS 17. No account, network access or special permissions. Everything the user saves (favorites, own recipes, shopping list, log, targets) stays on the device.
 
-> The Swift code was written in an environment without Xcode, so it has **not been compiled yet**. Expect to fix a few small compile errors on the first build. The recipe data has been fully checked with `tools/validate_recipes.py`.
+> **Build status:** the non-UI code in `Core/` and all 33 unit tests have been compiled and run with the Swift 6.0.3 toolchain on Linux, and they pass. The SwiftUI screens need Apple's SDK, so they have **not been compiled yet**. Expect to fix a few small errors on the first Xcode build. The recipe data is also checked by `tools/validate_recipes.py`.
 
 ## Adding or changing a recipe
 
@@ -77,17 +91,7 @@ Requires iOS 17. No account, network access or special permissions.
 
 ## Ideas for later
 
-- Personal targets (calories and protein per day) with recipes ranked against them
-- Build-your-own smoothie with live macro totals
-- Shopping list from saved recipes
+- Rank recipes against what's left of today's targets
+- Edit a saved custom recipe in the builder, or remix a bundled one
 - Log smoothies to Apple Health (dietary energy and macros)
 - Swap protein powder brand to use your label's exact numbers
-
-## Build and run (Mac)
-
-With Xcode installed, one command installs XcodeGen if needed, generates the project, builds, runs the tests and launches the app in an iPhone simulator:
-
-```bash
-./scripts/build_and_run.sh            # newest iPhone simulator
-./scripts/build_and_run.sh "iPhone 16" # or a specific one
-```

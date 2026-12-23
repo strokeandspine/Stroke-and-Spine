@@ -55,7 +55,7 @@ final class RecipeDataTests: XCTestCase {
             let n = store.nutrition(for: recipe)
             XCTAssertLessThanOrEqual(n.addedSugar, HealthRules.maxAddedSugarGrams, "\(recipe.id) added sugar")
             XCTAssertLessThanOrEqual(n.kcal, HealthRules.maxKcal, "\(recipe.id) calories")
-            XCTAssertGreaterThanOrEqual(n.protein, 2, "\(recipe.id) protein")
+            XCTAssertGreaterThanOrEqual(n.protein, HealthRules.minimumProtein(forObjectives: recipe.objectives), "\(recipe.id) protein")
         }
     }
 

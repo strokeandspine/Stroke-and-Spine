@@ -3,10 +3,15 @@ import SwiftUI
 struct RecipeDetailView: View {
     @Environment(RecipeStore.self) private var store
     @Environment(Favorites.self) private var favorites
+    @Environment(DailyLog.self) private var log
+    @Environment(ShoppingList.self) private var shopping
     let recipe: Recipe
     /// How many glasses to make. Ingredient amounts scale; nutrition stays per glass.
     @State private var batch = 1
     @State private var showGrams = false
+    /// Brief confirmations after tapping the action buttons.
+    @State private var justLogged = false
+    @State private var justAddedToList = false
 
     var body: some View {
         let n = store.nutrition(for: recipe)
@@ -17,6 +22,7 @@ struct RecipeDetailView: View {
             VStack(alignment: .leading, spacing: 20) {
                 header(goals: goals, accent: accent)
                 NutritionCard(nutrition: n, accent: accent)
+                actionButtons(n)
                 ingredientsSection
                 stepsSection
                 infoSection(title: "Why it works", symbol: "sparkles", text: recipe.whyItWorks)
@@ -53,6 +59,47 @@ struct RecipeDetailView: View {
     }
 
     // MARK: Sections
+
+    private func actionButtons(_ n: Nutrition) -> some View {
+        HStack(spacing: 12) {
+            Button {
+                log.log(recipe, perGlass: n)
+                flash($justLogged)
+            } label: {
+                Label(justLogged ? "Logged" : "Log a glass", systemImage: justLogged ? "checkmark" : "plus.circle")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(accent(for: recipe))
+            .accessibilityHint("Adds one glass to today's totals")
+
+            Button {
+                shopping.add(recipe, glasses: batch)
+                flash($justAddedToList)
+            } label: {
+                Label(justAddedToList ? "Added" : "Shopping list", systemImage: justAddedToList ? "checkmark" : "cart.badge.plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(accent(for: recipe))
+            .accessibilityHint("Adds the ingredients for \(batch) \(batch == 1 ? "glass" : "glasses") to your shopping list")
+        }
+        .controlSize(.large)
+        .sensoryFeedback(.success, trigger: log.entries.count)
+    }
+
+    private func accent(for recipe: Recipe) -> Color {
+        store.objectives(for: recipe).first?.color ?? .accentColor
+    }
+
+    /// Turns a flag on for two seconds.
+    private func flash(_ flag: Binding<Bool>) {
+        flag.wrappedValue = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            flag.wrappedValue = false
+        }
+    }
 
     private func header(goals: [Objective], accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 10) {

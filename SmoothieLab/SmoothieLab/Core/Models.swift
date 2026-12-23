@@ -76,6 +76,32 @@ struct Ingredient: Codable, Identifiable, Hashable {
     var containsCaffeine: Bool { highlights.contains("Natural caffeine") }
 }
 
+struct IngredientGroup: Identifiable, Hashable {
+    let category: String
+    let items: [Ingredient]
+    var id: String { category }
+
+    static let categoryOrder = ["liquid", "dairy", "fruit", "vegetable", "grain", "nutSeed", "flavor", "sweetener",
+                                "protein", "performance", "vitamin"]
+
+    var title: String {
+        switch category {
+        case "liquid": return "Liquids"
+        case "dairy": return "Dairy and yogurt"
+        case "fruit": return "Fruit"
+        case "vegetable": return "Vegetables"
+        case "grain": return "Grains"
+        case "nutSeed": return "Nuts and seeds"
+        case "flavor": return "Flavor"
+        case "sweetener": return "Sweeteners"
+        case "protein": return "Protein powders"
+        case "performance": return "Performance"
+        case "vitamin": return "Vitamins and greens"
+        default: return category.capitalized
+        }
+    }
+}
+
 // MARK: - Recipes
 
 struct RecipeIngredient: Codable, Hashable {
@@ -99,6 +125,10 @@ struct Recipe: Codable, Identifiable, Hashable {
     let whyItWorks: String
     let swaps: [String]?
     let timing: String?
+
+    /// Recipes made in the builder are stored on the device with ids starting "custom-".
+    var isCustom: Bool { id.hasPrefix(Recipe.customPrefix) }
+    static let customPrefix = "custom-"
 
     static func == (lhs: Recipe, rhs: Recipe) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
@@ -196,6 +226,14 @@ enum HealthRules {
     static let maxAddedSugarGrams: Double = 12
     static let maxKcal: Double = 900
     static let minRecipesPerObjective = 4
+    /// Every smoothie carries some protein, except drinks meant only for sipping during exercise,
+    /// where protein is deliberately kept low.
+    static let minProteinGrams: Double = 2
+    static let lowProteinObjectives: Set<String> = ["intra-workout"]
+
+    static func minimumProtein(forObjectives ids: [String]) -> Double {
+        !ids.isEmpty && ids.allSatisfy { lowProteinObjectives.contains($0) } ? 0 : minProteinGrams
+    }
 }
 
 // MARK: - Filters
