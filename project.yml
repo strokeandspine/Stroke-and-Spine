@@ -48,6 +48,49 @@ targets:
       - path: SpineCareTests
     dependencies:
       - target: SpineCare
+  GoodStanding:
+    type: application
+    platform: iOS
+    sources:
+      - path: GoodStanding
+    info:
+      path: GoodStanding/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: "Good Standing"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "Scan CME certificates, licenses and other credentialing documents."
+        NSPhotoLibraryUsageDescription: "Attach photos of certificates, licenses and records to your vault."
+        NSFaceIDUsageDescription: "Use Face ID to keep your credentials private."
+    entitlements:
+      path: GoodStanding/Resources/GoodStanding.entitlements
+      properties:
+        com.apple.developer.default-data-protection: NSFileProtectionComplete
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.strokeandspine.goodstanding
+        ENABLE_PREVIEWS: true
+  GoodStandingTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: GoodStandingTests
+    dependencies:
+      - target: GoodStanding
+  GoodStandingUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: GoodStandingUITests
+    dependencies:
+      - target: GoodStanding
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.strokeandspine.goodstanding.uitests
+        GENERATE_INFOPLIST_FILE: true
 schemes:
   SpineCare:
     build:
@@ -59,3 +102,13 @@ schemes:
     test:
       targets:
         - SpineCareTests
+  GoodStanding:
+    build:
+      targets:
+        GoodStanding: all
+        GoodStandingTests: [test]
+        GoodStandingUITests: [test]
+    test:
+      targets:
+        - GoodStandingTests
+        - GoodStandingUITests

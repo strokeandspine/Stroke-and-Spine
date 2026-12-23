@@ -1,0 +1,90 @@
+# Builds the Good Standing iPhone app and runs its unit tests on a Mac runner.
+# macOS minutes are billed at a higher rate on private repositories, so this only
+# runs when the app, its tests or the project spec change.
+name: Good Standing (iOS)
+
+on:
+  pull_request:
+    paths:
+      - "GoodStanding/**"
+      - "GoodStandingTests/**"
+      - "GoodStandingUITests/**"
+      - "project.yml"
+      - ".github/workflows/good-standing-ios.yml"
+  push:
+    branches: [claude/iphone-lower-back-pain-app-v9u5gk]
+    paths:
+      - "GoodStanding/**"
+      - "GoodStandingTests/**"
+      - "GoodStandingUITests/**"
+      - "project.yml"
+      - ".github/workflows/good-standing-ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: good-standing-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Pick an iPhone simulator
+        run: |
+          xcodebuild -version
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          iphones = [d for runtime, ds in sorted(devices.items(), reverse=True) if 'iOS' in runtime for d in ds if d['name'].startswith('iPhone')]
+          print(iphones[0]['udid'])")
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Build and test
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project SpineCare.xcodeproj \
+            -scheme GoodStanding \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild.log | grep -E "error:|Test Suite|Test Case|BUILD|TEST|Executed|XCTAssert|skipped" || true
+          grep -q "TEST SUCCEEDED" xcodebuild.log
+
+      - name: Show errors
+        if: failure()
+        run: grep -n -B2 -A6 "error:" xcodebuild.log | head -300 || tail -100 xcodebuild.log
+
+      # Small copies in the job log, so they can be read without downloading the artifact.
+      - name: Print screenshots
+        if: always()
+        run: |
+          for f in screenshots/*.png; do
+            [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 45 -Z 760 "$f" --out /tmp/small.jpg >/dev/null
+            echo "SHOT-BEGIN $(basename "$f" .png)"
+            base64 -i /tmp/small.jpg | tr -d '\n'; echo
+            echo "SHOT-END"
+          done
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: warn
