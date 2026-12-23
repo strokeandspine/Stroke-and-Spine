@@ -2,6 +2,7 @@ import XCTest
 
 /// Walks through every main screen with sample data and saves a screenshot of each.
 /// CI sets SCREENSHOT_DIR (via TEST_RUNNER_SCREENSHOT_DIR) so the PNGs land on the Mac's disk.
+@MainActor
 final class ScreenshotTests: XCTestCase {
     private var app: XCUIApplication!
     private var counter = 0

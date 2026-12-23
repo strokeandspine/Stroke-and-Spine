@@ -23,7 +23,8 @@ enum DemoData {
         do {
             let container = try ModelContainer(for: schema, configurations: [config])
             if launchMode == .demo {
-                seed(container.mainContext)
+                // A separate context: `mainContext` is main-actor isolated and this function isn't.
+                seed(ModelContext(container))
             }
             return container
         } catch {
