@@ -8,6 +8,8 @@ struct VitalsListView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \VitalReading.date, order: .reverse) private var readings: [VitalReading]
     @State private var showingAdd = false
+    @State private var importing = false
+    @State private var importMessage: String?
 
     private var metric: Bool { profile.usesMetricUnits }
 
@@ -49,6 +51,17 @@ struct VitalsListView: View {
 
             Section {
                 Button { showingAdd = true } label: { Label("Add a reading", systemImage: "plus.circle.fill") }
+                if HealthImport.isAvailable {
+                    Button {
+                        Task { await importFromHealth() }
+                    } label: {
+                        HStack {
+                            Label("Import from Apple Health", systemImage: "heart.circle")
+                            if importing { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(importing)
+                }
                 if readings.isEmpty { Text("No readings yet.").foregroundStyle(.secondary) }
                 ForEach(readings) { r in
                     VitalRow(reading: r, metric: metric, latestHeightCm: latestHeight)
@@ -64,6 +77,11 @@ struct VitalsListView: View {
             }
         }
         .navigationTitle("Vitals")
+        .alert("Apple Health", isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })) {
+            Button("OK") { importMessage = nil }
+        } message: {
+            Text(importMessage ?? "")
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink { HeightSettingsView(profile: profile) } label: { Image(systemName: "ruler") }
@@ -79,7 +97,23 @@ struct VitalsListView: View {
     }
 }
 
-private struct VitalRow: View {
+private extension VitalsListView {
+    @MainActor
+    func importFromHealth() async {
+        importing = true
+        defer { importing = false }
+        do {
+            let added = try await HealthImport.importReadings(into: context)
+            importMessage = added == 0
+                ? "No new readings found. If you expected some, check that Bone Health may read your health data in the Health app → Sharing → Apps."
+                : "Added \(added) reading\(added == 1 ? "" : "s") from the last two years."
+        } catch {
+            importMessage = error.localizedDescription
+        }
+    }
+}
+
+struct VitalRow: View {
     let reading: VitalReading
     let metric: Bool
     let latestHeightCm: Double?

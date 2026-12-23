@@ -49,8 +49,21 @@ struct OnboardingView: View {
             Button { step = 1 } label: { Text("Get started").frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+            VStack(spacing: 4) {
+                Button("Look around with sample data first") { loadSampleData() }
+                    .frame(maxWidth: .infinity)
+                Text("Remove it later in More → Privacy, reminders and your data.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+            }
         }
         .padding(24)
+    }
+
+    private func loadSampleData() {
+        if let existingProfile { context.delete(existingProfile) }
+        DemoData.seed(context)
     }
 
     private var disclaimer: some View {

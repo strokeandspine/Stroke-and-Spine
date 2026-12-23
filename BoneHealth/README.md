@@ -19,6 +19,8 @@ A direct-to-patient iPhone app for people with osteoporosis or osteopenia, or at
 | Falls | Record falls and near-misses (where, what happened, injuries, hit head, got up alone, long lie, care sought) with after-fall 911/see-a-doctor advice and a prompt to add any fracture to the history. CDC STEADI *Stay Independent* 12-item checklist (score ≥ 4 = at risk), recommendations (≥ 2 falls or an injurious fall → falls assessment), CDC home-safety checklist, how to get up after a fall | `Core/Falls.swift`, `Views/Falls` |
 | Pain | 0–10 pain score with location, quality, "new and sudden", "after a fall", what helped; optional **PEG** 3-item pain/interference score with 30% change rule; charts. Alerts: sudden new back pain → possible vertebral fracture; hip/groin pain after a fall; thigh/groin pain on a bisphosphonate or denosumab (atypical femur fracture); jaw symptoms (ONJ) | `Core/Pain.swift`, `Views/Pain` |
 | Doctor summary | One-tap summary (DEXA, fractures, risk factors, medicines with last/next dose, supplement averages vs targets, vitals and height loss, labs, falls and checklist score, pain and PEG, exercise, other imaging, history) shareable as a multi-page PDF | `Views/More/ReportView.swift` |
+| Apple Health | Optional one-tap import (read only) of weight, height, blood pressure and resting heart rate from the last two years, without duplicates | `App/HealthImport.swift` |
+| Sample data | "Look around with sample data first" on the welcome screen; `-demo` launch argument for an in-memory sample patient, `-fresh` for an empty one | `App/DemoData.swift` |
 | Privacy | On-device SwiftData, optional Face ID lock, supplement reminder, JSON export, delete everything | `Views/More/MoreView.swift` |
 
 Unit tests for DEXA classification and change, supplement targets and warnings, medication schedules, the falls checklist, PEG, pain alerts, blood pressure, height loss and weekly exercise are in `BoneHealthTests/`.
@@ -28,19 +30,19 @@ Unit tests for DEXA classification and change, supplement targets and warnings, 
 1. Install Xcode 15 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
 2. `cd BoneHealth && xcodegen generate`. This creates `BoneHealth.xcodeproj`.
 3. Open it, choose your Apple developer team under *Signing & Capabilities*, pick an iPhone simulator and press **Run** (⌘R). Run tests with ⌘U.
+4. To open straight into a filled-in sample patient: *Product → Scheme → Edit Scheme… → Run → Arguments*, add `-demo`.
 
-> The code was written in an environment without Xcode or a Swift compiler, so it has **not yet been compiled**. Expect to fix a few small compile errors on the first build.
+GitHub Actions (`.github/workflows/bonehealth.yml`) builds the app on a Mac, runs the unit tests, then runs `BoneHealthUITests`, which walks every main screen with sample data. The screenshots are committed to `BoneHealth/Screenshots/`.
 
 ## Before release
 
 - **Clinical review.** Medicine summaries (`OsteoDrugLibrary.contentVersion`) and exercise content (`ExerciseLibrary.contentVersion`) are drafts from US prescribing information, the BHOF 2022 clinician's guide and *Too Fit To Fracture*. They need review by a clinician and a physical therapist. Thresholds that need sign-off are kept in one place each: `BoneDensity`, `NutrientTargets`, `SupplementChecker`, `MedicationSchedule`, `BodyMeasures.heightLossWarning`, `FallRisk`, `PainAlerts`.
 - **Questionnaires.** The STEADI Stay Independent checklist (CDC) and PEG are public domain; no licences are needed.
 - **Legal pages.** Set the privacy, terms and support URLs in `AppLinks` (`BoneHealth/App/AppServices.swift`). The Stroke & Spine drafts in `docs/legal` can be adapted.
-- **App icon** and accent colour (currently copied from Stroke & Spine).
+- **App icon.** `AppIcon.png` is a simple placeholder bone; replace it with a designed icon.
 
 ## Not yet built
 
-- Apple Health integration (weight, height, blood pressure, steps)
 - Reading values from a photographed DEXA report (VisionKit OCR)
 - Exercise videos and guided sessions with timers
 - Widgets and Apple Watch

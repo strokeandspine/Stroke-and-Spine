@@ -92,6 +92,8 @@ final class VitalReading {
     var weightKg: Double?
     var heightCm: Double?
     var note: String
+    /// Apple Health sample ID when imported, so the same reading isn't imported twice.
+    var healthKitID: String?
 
     init(date: Date = Date()) {
         self.date = date

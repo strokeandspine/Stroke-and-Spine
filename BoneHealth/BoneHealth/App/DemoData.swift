@@ -142,7 +142,6 @@ enum DemoData {
         if let alendronate = OsteoDrugLibrary.drug("alendronate") {
             let plan = MedicationPlan(drug: alendronate, frequency: .weekly, startedOn: daysAgo(57))
             plan.prescriber = "Dr. Patel"
-            plan.remindersEnabled = true
             context.insert(plan)
             for week in 1...8 {
                 let dose = MedicationDoseLog(takenAt: daysAgo(week * 7 - 6, hour: 7))
