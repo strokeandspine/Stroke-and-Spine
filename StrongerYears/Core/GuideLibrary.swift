@@ -276,7 +276,7 @@ enum GuideLibrary {
             GuideSection(title: "Build up gradually", bullets: [
                 "Change only one thing at a time: weight, reps, sets, or session length.",
                 "Use the '2-for-2' rule: when you can do 2 more reps than your target on your last set, in 2 sessions in a row, it's time for a small increase.",
-                "Increase weights by the smallest step: 1–2 lb for arms, 2–5 lb for legs.",
+                "Increase weights by the smallest step: 1–2 lb (0.5–1 kg) for arms, 2–5 lb (1–2 kg) for legs.",
                 "Leave at least one day of rest between working the same muscles.",
                 "After illness or time away, drop back to an easier level and build up again.",
             ]),

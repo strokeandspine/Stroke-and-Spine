@@ -62,6 +62,13 @@ targets:
           - UIInterfaceOrientationPortrait
         UIRequiresFullScreen: true
         ITSAppUsesNonExemptEncryption: false
+        NSHealthUpdateUsageDescription: "Stronger Years saves your finished workouts to Apple Health as strength training, if you turn this on in Settings."
+        NSHealthShareUsageDescription: "Stronger Years doesn't read anything from Apple Health."
+    entitlements:
+      path: StrongerYears/Resources/StrongerYears.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.strokeandspine.strongeryears
@@ -73,15 +80,27 @@ targets:
       - path: StrongerYearsTests
     dependencies:
       - target: StrongerYears
+  StrongerYearsUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: StrongerYearsUITests
+    dependencies:
+      - target: StrongerYears
+    settings:
+      base:
+        TEST_TARGET_NAME: StrongerYears
 schemes:
   StrongerYears:
     build:
       targets:
         StrongerYears: all
         StrongerYearsTests: [test]
+        StrongerYearsUITests: [test]
     test:
       targets:
         - StrongerYearsTests
+        - StrongerYearsUITests
   SpineCare:
     build:
       targets:

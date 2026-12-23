@@ -18,6 +18,7 @@ struct WorkoutSessionView: View {
     }
 
     @State private var startedAt = Date()
+    @State private var unit = WeightUnit.current
     private let plan: PlannedWorkout
     @State private var exercises: [PlannedExercise]
     @State private var phase: Phase = .warmUp
@@ -171,7 +172,7 @@ struct WorkoutSessionView: View {
 
                 Card {
                     if exercise.usesWeight {
-                        BigStepper(title: "Weight", value: $weight, step: weightStep(for: exercise), range: 0...500, unit: "lb")
+                        BigStepper(title: "Weight", value: $weight, step: unit.inputStep(for: exercise), range: 0...500, unit: unit.rawValue)
                         Divider()
                     }
                     if exercise.isTimed {
@@ -215,7 +216,7 @@ struct WorkoutSessionView: View {
         let last = ExerciseHistory.lastSession(of: item.exercise.id, in: history)
         if !last.isEmpty {
             let advice = Progression.advice(for: item.exercise, sets: last.map(\.result), targetReps: item.reps,
-                                            targetSeconds: item.holdSeconds, targetEffort: item.effort)
+                                            targetSeconds: item.holdSeconds, targetEffort: item.effort, unit: unit)
             Card {
                 Text("Last time").font(.headline)
                 ForEach(last) { s in
@@ -353,11 +354,11 @@ struct WorkoutSessionView: View {
         guard let item = current else { return }
         let lastSets = ExerciseHistory.lastSession(of: item.exercise.id, in: history)
         if let lastWeight = ExerciseHistory.lastWeight(of: item.exercise.id, in: history) {
-            weight = lastWeight
+            weight = unit.rounded(unit.fromPounds(lastWeight))
             // Suggest the next step up if last time earned it.
             let advice = Progression.advice(for: item.exercise, sets: lastSets.map(\.result), targetReps: item.reps,
-                                            targetSeconds: item.holdSeconds, targetEffort: item.effort)
-            if case .increase = advice { weight += Progression.weightStep(for: item.exercise) }
+                                            targetSeconds: item.holdSeconds, targetEffort: item.effort, unit: unit)
+            if case .increase = advice { weight += Progression.weightStep(for: item.exercise, unit: unit) }
         } else {
             weight = 0
         }
@@ -378,7 +379,7 @@ struct WorkoutSessionView: View {
             result: SetResult(
                 reps: exercise.isTimed ? nil : reps,
                 seconds: exercise.isTimed ? seconds : nil,
-                weight: exercise.usesWeight ? weight : nil,
+                weight: exercise.usesWeight ? unit.toPounds(weight) : nil,
                 effort: effort,
                 pain: pain
             )
@@ -443,16 +444,17 @@ struct WorkoutSessionView: View {
         }
         profile.rotation += 1
         try? context.save()
+        if profile.saveToHealth {
+            let start = startedAt
+            let end = Date()
+            Task { await HealthService.saveStrengthWorkout(start: start, end: end) }
+        }
         dismiss()
     }
 
     // MARK: Helpers
 
     private var minutesSoFar: Int { max(1, Int(Date().timeIntervalSince(startedAt) / 60)) }
-
-    private func weightStep(for exercise: StrengthExercise) -> Double {
-        exercise.equipment == .machines ? 5 : 1
-    }
 
     private func toggle(_ id: String, in set: inout Set<String>) {
         if set.contains(id) { set.remove(id) } else { set.insert(id) }

@@ -23,6 +23,10 @@ final class TrainerProfile {
     /// Increments each completed workout so exercises vary.
     var rotation: Int = 0
     var largerText: Bool = true
+    var remindersEnabled: Bool = false
+    var reminderHour: Int = 9
+    var reminderMinute: Int = 0
+    var saveToHealth: Bool = false
 
     init() {}
 
@@ -55,6 +59,11 @@ final class TrainerProfile {
         get { (try? JSONDecoder().decode([ScheduledDay].self, from: scheduleData)) ?? [] }
         set { scheduleData = (try? JSONEncoder().encode(newValue)) ?? Data() }
     }
+
+    var reminderTime: DateComponents { DateComponents(hour: reminderHour, minute: reminderMinute) }
+
+    /// Changes whenever reminders need rescheduling.
+    var reminderKey: String { "\(remindersEnabled)-\(reminderHour)-\(reminderMinute)-\(scheduleData.hashValue)-\(name)" }
 
     var needsDoctor: Bool { HealthCheck.needsDoctor(answers: Set(healthFlags)) && !doctorCleared }
 
@@ -152,9 +161,11 @@ final class SetLog {
 
     var result: SetResult { SetResult(reps: reps, seconds: seconds, weight: weight, effort: effort, pain: pain) }
 
-    var summary: String {
+    var summary: String { summary(unit: .current) }
+
+    func summary(unit: WeightUnit) -> String {
         var parts: [String] = []
-        if let weight, weight > 0 { parts.append("\(Progression.formatWeight(weight)) lb") }
+        if let weight, weight > 0 { parts.append(unit.format(pounds: weight)) }
         if let reps { parts.append("\(reps) reps") }
         if let seconds { parts.append("\(seconds) sec") }
         if let effort { parts.append("effort \(effort)") }

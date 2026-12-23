@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 struct SettingsView: View {
     @Bindable var profile: TrainerProfile
@@ -7,6 +8,20 @@ struct SettingsView: View {
     @Query private var workouts: [WorkoutLog]
     @Query private var recovery: [RecoveryLog]
     @State private var confirmingDelete = false
+    @State private var notificationsDenied = false
+    @State private var healthDenied = false
+    @AppStorage(WeightUnit.storageKey) private var unitRaw = WeightUnit.pounds.rawValue
+
+    private var reminderTime: Binding<Date> {
+        Binding(
+            get: { Calendar.current.date(from: profile.reminderTime) ?? Date() },
+            set: { date in
+                let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+                profile.reminderHour = c.hour ?? 9
+                profile.reminderMinute = c.minute ?? 0
+            }
+        )
+    }
 
     var body: some View {
         NavigationStack {
@@ -14,6 +29,67 @@ struct SettingsView: View {
                 Section("You") {
                     TextField("First name", text: $profile.name)
                     Toggle("Larger text", isOn: $profile.largerText)
+                }
+
+                Section {
+                    Toggle("Remind me on workout days", isOn: Binding(
+                        get: { profile.remindersEnabled },
+                        set: { on in
+                            if on {
+                                Task {
+                                    let allowed = await Reminders.requestPermission()
+                                    profile.remindersEnabled = allowed
+                                    notificationsDenied = !allowed
+                                }
+                            } else {
+                                profile.remindersEnabled = false
+                            }
+                        }
+                    ))
+                    if profile.remindersEnabled {
+                        DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
+                    }
+                    if notificationsDenied {
+                        Text("Notifications are turned off for Stronger Years. You can turn them on in the iPhone Settings app under Notifications.")
+                            .font(.subheadline).foregroundStyle(.orange)
+                    }
+                } header: {
+                    Text("Reminders")
+                } footer: {
+                    Text("A reminder on each day in your weekly plan.")
+                }
+
+                Section("Weights") {
+                    Picker("Show weights in", selection: $unitRaw) {
+                        ForEach(WeightUnit.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                }
+
+                if HealthService.isAvailable {
+                    Section {
+                        Toggle("Save workouts to Apple Health", isOn: Binding(
+                            get: { profile.saveToHealth },
+                            set: { on in
+                                if on {
+                                    Task {
+                                        let allowed = await HealthService.requestAccess()
+                                        profile.saveToHealth = allowed
+                                        healthDenied = !allowed
+                                    }
+                                } else {
+                                    profile.saveToHealth = false
+                                }
+                            }
+                        ))
+                        if healthDenied {
+                            Text("Stronger Years isn't allowed to save workouts. You can change this in the Health app: tap your picture, then Apps, then Stronger Years.")
+                                .font(.subheadline).foregroundStyle(.orange)
+                        }
+                    } header: {
+                        Text("Apple Health")
+                    } footer: {
+                        Text("Finished workouts are saved as strength training, so they count toward your activity. Nothing is read from Health.")
+                    }
                 }
 
                 Section {
@@ -41,6 +117,11 @@ struct SettingsView: View {
                 }
 
                 Section("Your data") {
+                    NavigationLink {
+                        ReportView(profile: profile)
+                    } label: {
+                        Label("Report for my doctor", systemImage: "doc.text")
+                    }
                     ShareLink(item: exportJSON(), preview: SharePreview("Stronger Years training log")) {
                         Label("Export my training log", systemImage: "square.and.arrow.up")
                     }
@@ -104,6 +185,7 @@ struct SettingsView: View {
     }
 
     private func deleteAll() {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         try? context.delete(model: SetLog.self)
         try? context.delete(model: WorkoutLog.self)
         try? context.delete(model: RecoveryLog.self)

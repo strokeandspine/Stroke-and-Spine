@@ -40,10 +40,18 @@ enum ProgressionAdvice: Equatable {
 
 enum Progression {
     /// Smallest sensible weight step in pounds.
-    static func weightStep(for exercise: StrengthExercise) -> Double {
-        if exercise.equipment == .ankleWeights { return 1 }
-        if exercise.equipment == .machines { return exercise.bodyPart.isLowerBody ? 10 : 5 }
-        return exercise.bodyPart.isLowerBody ? 5 : 2
+    /// Smallest sensible increase, in the given unit.
+    static func weightStep(for exercise: StrengthExercise, unit: WeightUnit = .pounds) -> Double {
+        switch unit {
+        case .pounds:
+            if exercise.equipment == .ankleWeights { return 1 }
+            if exercise.equipment == .machines { return exercise.bodyPart.isLowerBody ? 10 : 5 }
+            return exercise.bodyPart.isLowerBody ? 5 : 2
+        case .kilograms:
+            if exercise.equipment == .ankleWeights { return 0.5 }
+            if exercise.equipment == .machines { return exercise.bodyPart.isLowerBody ? 5 : 2.5 }
+            return exercise.bodyPart.isLowerBody ? 2 : 1
+        }
     }
 
     /// Advice for next time, based on the last session's sets of one exercise.
@@ -53,7 +61,8 @@ enum Progression {
         sets: [SetResult],
         targetReps: ClosedRange<Int>?,
         targetSeconds: Int?,
-        targetEffort: ClosedRange<Int>
+        targetEffort: ClosedRange<Int>,
+        unit: WeightUnit = .pounds
     ) -> ProgressionAdvice {
         guard !sets.isEmpty else { return .hold("No sets logged yet.") }
 
@@ -78,7 +87,7 @@ enum Progression {
             }
             let hitTop = reps.allSatisfy { $0 >= targetReps.upperBound }
             if hitTop && maxEffort <= targetEffort.upperBound {
-                return .increase(increaseMessage(for: exercise, reps: targetReps))
+                return .increase(increaseMessage(for: exercise, reps: targetReps, unit: unit))
             }
             return .hold("Good work. Stay at this level until every set reaches \(targetReps.upperBound) reps feeling comfortable.")
         }
@@ -98,10 +107,10 @@ enum Progression {
         return .hold("Keep going at this level.")
     }
 
-    private static func increaseMessage(for exercise: StrengthExercise, reps: ClosedRange<Int>) -> String {
+    private static func increaseMessage(for exercise: StrengthExercise, reps: ClosedRange<Int>, unit: WeightUnit) -> String {
         if exercise.usesWeight {
-            let step = weightStep(for: exercise)
-            return "Every set reached \(reps.upperBound) reps with effort to spare. Next time add \(formatWeight(step)) lb and aim for \(reps.lowerBound) reps again. Change only one thing at a time."
+            let step = weightStep(for: exercise, unit: unit)
+            return "Every set reached \(reps.upperBound) reps with effort to spare. Next time add \(formatWeight(step)) \(unit.rawValue) and aim for \(reps.lowerBound) reps again. Change only one thing at a time."
         }
         if exercise.usesBand {
             return "Every set reached \(reps.upperBound) reps with effort to spare. Next time use a firmer band, or hold it shorter, and aim for \(reps.lowerBound) reps again."

@@ -136,7 +136,7 @@ struct WorkoutDetailView: View {
                 LabeledContent("Warm-up", value: workout.warmedUp ? "Done" : "Not recorded")
                 LabeledContent("Cool-down and stretching", value: workout.cooledDown ? "Done" : "Not recorded")
                 if workout.totalVolume > 0 {
-                    LabeledContent("Total weight lifted", value: "\(Progression.formatWeight(workout.totalVolume)) lb")
+                    LabeledContent("Total weight lifted", value: WeightUnit.current.format(pounds: workout.totalVolume))
                 }
             }
             ForEach(byExercise) { group in
@@ -325,7 +325,10 @@ struct ExerciseProgressView: View {
     private var sets: [SetLog] { allSets.filter { $0.exerciseID == exerciseID } }
 
     private var metric: (label: String, unit: String, value: (SetLog) -> Double?) {
-        if sets.contains(where: { ($0.weight ?? 0) > 0 }) { return ("Heaviest weight", "lb", { $0.weight }) }
+        if sets.contains(where: { ($0.weight ?? 0) > 0 }) {
+            let unit = WeightUnit.current
+            return ("Heaviest weight", unit.rawValue, { $0.weight.map { unit.rounded(unit.fromPounds($0)) } })
+        }
         if sets.contains(where: { $0.seconds != nil }) { return ("Longest hold", "sec", { $0.seconds.map(Double.init) }) }
         return ("Most reps", "reps", { $0.reps.map(Double.init) })
     }

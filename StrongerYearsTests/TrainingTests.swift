@@ -242,3 +242,70 @@ final class ProgressionTests: XCTestCase {
         XCTAssertEqual(Progression.formatWeight(7.5), "7.5")
     }
 }
+
+final class UnitTests: XCTestCase {
+    func testRoundTrip() {
+        let kg = WeightUnit.kilograms
+        XCTAssertEqual(kg.toPounds(kg.fromPounds(22.0462)), 22.0462, accuracy: 0.0001)
+        XCTAssertEqual(kg.fromPounds(22.0462), 10, accuracy: 0.001)
+    }
+
+    func testFormatting() {
+        XCTAssertEqual(WeightUnit.pounds.format(pounds: 12), "12 lb")
+        XCTAssertEqual(WeightUnit.kilograms.format(pounds: 11), "5 kg")     // 4.99 → 5
+        XCTAssertEqual(WeightUnit.kilograms.format(pounds: 12), "5.5 kg")   // 5.44 → 5.5
+    }
+
+    func testKilogramProgressionMessage() {
+        let curl = ExerciseCatalog.exercise("biceps-curl")!
+        let sets = [SetResult(reps: 15, weight: 5, effort: 3)]
+        let advice = Progression.advice(for: curl, sets: sets, targetReps: 12...15, targetSeconds: nil, targetEffort: 3...4, unit: .kilograms)
+        XCTAssertTrue(advice.message.contains("1 kg"), advice.message)
+    }
+}
+
+final class ReportTests: XCTestCase {
+    private let end = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func day(_ offset: Int) -> Date { end.addingTimeInterval(TimeInterval(-offset * 86_400)) }
+
+    func testSummarisesOnlyThePeriod() {
+        let lift = { (w: Double) in ReportWorkout.Lift(exerciseID: "biceps-curl", name: "Biceps curl", weight: w, reps: 12, seconds: nil) }
+        let workouts = [
+            ReportWorkout(date: day(40), minutes: 30, effort: 5, hadPain: false, bodyParts: [.arms], lifts: [lift(3)]),
+            ReportWorkout(date: day(20), minutes: 20, effort: 4, hadPain: false, bodyParts: [.arms, .legs], lifts: [lift(5)]),
+            ReportWorkout(date: day(2), minutes: 25, effort: 6, hadPain: true, bodyParts: [.arms], lifts: [lift(5), lift(8)]),
+        ]
+        let recovery = [
+            ReportRecovery(date: day(3), kind: .sauna, minutes: 12, feltUnwell: false),
+            ReportRecovery(date: day(5), kind: .sauna, minutes: 10, feltUnwell: true),
+        ]
+        let r = TrainingReport.make(days: 30, endingAt: end, workouts: workouts, recovery: recovery)
+        XCTAssertEqual(r.workoutCount, 2)
+        XCTAssertEqual(r.totalMinutes, 45)
+        XCTAssertEqual(r.painSessions, 1)
+        XCTAssertEqual(r.averageEffort ?? 0, 5, accuracy: 0.001)
+        XCTAssertEqual(r.exercises.first?.change, "5 lb → 8 lb")
+        XCTAssertEqual(r.exercises.first?.improved, true)
+        XCTAssertEqual(r.bodyPartSessions.first { $0.part == .arms }?.count, 2)
+        XCTAssertEqual(r.recoveryCounts.first?.minutes, 22)
+        XCTAssertEqual(r.unwellRecoverySessions, 1)
+    }
+
+    func testEmptyReport() {
+        let r = TrainingReport.make(days: 30, endingAt: end, workouts: [], recovery: [])
+        XCTAssertEqual(r.workoutCount, 0)
+        XCTAssertNil(r.averageEffort)
+        XCTAssertTrue(r.exercises.isEmpty)
+    }
+}
+
+final class ReminderTextTests: XCTestCase {
+    func testReminderMentionsWorkoutAndName() {
+        let day = ScheduledDay(weekday: 2, name: "Upper body", bodyParts: [.back, .chest])
+        let text = Reminders.text(for: day, name: "Pat")
+        XCTAssertEqual(text.title, "Time for your workout, Pat")
+        XCTAssertTrue(text.body.contains("Upper body"))
+        XCTAssertTrue(text.body.contains("warm-up"))
+    }
+}

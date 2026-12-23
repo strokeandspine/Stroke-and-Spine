@@ -3,11 +3,23 @@ import SwiftData
 
 @main
 struct StrongerYearsApp: App {
+    /// UI tests pass -uitesting to start from a clean, in-memory store.
+    static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uitesting")
+
+    let container: ModelContainer = {
+        let config = ModelConfiguration(isStoredInMemoryOnly: StrongerYearsApp.isUITesting)
+        do {
+            return try ModelContainer(for: Schema(AppSchema.models), configurations: [config])
+        } catch {
+            fatalError("Could not open the training log: \(error)")
+        }
+    }()
+
     var body: some Scene {
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: AppSchema.models)
+        .modelContainer(container)
     }
 }
 
@@ -44,6 +56,7 @@ struct MainTabView: View {
             SettingsView(profile: profile)
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
+        .task(id: profile.reminderKey) { await Reminders.reschedule(for: profile) }
     }
 }
 
