@@ -149,3 +149,15 @@ test('bedtime wraps around midnight correctly', () => {
   assert.ok(reg.bedSd < 20, `23:45 vs 00:15 is 30 min apart, sd=${reg.bedSd}`);
   assert.equal(formatValue('bedtime', 1425), '11:45 pm');
 });
+
+test('journal tags: effects found in sample data', async () => {
+  const { makeSampleData } = await import('../../website/wearables/js/sample.js');
+  const E = await import('../../website/wearables/js/engine.js');
+  const s = makeSampleData('2026-12-01', 120);
+  const fx = E.tagEffects({ sources: s.sources }, 'sample_ring', s.tags);
+  const alc = fx.find((x) => x.tag === 'alcohol' && x.metric === 'hrv_rmssd');
+  assert.ok(alc, 'alcohol vs HRV computed');
+  assert.ok(alc.clear && alc.diff < 0 && alc.direction === 'unfavourable', JSON.stringify(alc));
+  const rhr = fx.find((x) => x.tag === 'alcohol' && x.metric === 'rhr');
+  assert.ok(rhr.diff > 0);
+});

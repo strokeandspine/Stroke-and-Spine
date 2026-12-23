@@ -10,25 +10,29 @@ export const PRICING = {
   trialDays: 14,
 };
 
-// What each tier can do. Education, safety checks and data export are always free.
+// What each tier can do. Education, safety checks, journaling and data export are always free.
 export const TIERS = {
   free: {
     name: 'Free', historyDays: 30, maxSources: 1, compare: false, longTrends: false,
-    allRecommendations: false, experiments: false, report: false,
+    allRecommendations: false, experiments: false, report: false, allInsights: false, autoSync: false,
   },
   premium: {
     name: 'Premium', historyDays: 0, maxSources: Infinity, compare: true, longTrends: true,
-    allRecommendations: true, experiments: true, report: true,
+    allRecommendations: true, experiments: true, report: true, allInsights: true, autoSync: true,
   },
 };
+
+// Set by the app after asking the server what it supports.
+export const server = { reachable: false, payments: false, connectors: {}, syncRequiresPremium: true, trialDays: 14 };
 
 export function load() {
   let s = memory;
   try { const raw = localStorage.getItem(KEY); if (raw) s = JSON.parse(raw); } catch { /* storage unavailable */ }
-  return {
+  const base = {
     data: { sources: {} }, plan: { tier: 'free', trialEnds: null }, experiments: [], activeSource: null,
-    ...(s || {}),
+    tags: {}, connections: {},
   };
+  return { ...base, ...(s || {}), plan: { ...base.plan, ...(s?.plan || {}) } };
 }
 
 export function save(state) {
@@ -41,9 +45,18 @@ export function clearAll() {
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
 }
 
+// Premium comes from a signed subscription token issued by the server (real
+// payments), or — only while payments are not connected — a local preview trial.
 export function entitlements(state) {
   const p = state.plan || {};
-  const trialActive = p.trialEnds && Date.now() < p.trialEnds;
-  const premium = p.tier === 'premium' || trialActive;
-  return { ...(premium ? TIERS.premium : TIERS.free), premium, trialActive, trialEnds: p.trialEnds };
+  const now = Date.now();
+  const paid = Boolean(p.token && p.exp && p.exp * 1000 > now);
+  const previewTrial = !server.payments && p.trialEnds && now < p.trialEnds;
+  const premium = paid || Boolean(previewTrial);
+  return {
+    ...(premium ? TIERS.premium : TIERS.free), premium, paid,
+    trialActive: paid ? p.status === 'trialing' : Boolean(previewTrial),
+    trialEnds: paid ? (p.trialEnd ? p.trialEnd * 1000 : null) : p.trialEnds,
+    preview: Boolean(previewTrial),
+  };
 }

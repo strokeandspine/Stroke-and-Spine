@@ -1,11 +1,23 @@
 // Cloudflare Workers settings for the company website (strokeandspineneuroscience.com).
-// Cloudflare runs `npx wrangler deploy`, which publishes the static files in ./website.
+// Cloudflare runs `npx wrangler deploy`, which publishes the static files in ./website
+// and the small API in ./worker (only for /api/*; every other path is served as a static file).
+// Secrets for the API are listed at the top of worker/index.js. Without them the website works
+// exactly as before and the API reports that payments and sync are not set up.
 {
   "name": "strokeandspineneuroscience",
   "compatibility_date": "2025-11-01",
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./website",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
-  }
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "PUBLIC_ORIGIN": "https://strokeandspineneuroscience.com",
+    "SYNC_REQUIRES_PREMIUM": "true",
+    "TRIAL_DAYS": "14"
+  },
+  "observability": { "enabled": true }
 }

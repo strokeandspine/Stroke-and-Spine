@@ -531,3 +531,25 @@ export const PRINCIPLES = [
   { title: 'Change one thing at a time', body: 'If you stop drinking, go to bed earlier and start running in the same week, you will not know what worked. Use an experiment: two weeks baseline, two weeks change.' },
   { title: 'Feelings and symptoms outrank numbers', body: 'If you feel unwell, you are unwell, whatever your readiness score says. If you feel great and the score is low, you can usually train. If tracking makes you anxious about sleep, take a break from it.' },
 ];
+
+// Journal tags: things people do or experience that move their numbers.
+// A tag is saved against the morning date (the night it affected), so
+// "Alcohol" on 2 March means drinks on the evening of 1 March.
+export const TAGS = [
+  { id: 'alcohol', label: 'Alcohol', hint: 'Any alcoholic drink in the evening' },
+  { id: 'late_meal', label: 'Late meal', hint: 'Ate within 3 hours of bed' },
+  { id: 'late_caffeine', label: 'Late caffeine', hint: 'Coffee, tea, energy drink or cola after 2 pm' },
+  { id: 'hard_training', label: 'Hard workout', hint: 'A hard or long training session' },
+  { id: 'evening_exercise', label: 'Evening exercise', hint: 'Exercise within 3 hours of bed' },
+  { id: 'stress', label: 'Stressful day', hint: 'Work, family or money stress' },
+  { id: 'pain', label: 'Back pain flare', hint: 'Pain worse than usual' },
+  { id: 'illness', label: 'Feeling ill', hint: 'Cold, flu, infection or feeling run down' },
+  { id: 'travel', label: 'Travel', hint: 'Travel or a time-zone change' },
+  { id: 'screens', label: 'Screens in bed', hint: 'Phone, tablet or laptop in bed' },
+  { id: 'nap', label: 'Daytime nap', hint: 'A nap during the day' },
+  { id: 'hot_room', label: 'Hot bedroom', hint: 'Bedroom warmer than usual' },
+  { id: 'relaxation', label: 'Relaxation practice', hint: 'Slow breathing, meditation or yoga in the evening' },
+  { id: 'medication', label: 'Medicine change', hint: 'Started, stopped or changed a medicine' },
+  { id: 'period', label: 'Period', hint: 'Menstruating' },
+];
+export const TAG_BY_ID = Object.fromEntries(TAGS.map((t) => [t.id, t]));

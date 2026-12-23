@@ -14,7 +14,7 @@ function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); re
 
 export function makeSampleData(endIso = new Date().toISOString().slice(0, 10), nDays = 120) {
   const r = rng(42);
-  const ring = {}, band = {};
+  const ring = {}, band = {}, tags = {};
   const start = addDays(endIso, -(nDays - 1));
   for (let i = 0; i < nDays; i++) {
     const d = addDays(start, i);
@@ -45,6 +45,15 @@ export function makeSampleData(endIso = new Date().toISOString().slice(0, 10), n
     const steps = Math.max(1500, 6400 + 900 * fitness + gauss(r) * 2200 + ((dow === 0 || dow === 6) ? 1500 : 0) - (ill ? 3500 : 0));
     const strainDay = Math.max(2, 9 + gauss(r) * 3 + (dow === 3 ? 4 : 0));
 
+    const t = [];
+    if (afterDrinks) t.push('alcohol');
+    if (ill) t.push('illness');
+    if (stress && r() < 0.6) t.push('stress');
+    if (dow === 4) t.push('hard_training'); // Wednesday intervals → Thursday morning
+    if (afterDrinks && r() < 0.5) t.push('late_meal');
+    if (t.length) tags[d] = t;
+    if (dow === 4) { rhr += 1.5; hrv -= 4; }
+
     const wrap = (m) => ((Math.round(m) % 1440) + 1440) % 1440;
     ring[d] = {
       sleep_total: sleep + gauss(r) * 8, time_in_bed: tib, sleep_efficiency: (sleep / tib) * 100,
@@ -68,6 +77,7 @@ export function makeSampleData(endIso = new Date().toISOString().slice(0, 10), n
   }
   const round = (o) => { for (const day of Object.values(o)) for (const k of Object.keys(day)) day[k] = Math.round(day[k] * 100) / 100; return o; };
   return {
+    tags,
     sources: {
       sample_ring: { label: 'Sample ring', vendor: 'sample_ring', device: 'Demo smart ring', importedAt: new Date().toISOString(), days: round(ring), sample: true },
       sample_band: { label: 'Sample band', vendor: 'sample_band', device: 'Demo fitness band', importedAt: new Date().toISOString(), days: round(band), sample: true },

@@ -324,7 +324,7 @@ export function parseFitbitJSON(arr, filename = '') {
   if (!Array.isArray(arr)) return days;
   for (const it of arr) {
     if (it && it.dateOfSleep) {
-      if (it.mainSleep === false) continue;
+      if (it.mainSleep === false || it.isMainSleep === false) continue;
       const d = parseDate(it.dateOfSleep), r = (days[d] ||= {});
       r.sleep_total = it.minutesAsleep; r.waso = it.minutesAwake; r.time_in_bed = it.timeInBed;
       r.sleep_efficiency = it.efficiency; r.sleep_latency = it.minutesToFallAsleep;

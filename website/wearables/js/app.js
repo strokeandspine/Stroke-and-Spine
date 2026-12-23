@@ -2,7 +2,8 @@
 // Hash-routed single-page app. No build step, no tracking, no server.
 
 import { METRICS, GROUPS, SOURCES, formatValue, unitLabel, fromAnalysisSpace } from './schema.js';
-import { MARKERS, MARKER_BY_ID, MARKER_BY_METRIC, CATEGORIES, GLOSSARY, PRINCIPLES, VENDORS, RELIABILITY_LABELS } from './knowledge.js';
+import { MARKERS, MARKER_BY_ID, MARKER_BY_METRIC, CATEGORIES, GLOSSARY, PRINCIPLES, VENDORS, RELIABILITY_LABELS, TAGS, TAG_BY_ID } from './knowledge.js';
+import * as API from './api.js';
 import * as E from './engine.js';
 import * as A from './adapters.js';
 import { makeSampleData } from './sample.js';
@@ -109,6 +110,7 @@ function viewToday() {
       <div class="row">${sourcePicker(src)}</div></div>
     ${isSample ? '<p class="notice small">You are looking at <strong>sample data</strong> from a demo ring and band worn together. <a href="#/devices">Import your own</a> whenever you are ready.</p>' : ''}
     ${flags.map((f) => `<div class="notice ${f.level === 'see-doctor' ? 'bad' : 'warn'}" role="alert" style="margin-top:1rem"><strong>${f.level === 'see-doctor' ? 'Please check with a clinician' : f.level === 'check' ? 'Worth checking' : 'Heads-up'}</strong> · <span class="small">${esc(f.source)}</span><br>${esc(f.text)}</div>`).join('')}
+    ${journalCard(date)}
     <details class="card" style="margin-top:1rem"><summary><strong>How to read these cards</strong></summary>
       <p class="small" style="margin-top:.6rem">The big number is <strong>last night or yesterday</strong>. The first chip compares it with <strong>your own</strong> previous 4 weeks: one value is a question, not an answer. The "Week" chip compares your 7-day average with your baseline, using the smallest change bigger than your normal day-to-day noise. That is the trend that matters. The dots show how far you can trust trends in this metric across devices.</p>
     </details>
@@ -117,6 +119,36 @@ function viewToday() {
     <h2>Your next step</h2>
     <div class="row"><a class="btn" href="#/plan">See your personal plan</a><a class="btn ghost" href="#/learn">How reliable is each number?</a></div>`;
   wireSourcePicker();
+  wireJournal();
+}
+
+// ── JOURNAL ──────────────────────────────────────────────────────────
+const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function journalCard(latest) {
+  const day = journalCard.day || (latest > localToday() ? latest : localToday());
+  journalCard.day = day;
+  const on = new Set(state.tags?.[day] || []);
+  const count = Object.keys(state.tags || {}).length;
+  const open = journalCard.open ?? window.innerWidth > 700;
+  return `<details class="card" style="margin-top:1rem" id="journal" ${open ? 'open' : ''}>
+    <summary><strong>Journal</strong> <span class="small muted">${on.size ? `${on.size} tagged: ${[...on].map((t) => esc(TAG_BY_ID[t]?.label || t)).join(', ')}` : 'What happened the day and evening before this morning?'}</span></summary>
+    <div class="row" style="margin-top:.6rem"><label class="small" for="j-date">Morning of</label><input type="date" id="j-date" value="${day}" max="${localToday()}"></div>
+    <div class="row" style="margin-top:.6rem;gap:.4rem">${TAGS.map((t) => `<button type="button" class="chip tag ${on.has(t.id) ? 'accent' : ''}" aria-pressed="${on.has(t.id)}" data-tag="${t.id}" title="${esc(t.hint)}">${on.has(t.id) ? '✓ ' : '+ '}${esc(t.label)}</button>`).join('')}</div>
+    <p class="small muted" style="margin:.6rem 0 0">${count ? `${count} mornings logged. ` : ''}Tags power <a href="#/plan">"What affects you"</a>: after a few weeks Readout shows how each one moves your own numbers.</p></details>`;
+}
+function wireJournal() {
+  const box = $('#journal');
+  if (!box) return;
+  box.addEventListener('toggle', () => { journalCard.open = box.open; });
+  $('#j-date', box).addEventListener('change', (ev) => { journalCard.day = ev.target.value || localToday(); box.outerHTML = journalCard(journalCard.day); wireJournal(); });
+  box.querySelectorAll('[data-tag]').forEach((b) => b.addEventListener('click', () => {
+    const day = journalCard.day, cur = new Set(state.tags[day] || []);
+    cur.has(b.dataset.tag) ? cur.delete(b.dataset.tag) : cur.add(b.dataset.tag);
+    if (cur.size) state.tags[day] = [...cur]; else delete state.tags[day];
+    state.sampleTags = false;
+    persist();
+    box.outerHTML = journalCard(day); wireJournal();
+  }));
 }
 
 function viewWelcome() {
@@ -140,6 +172,7 @@ function loadSample() {
   for (const id of sourceIds()) if (state.data.sources[id].sample) delete state.data.sources[id];
   const sample = makeSampleData();
   Object.assign(state.data.sources, sample.sources);
+  if (!Object.keys(state.tags || {}).length || state.sampleTags) { state.tags = sample.tags; state.sampleTags = true; }
   state.activeSource = 'sample_ring';
   persist();
   location.hash = '#/today';
@@ -299,6 +332,8 @@ function viewPlan() {
     <p class="lead">Ranked from your own data. Options are sorted by strength of evidence. Change one thing at a time so you can see what works for you.</p>
     ${recs.length ? `<div class="stack">${recs.map(recHTML).join('')}</div>` : '<div class="notice">Nothing stands out: your sleep, timing and key heart markers are within healthy ranges and stable against your own baseline. Keep doing what you are doing.</div>'}
     ${!e.allRecommendations && recs.length > 1 ? `<div style="margin-top:1rem">${upsell(`Unlock all ${recs.length} recommendations with their options`)}</div>` : ''}
+    <h2>What affects you</h2>
+    ${insightsHTML(data, src, e)}
     <h2>Experiments</h2>
     <p class="small muted">An n-of-1 experiment compares two weeks before a change with two weeks after, against your normal day-to-day noise. It tells you whether the change made a difference <em>for you</em>.</p>
     ${e.experiments ? `<div class="stack">${exps.length ? exps.map(expHTML).join('') : '<p class="muted">No experiments yet. Start one from a recommendation above, or create your own.</p>'}</div>
@@ -367,11 +402,86 @@ const HOW_TO = [
   ['Polar', 'Polar Flow on the web → account settings → export your data. Import daily CSVs.', 'CSV'],
   ['Anything else', 'Any spreadsheet with one row per day works: Readout recognises common column names and lets you map the rest.', 'CSV'],
 ];
-const CONNECTORS = [
-  ['Oura', 'Cloud API (OAuth 2.0)', 'Planned'], ['WHOOP', 'Cloud API (OAuth 2.0)', 'Planned'], ['Ultrahuman', 'Partner API', 'Planned'],
-  ['Garmin', 'Health API (approved partners)', 'Planned'], ['Fitbit / Google', 'Web API / Google Health API', 'Planned'], ['Polar', 'AccessLink API', 'Planned'],
-  ['Apple Health', 'HealthKit (needs the iPhone app)', 'Planned, via the Stroke & Spine iPhone app'], ['Android (Samsung, others)', 'Health Connect (needs an Android app)', 'Planned'],
+function insightsHTML(data, src, e) {
+  const effects = E.tagEffects(data, src, state.tags);
+  if (!Object.keys(state.tags || {}).length) return '<p class="muted small">Log what happened each day with the Journal on the <a href="#/today">Readout</a> page (alcohol, late meals, hard workouts, stress, pain flares…). After a few weeks Readout shows how each one moves <em>your</em> numbers.</p>';
+  const clear = effects.filter((x) => x.clear);
+  if (!clear.length) return `<p class="muted small">No clear patterns yet. Readout needs at least 3 tagged and 7 untagged mornings for a tag, and the difference has to be bigger than your normal day-to-day noise. ${effects.length ? `${effects.length} tag–measure pairs checked so far.` : ''}</p>`;
+  const row = (x) => {
+    const f = (v) => formatValue(x.metric, fromAnalysisSpace(x.metric, v));
+    const unit = unitLabel(x.metric);
+    const cls = x.direction === 'unfavourable' ? 'warn' : x.direction === 'favourable' ? 'good' : 'accent';
+    return `<div class="lever"><div class="spread"><strong>${esc(TAG_BY_ID[x.tag]?.label || x.tag)} → ${esc(METRICS[x.metric].label)}</strong><span class="chip ${cls}">${x.diff > 0 ? '▲' : '▼'} ${fDelta(x.metric, Math.abs(x.diff))}${unit ? ' ' + unit : ''}${x.pct != null && Math.abs(x.pct) >= 1 && METRICS[x.metric].fmt !== 'dec2' ? ` (${x.pct > 0 ? '+' : ''}${Math.round(x.pct)}%)` : ''}</span></div>
+      <p class="small" style="margin:.3rem 0 0">On mornings after <em>${esc((TAG_BY_ID[x.tag]?.label || x.tag).toLowerCase())}</em> your ${esc(METRICS[x.metric].label)} averaged <strong>${f(x.taggedMean)}</strong>${unit ? ' ' + unit : ''}, against ${f(x.untaggedMean)} on other mornings (${x.nTagged} vs ${x.nUntagged} mornings; plausible range of the difference ${fDelta(x.metric, x.lo)} to ${fDelta(x.metric, x.hi)}).</p></div>`;
+  };
+  const shown = e.allInsights ? clear.slice(0, 15) : clear.slice(0, 1);
+  return `<div class="card">${shown.map(row).join('')}</div>
+    <p class="small muted" style="margin-top:.5rem">These are associations in your own data, not proof: tagged days can differ in other ways too. To test one properly, run an experiment.</p>
+    ${!e.allInsights && clear.length > 1 ? upsell(`See all ${clear.length} patterns Readout found in your data`) : ''}`;
+}
+
+const LIVE_CONNECTORS = [['oura', 'Oura'], ['whoop', 'WHOOP'], ['fitbit', 'Fitbit']];
+const PLANNED_CONNECTORS = [
+  ['Ultrahuman', 'Partner API (needs a partnership agreement)'], ['Garmin', 'Health API (approved business partners only)'], ['Polar', 'AccessLink API'],
+  ['Apple Health', 'HealthKit: the Stroke & Spine iPhone app can send its data here'], ['Android (Samsung and others)', 'Health Connect (needs an Android app)'],
 ];
+
+function syncSection(e) {
+  const S_ = S.server;
+  const cards = LIVE_CONNECTORS.map(([id, name]) => {
+    const c = state.connections?.[id];
+    const available = S_.connectors?.[id];
+    let body;
+    if (c) body = `<p class="small muted">Connected${c.lastSync ? ` · last synced ${new Date(c.lastSync).toLocaleString()}` : ''}${c.error ? `<br><span style="color:var(--bad)">${esc(c.error)}</span>` : ''}</p>
+      <div class="row"><button class="btn small" data-sync="${id}">Sync now</button><button class="btn small danger" data-disconnect="${id}">Disconnect</button></div>`;
+    else if (available) body = `<p class="small muted">Sign in with ${name} to pull your sleep, recovery and activity automatically.</p><button class="btn small" data-connect="${id}">Connect ${name}</button>`;
+    else body = `<p class="small muted">${S_.reachable ? 'Not set up on this server yet.' : 'Available on the published website.'}</p>`;
+    return `<div class="card"><div class="spread"><strong>${name}</strong>${c ? '<span class="chip good">● Connected</span>' : ''}</div>${body}</div>`;
+  }).join('');
+  const premiumNote = S_.syncRequiresPremium && !e.premium ? `<p class="small muted">Automatic sync is part of <a href="#/premium">Premium</a>. You can still import files for free.</p>` : '';
+  return `<p class="small">Your sign-in is encrypted and kept only in this browser. Synced data passes through the server once, is converted to the open format and is never stored there.</p>
+    ${premiumNote}<div class="grid">${cards}</div>
+    <details class="card" style="margin-top:1rem"><summary><strong>Other platforms</strong></summary><div class="table-wrap"><table><tbody>${PLANNED_CONNECTORS.map(([p, c]) => `<tr><td>${p}</td><td class="small">${c}</td></tr>`).join('')}</tbody></table></div>
+      <p class="small muted">Until these are connected, use file import above. It gives exactly the same analysis.</p></details>`;
+}
+
+async function syncNow(id, { quiet = false } = {}) {
+  const c = state.connections?.[id];
+  if (!c) return;
+  const e = ent();
+  try {
+    const existing = state.data.sources[id];
+    const last = existing ? Object.keys(existing.days).sort().pop() : null;
+    const start = last ? E.addDays(last, -3) : undefined;
+    if (!quiet) toast(`Syncing ${id}…`);
+    const res = await API.syncVendor(id, c.token, start, state.plan.token);
+    state.connections[id] = { token: res.token, lastSync: Date.now(), error: null };
+    persist();
+    if (Object.keys(res.days || {}).length) await addSource(id, res.source?.name || id, res.days, '', { quiet });
+    else if (!quiet) toast('Up to date: no new data.');
+  } catch (err) {
+    state.connections[id] = { ...c, error: err.message };
+    persist();
+    if (!quiet) toast(err.message);
+    if (err.status === 402 && !quiet) location.hash = '#/premium';
+  }
+  if (/^#\/devices/.test(location.hash)) route();
+}
+
+// Called on load: finish an OAuth redirect, then auto-sync stale connections.
+async function handleSyncRedirect(params) {
+  if (params.get('connected') && params.get('t')) {
+    const id = params.get('connected');
+    state.connections = { ...(state.connections || {}), [id]: { token: params.get('t'), lastSync: null, error: null } };
+    persist();
+    history.replaceState(null, '', location.pathname + '#/devices');
+    toast(`${id} connected.`);
+    await syncNow(id);
+    return true;
+  }
+  if (params.get('sync_error')) { toast(params.get('sync_error')); history.replaceState(null, '', location.pathname + '#/devices'); }
+  return false;
+}
 
 function viewDevices() {
   const e = ent();
@@ -394,8 +504,7 @@ function viewDevices() {
     <div class="card table-wrap"><table><thead><tr><th>Device</th><th>How</th><th>Format</th></tr></thead><tbody>${HOW_TO.map(([d, h, f]) => `<tr><td><strong>${d}</strong></td><td class="small">${h}</td><td class="small">${f}</td></tr>`).join('')}</tbody></table>
       <p class="small muted" style="margin-top:.5rem">Menu names change between app versions. Look for "export" or "download your data".</p></div>
     <h2>Direct sync</h2>
-    <p class="small">Automatic daily sync needs a small server to hold each brand’s sign-in securely. It is on the roadmap as a Premium feature. Until then, file import gives the same analysis.</p>
-    <div class="card table-wrap"><table><thead><tr><th>Platform</th><th>Connection</th><th>Status</th></tr></thead><tbody>${CONNECTORS.map(([p, c, s]) => `<tr><td>${p}</td><td class="small">${c}</td><td class="small">${s}</td></tr>`).join('')}</tbody></table></div>
+    ${syncSection(e)}
     <h2>For developers: the open interface</h2>
     <div class="card small">
       <p>Readout accepts the <strong>Open Wearable Record</strong> format (<code>open-wearable-record/1</code>), a minimal vendor-neutral JSON format: one record per day per metric, in fixed units. <a href="schema/open-wearable-record.schema.json">JSON Schema</a> · <a href="schema/example.owr.json">example file</a>.</p>
@@ -416,6 +525,15 @@ function viewDevices() {
   drop.addEventListener('drop', (ev) => { ev.preventDefault(); handleFiles([...ev.dataTransfer.files]); });
   $('#file').addEventListener('change', (ev) => handleFiles([...ev.target.files]));
   $('#sample').addEventListener('click', loadSample);
+  main().querySelectorAll('[data-connect]').forEach((b) => b.addEventListener('click', () => {
+    if (S.server.syncRequiresPremium && !ent().premium) { location.hash = '#/premium'; return; }
+    API.connect(b.dataset.connect);
+  }));
+  main().querySelectorAll('[data-sync]').forEach((b) => b.addEventListener('click', () => syncNow(b.dataset.sync)));
+  main().querySelectorAll('[data-disconnect]').forEach((b) => b.addEventListener('click', () => {
+    if (!confirm('Disconnect? Data already synced stays on this device until you remove the source.')) return;
+    delete state.connections[b.dataset.disconnect]; persist(); route();
+  }));
   main().querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => {
     if (!confirm('Remove this source and its data from this device?')) return;
     delete state.data.sources[b.dataset.remove]; persist(); route();
@@ -505,11 +623,12 @@ function mapCSV(filename, { headers, rows, guess }) {
   });
 }
 
-async function addSource(vendor, label, days, device = '') {
+async function addSource(vendor, label, days, device = '', { quiet = false } = {}) {
   const n = Object.keys(days).length;
   if (!n) { toast(`No usable daily values found in ${label}.`); return; }
   // Real data replaces the demo.
   for (const id of sourceIds()) if (state.data.sources[id].sample) delete state.data.sources[id];
+  if (state.sampleTags) { state.tags = {}; state.sampleTags = false; }
   const id = (vendor || 'other').replace(/[^a-z0-9_]/gi, '').toLowerCase() || 'other';
   const existing = state.data.sources[id];
   const realCount = sourceIds().length;
@@ -524,7 +643,7 @@ async function addSource(vendor, label, days, device = '') {
   state.activeSource = id;
   persist();
   route();
-  toast(`Imported ${n} days from ${label}.`);
+  if (!quiet) toast(`Imported ${n} days from ${label}.`);
 }
 
 // ── PREMIUM ──────────────────────────────────────────────────────────
@@ -545,25 +664,34 @@ function viewPremium() {
     ['Cross-device agreement (ring vs band vs watch)', false, true],
     ['2-week n-of-1 experiments', false, true],
     ['Clinician report (print or PDF)', false, true],
-    ['Automatic sync with brand APIs (when released)', false, true],
+    ['Journal: tag alcohol, late meals, stress, pain flares…', true, true],
+    ['"What affects you": how each tag moves your numbers', 'Top pattern', 'Every pattern'],
+    ['Automatic sync with Oura, WHOOP and Fitbit', false, true],
   ];
   const cell = (v) => (v === true ? '✓' : v === false ? '–' : esc(v));
   main().innerHTML = `
     <p class="eyebrow">Plans</p><h1>Learn for free. Go deeper with Premium.</h1>
     <p class="lead">Understanding your data should never be paywalled, so every explanation, reliability rating and safety check is free. Premium is for people who want the full picture over months and across devices.</p>
-    ${e.premium ? `<div class="notice">${e.trialActive ? `Your Premium trial is active until ${new Date(e.trialEnds).toLocaleDateString()}.` : 'Premium is active.'} <button class="btn small ghost" id="cancel">Return to Free</button></div>` : ''}
+    ${e.premium ? `<div class="notice">${e.trialActive && e.trialEnds ? `Your Premium trial is active until ${new Date(e.trialEnds).toLocaleDateString()}.` : 'Premium is active.'} ${e.paid ? '<button class="btn small ghost" id="manage">Manage subscription</button>' : '<button class="btn small ghost" id="cancel">Return to Free</button>'}</div>` : ''}
     <div class="grid" style="margin-top:1rem">
       <div class="card plan"><h3>Free</h3><div class="price">$0</div><p class="small muted">Forever</p>
         <ul class="ticks small"><li>Every explanation and reliability rating</li><li>Any brand, one device at a time</li><li>Last ${F.historyDays} days analysed</li><li>Your top recommendation</li></ul></div>
       <div class="card plan highlight"><h3>Premium</h3><div class="price">${S.PRICING.annual.price}<small> / year</small></div><p class="small muted">${S.PRICING.annual.note}, or ${S.PRICING.monthly.price} a month · ${S.PRICING.trialDays}-day free trial</p>
         <ul class="ticks small"><li>Full history and long-term trends</li><li>All your devices, compared</li><li>Full personal plan and experiments</li><li>Clinician report</li></ul>
-        ${e.premium ? '<p class="chip good">✓ Active</p>' : `<div class="row"><button class="btn" id="trial">Start ${S.PRICING.trialDays}-day free trial</button></div>`}</div>
+        ${e.premium ? '<p class="chip good">✓ Active</p>' : S.server.payments
+          ? `<div class="row">${S.server.prices?.annual !== false ? `<button class="btn" data-buy="annual">Start free trial · yearly</button>` : ''}${S.server.prices?.monthly !== false ? `<button class="btn ghost" data-buy="monthly">Monthly</button>` : ''}</div><p class="small muted" style="margin-top:.5rem">${S.server.trialDays || S.PRICING.trialDays} days free, then billed by Stripe. Cancel any time before the trial ends and you pay nothing.</p>`
+          : `<div class="row"><button class="btn" id="trial">Start ${S.PRICING.trialDays}-day free trial</button></div>`}</div>
     </div>
     <h2>Compare plans</h2>
     <div class="card table-wrap"><table><thead><tr><th>Feature</th><th>Free</th><th>Premium</th></tr></thead><tbody>${rows.map(([f, a, b]) => `<tr><td>${f}</td><td>${cell(a)}</td><td>${cell(b)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="small muted" style="margin-top:1rem">Preview build: payments are not connected yet, so the trial unlocks Premium on this device only. Prices are placeholders. No health data is ever used for advertising or sold.</p>`;
+    <p class="small muted" style="margin-top:1rem">${S.server.payments ? 'Payments are handled by Stripe; Readout never sees your card details. Your subscription works on any browser where you restore it from the Stripe receipt link or this device.' : 'Preview build: payments are not connected here, so the trial unlocks Premium on this device only.'} No health data is ever used for advertising or sold.</p>`;
   $('#trial')?.addEventListener('click', () => { state.plan = { tier: 'free', trialEnds: Date.now() + S.PRICING.trialDays * 86400000 }; persist(); route(); toast('Premium trial started.'); });
   $('#cancel')?.addEventListener('click', () => { state.plan = { tier: 'free', trialEnds: null }; persist(); route(); });
+  $('#manage')?.addEventListener('click', () => API.openPortal(state.plan.token).catch((err) => toast(err.message)));
+  main().querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { await API.startCheckout(b.dataset.buy); } catch (err) { toast(err.message); b.disabled = false; }
+  }));
 }
 
 // ── REPORT (Premium) ─────────────────────────────────────────────────
@@ -641,11 +769,38 @@ window.addEventListener('message', (ev) => {
   if (ev.data && typeof ev.data === 'object' && ev.data.schema === A.OWR_SCHEMA_ID) ingest(ev.data, ev.origin || 'Another app').catch((e) => toast(e.message));
 });
 
+function applyEntitlement(r) {
+  if (r.premium) state.plan = { tier: 'premium', token: r.token, exp: r.exp, status: r.status, trialEnd: r.trialEnd, planName: r.plan, checkedAt: Date.now() };
+  else state.plan = { tier: 'free', trialEnds: null };
+  persist();
+}
+
+async function startup() {
+  await API.loadStatus();
+  const [path, qs] = (location.hash.slice(2) || '').split('?');
+  const params = new URLSearchParams(qs || '');
+  if (path === 'premium' && params.get('session_id') && S.server.payments) {
+    try { applyEntitlement(await API.redeemSession(params.get('session_id'))); toast('Welcome to Premium.'); }
+    catch (err) { toast(err.message); }
+    history.replaceState(null, '', location.pathname + '#/premium');
+  } else if (state.plan.token && S.server.payments && Date.now() - (state.plan.checkedAt || 0) > 12 * 3600e3) {
+    // Re-check the subscription twice a day (renewals, cancellations).
+    try { applyEntitlement(await API.refreshEntitlement(state.plan.token)); } catch (err) { if (err.status === 401) applyEntitlement({ premium: false }); }
+  }
+  renderPlanPill();
+  if (path === 'devices' && await handleSyncRedirect(params)) return;
+  route();
+  // Auto-sync connections older than 6 hours (Premium).
+  if (ent().autoSync) for (const [id, c] of Object.entries(state.connections || {})) if (S.server.connectors?.[id] && Date.now() - (c.lastSync || 0) > 6 * 3600e3) await syncNow(id, { quiet: true });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   $('nav.tabs').innerHTML = NAV.map(([p, l]) => `<a href="#/${p}" data-page="${p}">${l}</a>`).join('');
   route.first = true;
   renderPlanPill();
   route();
+  startup().catch((err) => console.error(err));
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 });
 window.addEventListener('hashchange', route);
 let resizeT;

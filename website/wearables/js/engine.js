@@ -258,3 +258,37 @@ export function recommendations(data, sourceId, endDate) {
 
   return out.sort((a, b) => b.priority - a.priority);
 }
+
+// ── journal tags: what affects this person ───────────────────────────
+// Compares mornings after a tagged day with untagged mornings in the same
+// window. Returns effects with a rough 95% interval; `clear` means the interval
+// excludes zero. Observational: other things vary too.
+export const INSIGHT_METRICS = ['hrv_rmssd', 'hrv_sdnn', 'rhr', 'sleep_total', 'sleep_efficiency', 'waso', 'resp_rate', 'skin_temp_dev', 'readiness', 'sleep_score'];
+
+export function tagEffects(data, sourceId, tags, { days = 0, minTagged = 3, minUntagged = 7 } = {}) {
+  const tagDates = {};
+  for (const [d, ids] of Object.entries(tags || {})) for (const id of ids || []) (tagDates[id] ||= new Set()).add(d);
+  const end = latestDate(data);
+  const from = days && end ? addDays(end, -(days - 1)) : '0000-00-00';
+  const out = [];
+  for (const metric of INSIGHT_METRICS) {
+    const ser = series(data, sourceId, metric).filter((p) => p.date >= from);
+    if (ser.length < minTagged + minUntagged) continue;
+    for (const [tag, set] of Object.entries(tagDates)) {
+      const t = ser.filter((p) => set.has(p.date)).map((p) => p.v);
+      const u = ser.filter((p) => !set.has(p.date)).map((p) => p.v);
+      if (t.length < minTagged || u.length < minUntagged) continue;
+      const diff = mean(t) - mean(u);
+      const st = sd(t) || 0, su = sd(u) || 0;
+      const se = Math.sqrt((st * st) / t.length + (su * su) / u.length) || 1e-6;
+      const pooled = Math.sqrt(((t.length - 1) * st * st + (u.length - 1) * su * su) / (t.length + u.length - 2)) || 1e-6;
+      const lo = diff - 1.96 * se, hi = diff + 1.96 * se;
+      out.push({
+        tag, metric, nTagged: t.length, nUntagged: u.length, taggedMean: mean(t), untaggedMean: mean(u),
+        diff, pct: mean(u) ? (diff / Math.abs(mean(u))) * 100 : null, d: diff / pooled, lo, hi,
+        clear: lo > 0 || hi < 0, direction: judge(metric, diff > 0 ? 'up' : 'down'),
+      });
+    }
+  }
+  return out.sort((a, b) => (b.clear - a.clear) || Math.abs(b.d) - Math.abs(a.d));
+}
