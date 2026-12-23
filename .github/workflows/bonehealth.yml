@@ -4,13 +4,17 @@ on:
   push:
     paths:
       - "BoneHealth/**"
+      - "!BoneHealth/Screenshots/**"
       - ".github/workflows/bonehealth.yml"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-and-test:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: BoneHealth
@@ -26,15 +30,51 @@ jobs:
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))')
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
-          echo "Using simulator $UDID"
-      - name: Build and test
+          xcrun simctl list devices available | grep "$UDID"
+      - name: Build and run unit tests
         run: |
           set -o pipefail
           xcodebuild test \
             -project BoneHealth.xcodeproj \
             -scheme BoneHealth \
             -destination "id=$SIM_UDID" \
+            -only-testing:BoneHealthTests \
             CODE_SIGNING_ALLOWED=NO \
-            > xcodebuild.log 2>&1 && status=0 || status=$?
-          grep -E "error:|Test Case .* (passed|failed)|Executed|\*\* (BUILD|TEST)" xcodebuild.log | sort -u | head -300
+            > unit.log 2>&1 && status=0 || status=$?
+          grep -E "error:|warning: .*BoneHealth/|Test Case .* (passed|failed)|Executed|\*\* (BUILD|TEST)" unit.log | sort -u | head -300
           exit $status
+      - name: Take screenshots of every screen
+        run: |
+          set -o pipefail
+          rm -rf Screenshots && mkdir -p Screenshots
+          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/Screenshots"
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          xcodebuild test \
+            -project BoneHealth.xcodeproj \
+            -scheme BoneHealth \
+            -destination "id=$SIM_UDID" \
+            -only-testing:BoneHealthUITests \
+            CODE_SIGNING_ALLOWED=NO \
+            > ui.log 2>&1 && status=0 || status=$?
+          grep -E "error:|failed|Could not find|Missing tab|Test Case .* (passed|failed)|Executed|\*\* (BUILD|TEST)" ui.log | sort -u | head -200
+          ls Screenshots
+          echo "UI test exit status: $status"
+      - name: Save screenshots to the branch
+        if: always()
+        run: |
+          if [ -z "$(ls -A Screenshots 2>/dev/null)" ]; then echo "No screenshots"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Screenshots
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update Bone Health screenshots"
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            BoneHealth/unit.log
+            BoneHealth/ui.log

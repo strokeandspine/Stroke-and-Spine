@@ -39,12 +39,24 @@ targets:
       - path: BoneHealthTests
     dependencies:
       - target: BoneHealth
+  BoneHealthUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: BoneHealthUITests
+    dependencies:
+      - target: BoneHealth
+    settings:
+      base:
+        TEST_TARGET_NAME: BoneHealth
 schemes:
   BoneHealth:
     build:
       targets:
         BoneHealth: all
         BoneHealthTests: [test]
+        BoneHealthUITests: [test]
     test:
       targets:
         - BoneHealthTests
+        - BoneHealthUITests

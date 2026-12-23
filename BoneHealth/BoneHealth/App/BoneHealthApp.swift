@@ -3,11 +3,13 @@ import SwiftData
 
 @main
 struct BoneHealthApp: App {
+    private let container = DemoData.makeContainer()
+
     var body: some Scene {
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: AppSchema.models)
+        .modelContainer(container)
     }
 }
 
@@ -21,7 +23,7 @@ struct RootView: View {
             if let profile = profiles.first, profile.isOnboarded {
                 MainTabView(profile: profile)
                     .overlay {
-                        if profile.appLockEnabled && !isUnlocked {
+                        if profile.appLockEnabled && !isUnlocked && DemoData.launchMode == .normal {
                             LockView { isUnlocked = true }
                         }
                     }
