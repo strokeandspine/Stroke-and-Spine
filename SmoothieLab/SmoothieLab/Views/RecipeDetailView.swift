@@ -139,7 +139,7 @@ struct RecipeDetailView: View {
     private func ingredientGroup(_ title: String, lines: [RecipeIngredient]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased()).font(.caption.weight(.bold)).foregroundStyle(.secondary)
-            ForEach(lines, id: \.id) { line in
+            ForEach(lines, id: \.self) { line in
                 if let ing = store.ingredient(line.id) {
                     HStack(alignment: .firstTextBaseline) {
                         Image(systemName: ing.isSupplement ? "pills.fill" : "leaf.fill")

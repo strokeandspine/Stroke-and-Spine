@@ -128,7 +128,8 @@ private struct BuilderLineRow: View {
 
     var body: some View {
         if let ingredient = store.ingredient(line.ingredientID) {
-            let step: Double = ingredient.isSupplement ? 1 : 10
+            // Small amounts (spices, extracts, powders) move by 1 g; bigger ones by 10 g.
+            let step: Double = ingredient.isSupplement || line.grams < 20 ? 1 : 10
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Image(systemName: ingredient.isSupplement ? "pills.fill" : "leaf.fill")
@@ -140,7 +141,7 @@ private struct BuilderLineRow: View {
                     Text("\(whole(ingredient.per100g.kcal * line.grams / 100)) kcal")
                         .font(.caption).foregroundStyle(.secondary).monospacedDigit()
                 }
-                Stepper(value: $line.grams, in: step...1000, step: step) {
+                Stepper(value: $line.grams, in: 1...1000, step: step) {
                     Text(grams(line.grams)).font(.subheadline).monospacedDigit()
                 }
             }
