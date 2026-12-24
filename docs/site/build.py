@@ -34,8 +34,18 @@ TEMPLATE = """<!doctype html>
 </html>
 """
 
+# BioStack pages: output name -> (path relative to docs/, title)
+BIOSTACK_PAGES = {"biostack-privacy.html": ("biostack/legal/PRIVACY_POLICY.md", "BioStack Privacy Policy")}
+
 for out, (src, title) in PAGES.items():
     text = (LEGAL / src).read_text(encoding="utf-8")
     body = markdown.markdown(text, extensions=["tables"])
     (ROOT / out).write_text(TEMPLATE.format(title=title, body=body), encoding="utf-8")
+    print("wrote", ROOT / out)
+
+for out, (src, title) in BIOSTACK_PAGES.items():
+    text = (ROOT.parent / src).read_text(encoding="utf-8")
+    body = markdown.markdown(text, extensions=["tables"])
+    html = TEMPLATE.format(title=title, body=body).replace(" — Stroke &amp; Spine</title>", "</title>")
+    (ROOT / out).write_text(html, encoding="utf-8")
     print("wrote", ROOT / out)

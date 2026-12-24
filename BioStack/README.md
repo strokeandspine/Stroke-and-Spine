@@ -8,7 +8,7 @@ An iPhone app and a web app for people who optimise for longevity, training and 
 |---|---|
 | Supplements (110) | Typical evidence-based dose, timing, evidence grade (A strong → D weak), cautions and interactions, linked goals |
 | Nootropics (41) | Own section: 27 over-the-counter supplements with doses (theanine, citicoline, bacopa, paraxanthine, phosphatidylserine and others) and 14 prescription or unapproved compounds as reference only (modafinil, armodafinil, stimulants, racetams, memantine, nicotine; warnings on phenibut and tianeptine) |
-| Peptides (21) | Own section with a short guide and a research-peptide warning card. Approved peptide medicines (GLP-1s, insulin analogues, pramlintide, tesamorelin, bremelanotide, teriparatide, vosoritide, teduglutide, setmelanotide, elamipretide and others) and peptides in clinical trials (retatrutide, CagriSema, orforglipron, kisspeptin): status, sport rules, approved use, mechanism, evidence, risks and labs. No doses |
+| Peptides (21) | Own section with a short guide and a research-peptide warning card. Approved peptide medicines (GLP-1s, insulin analogues, pramlintide, tesamorelin, bremelanotide, teriparatide, vosoritide, teduglutide, setmelanotide, elamipretide and others) and peptides in clinical trials (retatrutide, CagriSema, kisspeptin); orforglipron (approved April 2026) is listed with approved medicines: status, sport rules, approved use, mechanism, evidence, risks and labs. No doses |
 | Prescription and clinical (38) | Reference-only entries (GLP-1s, metformin, SGLT2 inhibitors, rapamycin, statins, PCSK9 antibodies, hormone therapies and others): regulatory status, approved uses, how it works, evidence, key risks and labs to monitor. **No doses.** Dosing is for the prescriber |
 | Goals (16) | Longevity, strength, muscle growth, endurance, recovery, body composition, sleep, cognition, stress, heart, metabolic, joints, immunity, hormonal health, gut, skin |
 | Safety resources (9) | FDA compounding lists, WADA Prohibited List, Global DRO, USADA Supplement 411, ClinicalTrials.gov, FDA MedWatch, BeSafeRx, NIH supplement fact sheets, Poison Control |
@@ -45,6 +45,7 @@ The `BioStack` target is defined in the repository's `project.yml`. On a Mac, ru
 
 ## Before release
 
-- Have the content reviewed by a pharmacist or physician
-- Write a privacy policy (consumer health data) and terms with a medical disclaimer
+- Content pre-review and corrections: [`docs/biostack/MEDICAL_REVIEW.md`](../docs/biostack/MEDICAL_REVIEW.md). A pharmacist or physician still needs to work through its open items and sign it off
+- Privacy policy draft: [`docs/biostack/legal/PRIVACY_POLICY.md`](../docs/biostack/legal/PRIVACY_POLICY.md), built to `docs/site/biostack-privacy.html` by `python3 docs/site/build.py`. Fill in the bracketed details, have a lawyer review it, host it, and set the URL in `AppLinks` (`App/Catalog.swift`). The web app links to `privacy.html` beside it, so publish `docs/site/biostack-privacy.html` there
+- Terms of use with a medical disclaimer
 - App Store guideline 1.4.1 (medical apps) applies; keep the clinical section reference-only

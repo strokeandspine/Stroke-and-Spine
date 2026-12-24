@@ -101,7 +101,7 @@
     "cognition",
     "longevity"
    ],
-   "notes": "Optional loading of 20 g/day for 5–7 days saturates muscle faster. Can raise serum creatinine without harming the kidneys, so tell whoever reads your labs."
+   "notes": "The most studied sports supplement, with a good safety record. Optional loading of 20 g/day for 5–7 days saturates muscle faster. Can raise serum creatinine without harming the kidneys, so tell whoever reads your labs."
   },
   {
    "id": "whey-protein",
@@ -240,7 +240,7 @@
     "cognition",
     "bodycomp"
    ],
-   "notes": "Keep to about 400 mg/day for healthy adults and stop 8+ hours before bed. Avoid with arrhythmias, uncontrolled blood pressure or pregnancy beyond 200 mg."
+   "notes": "Keep to about 400 mg/day for healthy adults and stop 8+ hours before bed. Pregnancy: no more than 200 mg/day. Caution with arrhythmias or uncontrolled blood pressure."
   },
   {
    "id": "l-theanine",
@@ -525,7 +525,7 @@
    "category": "Vitamin",
    "dose": "1,000–4,000 IU daily, guided by 25(OH)D blood level",
    "timing": "With a meal containing fat",
-   "evidence": "A",
+   "evidence": "B",
    "sections": [
     "supplements"
    ],
@@ -535,7 +535,7 @@
     "longevity",
     "hormones"
    ],
-   "notes": "Stay at or under 4,000 IU/day unless a clinician prescribes more. Retest after 8–12 weeks."
+   "notes": "Strong evidence for correcting deficiency; large trials (VITAL, D-Health) found no benefit for cancer, heart disease or fractures in people who weren't deficient. Stay at or under 4,000 IU/day unless a clinician prescribes more. Retest after 8–12 weeks."
   },
   {
    "id": "vitamin-k2-mk-7",
@@ -670,7 +670,7 @@
    "goals": [
     "endurance"
    ],
-   "notes": "Test before you take it. Excess iron is harmful, especially with hemochromatosis."
+   "notes": "Test before you take it. Excess iron is harmful, especially with hemochromatosis. Keep away from children: iron overdose is a leading cause of poisoning deaths in young children."
   },
   {
    "id": "magnesium-glycinate",
@@ -843,7 +843,7 @@
     "cognition",
     "stress"
    ],
-   "notes": "Above 3 g/day may raise atrial fibrillation and bleeding risk. Check with your clinician if you take blood thinners."
+   "notes": "Lowers triglycerides reliably. Primary-prevention trials (VITAL) showed no clear heart benefit; prescription EPA at 4 g/day reduced events in high-risk people (REDUCE-IT). Doses above about 1 g/day are linked to a small rise in atrial fibrillation risk, mainly in people at high cardiovascular risk. Check with your clinician if you take blood thinners."
   },
   {
    "id": "plant-sterols",
@@ -1248,7 +1248,7 @@
    "goals": [
     "longevity"
    ],
-   "notes": "Raises NAD+; human outcome data are limited. US regulatory status has changed over time."
+   "notes": "Raises NAD+; human outcome data are limited. FDA confirmed in September 2025 that NMN can be sold as a supplement in the US; that decision faces a legal challenge."
   },
   {
    "id": "resveratrol",
@@ -1399,7 +1399,7 @@
     "sleep",
     "strength"
    ],
-   "notes": "Rare liver injury reported. Avoid in pregnancy; caution with thyroid disease."
+   "notes": "Rare liver injury reported. Avoid in pregnancy; caution with thyroid disease and autoimmune conditions. Restricted in some European countries (e.g. Denmark) over safety concerns."
   },
   {
    "id": "rhodiola-rosea",
@@ -1677,7 +1677,7 @@
    "goals": [
     "sleep"
    ],
-   "notes": "Low doses work as well as high ones. Useful for jet lag and shift work."
+   "notes": "Low doses work as well as high ones. Useful for jet lag and shift work. US gummies have tested at 74–347% of the labelled amount; keep away from children."
   },
   {
    "id": "glycine",
@@ -1957,7 +1957,7 @@
    "name": "Nicotinamide (vitamin B3)",
    "kind": "supplement",
    "category": "Nootropic",
-   "dose": "500 mg",
+   "dose": "500 mg twice daily",
    "timing": "With food",
    "evidence": "C",
    "sections": [
@@ -1968,7 +1968,7 @@
     "skin",
     "longevity"
    ],
-   "notes": "Reduced new skin cancers in high-risk people (ONTRAC). Doses above 3 g/day can harm the liver."
+   "notes": "At 500 mg twice daily, reduced new non-melanoma skin cancers by 23% in high-risk people (ONTRAC). Not the same as niacin, which causes flushing. Doses above 3 g/day can harm the liver."
   }
  ],
  "clinical": [
@@ -1997,7 +1997,7 @@
    "kind": "clinical",
    "category": "GLP-1 receptor agonist (biologic peptide)",
    "status": "Prescription (US, FDA-approved)",
-   "uses": "Type 2 diabetes, obesity, cardiovascular risk reduction",
+   "uses": "Type 2 diabetes, obesity, cardiovascular risk reduction; available as weekly injections and as daily tablets",
    "mechanism": "Mimics GLP-1 to slow stomach emptying, cut appetite and improve insulin release.",
    "evidence_text": "SELECT trial: 20% fewer major cardiovascular events. 15% average weight loss in obesity trials.",
    "risks": "Nausea, vomiting, muscle and lean-mass loss, gallbladder disease, pancreatitis; avoid with personal/family history of medullary thyroid cancer.",
@@ -2062,7 +2062,7 @@
    "status": "Investigational — not approved",
    "uses": "Obesity (phase 3 trials)",
    "mechanism": "Adds glucagon-receptor activity to raise energy expenditure.",
-   "evidence_text": "Phase 2: about 24% weight loss at 48 weeks.",
+   "evidence_text": "Phase 2: about 24% weight loss at 48 weeks. Phase 3 (TRIUMPH) results are being reported; check for updates.",
    "risks": "Long-term safety unknown. Not legally available outside trials.",
    "sections": [
     "clinical",
@@ -2247,7 +2247,7 @@
    "name": "Testosterone replacement therapy",
    "kind": "clinical",
    "category": "Androgen (hormone therapy)",
-   "status": "Prescription, controlled substance (US Schedule III)",
+   "status": "Prescription, controlled substance (US Schedule III); prohibited at all times in sport (WADA S1) without a therapeutic use exemption",
    "uses": "Diagnosed male hypogonadism",
    "mechanism": "Replaces testosterone when the body makes too little.",
    "evidence_text": "Improves symptoms in confirmed deficiency. TRAVERSE trial: no increase in major cardiovascular events in men with hypogonadism.",
@@ -2302,7 +2302,7 @@
    "name": "DHEA",
    "kind": "clinical",
    "category": "Adrenal hormone precursor",
-   "status": "Dietary supplement in the US; prescription or banned elsewhere; banned in sport (WADA)",
+   "status": "Dietary supplement in the US; prescription or banned elsewhere; prohibited at all times in sport (WADA S1)",
    "uses": "Adrenal insufficiency (specialist use)",
    "mechanism": "Converted into testosterone and estrogen.",
    "evidence_text": "Benefits in healthy people are inconsistent.",
@@ -2394,7 +2394,7 @@
    "name": "Modafinil",
    "kind": "clinical",
    "category": "Wakefulness-promoting agent",
-   "status": "Prescription, controlled (US Schedule IV); banned in sport (WADA)",
+   "status": "Prescription, controlled (US Schedule IV); prohibited in competition (WADA S6)",
    "uses": "Narcolepsy, shift-work disorder, sleep apnoea fatigue",
    "mechanism": "Increases dopamine and other wake-promoting signals.",
    "evidence_text": "Modest cognitive effects in sleep-deprived people.",
@@ -2450,7 +2450,7 @@
    "name": "Armodafinil",
    "kind": "clinical",
    "category": "Wakefulness-promoting agent",
-   "status": "Prescription, controlled (US Schedule IV); banned in sport (WADA)",
+   "status": "Prescription, controlled (US Schedule IV); prohibited in competition (WADA S6)",
    "uses": "Narcolepsy, shift-work disorder, residual sleepiness in sleep apnoea",
    "mechanism": "The longer-acting R-isomer of modafinil; increases dopamine signalling.",
    "evidence_text": "Similar to modafinil: improves wakefulness in sleep-deprived people; small effects in rested healthy people.",
@@ -2468,7 +2468,7 @@
    "name": "Adrafinil",
    "kind": "clinical",
    "category": "Modafinil prodrug",
-   "status": "Not approved in the US; withdrawn in France; banned in sport (WADA)",
+   "status": "Not approved in the US; withdrawn in France; prohibited in competition (WADA S6)",
    "uses": "None approved",
    "mechanism": "Converted to modafinil in the liver.",
    "evidence_text": "Little direct human research.",
@@ -2559,7 +2559,7 @@
    "name": "Phenylpiracetam",
    "kind": "clinical",
    "category": "Racetam (stimulant)",
-   "status": "Prescription in Russia; not approved in the US; banned in competition (WADA)",
+   "status": "Prescription in Russia; not approved in the US; prohibited in competition (WADA S6)",
    "uses": "Asthenia (Russia)",
    "mechanism": "Racetam with stimulant properties.",
    "evidence_text": "Mostly Russian-language studies; little independent data.",
@@ -2733,7 +2733,7 @@
    "category": "Melanocortin receptor agonist",
    "tier": "approved",
    "status": "Prescription (US, FDA-approved as Vyleesi)",
-   "sport": "Prohibited at all times (WADA S0, non-approved substances) outside approved medical use",
+   "sport": "Not named on the WADA Prohibited List, and S0 doesn't apply to approved medicines. Check Global DRO before use in tested sport",
    "uses": "Low sexual desire in premenopausal women",
    "mechanism": "Activates melanocortin-4 receptors in the brain.",
    "evidence_text": "Modest improvement in desire in phase 3 trials.",
@@ -2753,7 +2753,7 @@
    "category": "Alpha-MSH analogue",
    "tier": "approved",
    "status": "Prescription implant (US/EU, approved as Scenesse)",
-   "sport": "Prohibited at all times (WADA S0, non-approved substances) outside approved medical use",
+   "sport": "Not named on the WADA Prohibited List, and S0 doesn't apply to approved medicines. Check Global DRO before use in tested sport",
    "uses": "Erythropoietic protoporphyria (light sensitivity)",
    "mechanism": "Activates melanocortin-1 receptors to increase skin melanin.",
    "evidence_text": "Increased pain-free sun exposure in trials.",
@@ -2773,7 +2773,7 @@
    "category": "Melanocortin-4 receptor agonist",
    "tier": "approved",
    "status": "Prescription (US, approved as Imcivree)",
-   "sport": "Prohibited at all times (WADA S0, non-approved substances) outside approved medical use",
+   "sport": "Not named on the WADA Prohibited List, and S0 doesn't apply to approved medicines. Check Global DRO before use in tested sport",
    "uses": "Obesity from specific rare genetic conditions",
    "mechanism": "Restores appetite signalling in MC4R pathway defects.",
    "evidence_text": "Significant weight loss in those genetic conditions only.",
@@ -2793,11 +2793,11 @@
    "category": "Parathyroid hormone analogues",
    "tier": "approved",
    "status": "Prescription (US, Forteo / Tymlos)",
-   "sport": "Prohibited at all times (WADA S2, peptide hormones and growth factors)",
+   "sport": "Not named on the WADA Prohibited List; check Global DRO, as growth-factor rules (S2) may be applied",
    "uses": "Osteoporosis with high fracture risk",
    "mechanism": "Intermittent PTH signalling builds new bone.",
    "evidence_text": "Large reductions in spine fractures.",
-   "risks": "Dizziness, leg cramps, raised calcium. Usually limited to two years.",
+   "risks": "Dizziness, leg cramps, raised calcium. In 2020 FDA removed teriparatide's osteosarcoma boxed warning and relaxed its two-year limit; abaloparatide is still generally limited to two years.",
    "labs": "Calcium, bone density",
    "sections": [
     "peptides"
@@ -2813,7 +2813,7 @@
    "category": "Neuropeptide hormone",
    "tier": "approved",
    "status": "Prescription (US) for labour induction; nasal use is off-label/experimental",
-   "sport": "Prohibited at all times (WADA S2, peptide hormones and growth factors)",
+   "sport": "Not named on the WADA Prohibited List, and S0 doesn't apply to approved medicines. Check Global DRO before use in tested sport",
    "uses": "Inducing labour, postpartum bleeding",
    "mechanism": "Acts on oxytocin receptors in the uterus and brain.",
    "evidence_text": "Social-behaviour effects of nasal oxytocin are inconsistent and many early findings did not replicate.",
@@ -2833,7 +2833,7 @@
    "category": "Thymic peptide",
    "tier": "approved",
    "status": "Approved in some countries (Zadaxin) for hepatitis B and as an immune adjuvant; not approved in the US",
-   "sport": "Prohibited at all times (WADA S0, non-approved substances)",
+   "sport": "Not named on the WADA Prohibited List; status unclear because it isn't approved in the US. Check Global DRO",
    "uses": "Hepatitis B, immune support (outside the US)",
    "mechanism": "Enhances T-cell function.",
    "evidence_text": "Mixed results; some trials in sepsis and hepatitis.",
@@ -2852,11 +2852,11 @@
    "kind": "peptide",
    "category": "Mitochondria-targeted peptide",
    "tier": "approved",
-   "status": "FDA accelerated approval (2025) for Barth syndrome only; otherwise investigational",
-   "sport": "Prohibited at all times (WADA S0, non-approved substances) outside approved medical use",
+   "status": "FDA accelerated approval (September 2025, as Forzinity) to improve muscle strength in Barth syndrome; otherwise investigational",
+   "sport": "Not named on the WADA Prohibited List, and S0 doesn't apply to approved medicines. Check Global DRO before use in tested sport",
    "uses": "Barth syndrome",
    "mechanism": "Binds cardiolipin in the inner mitochondrial membrane to stabilise energy production.",
-   "evidence_text": "Benefit in Barth syndrome; trials in mitochondrial myopathy and heart failure missed main endpoints.",
+   "evidence_text": "Approval was based on knee-extensor strength, and a confirmatory trial is required; the randomised part of the pivotal trial missed its walking and fatigue endpoints. Trials in mitochondrial myopathy and heart failure also missed main endpoints.",
    "risks": "Injection-site reactions.",
    "labs": "Trial or specialist-managed",
    "sections": [
@@ -2874,7 +2874,7 @@
    "category": "Porcine brain-derived peptide mixture",
    "tier": "approved",
    "status": "Approved in parts of Europe and Asia; not approved in the US",
-   "sport": "Prohibited at all times (WADA S0, non-approved substances)",
+   "sport": "Not named on the WADA Prohibited List; check Global DRO",
    "uses": "Stroke and dementia (outside the US)",
    "mechanism": "Mixture of neurotrophic peptide fragments.",
    "evidence_text": "Systematic reviews show little or no benefit after stroke.",
@@ -2915,7 +2915,7 @@
    "category": "Reproductive neuropeptide",
    "tier": "trial",
    "status": "Research use in fertility trials; not approved",
-   "sport": "Prohibited at all times (WADA S2, peptide hormones and growth factors)",
+   "sport": "Prohibited for male athletes under WADA S2 rules on hormone-releasing factors; check Global DRO",
    "uses": "Fertility research; claimed for testosterone",
    "mechanism": "Stimulates GnRH, LH and FSH release.",
    "evidence_text": "Human research studies in reproductive medicine show reliable LH release.",
@@ -2955,7 +2955,7 @@
    "category": "Amylin analogue",
    "tier": "approved",
    "status": "Prescription (US, approved as Symlin)",
-   "sport": "Prohibited at all times (WADA S0) outside approved medical use",
+   "sport": "Not named on the WADA Prohibited List, and S0 doesn't apply to approved medicines. Check Global DRO before use in tested sport",
    "uses": "Type 1 and type 2 diabetes, alongside mealtime insulin",
    "mechanism": "Mimics amylin to slow stomach emptying, reduce glucagon and increase fullness.",
    "evidence_text": "Lowers HbA1c modestly and reduces weight slightly in trials.",
@@ -2976,7 +2976,7 @@
    "category": "C-type natriuretic peptide analogue",
    "tier": "approved",
    "status": "Prescription (US, approved as Voxzogo)",
-   "sport": "Prohibited at all times (WADA S0) outside approved medical use",
+   "sport": "Not named on the WADA Prohibited List, and S0 doesn't apply to approved medicines. Check Global DRO before use in tested sport",
    "uses": "Increasing growth in children with achondroplasia whose growth plates are open",
    "mechanism": "Counteracts overactive FGFR3 signalling in growth plates.",
    "evidence_text": "Increased yearly growth in children with achondroplasia.",
@@ -2996,7 +2996,7 @@
    "category": "GLP-2 analogue",
    "tier": "approved",
    "status": "Prescription (US, approved as Gattex)",
-   "sport": "Prohibited at all times (WADA S0) outside approved medical use",
+   "sport": "Not named on the WADA Prohibited List, and S0 doesn't apply to approved medicines. Check Global DRO before use in tested sport",
    "uses": "Short bowel syndrome",
    "mechanism": "Stimulates growth of the intestinal lining to improve absorption.",
    "evidence_text": "Reduces the need for IV nutrition in short bowel syndrome.",
@@ -3014,14 +3014,14 @@
    "name": "Orforglipron",
    "kind": "peptide",
    "category": "Oral GLP-1 receptor agonist (small molecule, grouped with GLP-1 peptides)",
-   "tier": "trial",
-   "status": "Investigational when this was written; the maker has applied for FDA approval. Check current status",
-   "sport": "Prohibited at all times (WADA S0) until approved",
-   "uses": "Obesity and type 2 diabetes (trials)",
+   "tier": "approved",
+   "status": "Prescription (US, FDA-approved April 2026 as Foundayo for weight management)",
+   "sport": "Not named on the WADA Prohibited List, and S0 doesn't apply to approved medicines. Check Global DRO before use in tested sport",
+   "uses": "Chronic weight management; studied in type 2 diabetes",
    "mechanism": "A daily pill that activates the GLP-1 receptor without being a peptide.",
-   "evidence_text": "Phase 3 trials: about 11–12% average weight loss and lower HbA1c.",
-   "risks": "Nausea, vomiting and other GI side effects similar to injectable GLP-1 drugs.",
-   "labs": "Trial-managed",
+   "evidence_text": "Phase 3 (ATTAIN-1): about 11–12% average weight loss at the highest dose over 72 weeks. No food or water timing rules, unlike oral semaglutide.",
+   "risks": "Nausea, vomiting and other GI side effects; 5–10% stopped treatment in trials.",
+   "labs": "HbA1c, weight, body composition",
    "sections": [
     "peptides"
    ],

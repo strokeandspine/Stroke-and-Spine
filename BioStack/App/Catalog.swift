@@ -116,3 +116,8 @@ final class Catalog {
                        researchWarning: file.research_warning, resources: file.resources, apps: file.apps)
     }
 }
+
+/// Published URLs. Replace the placeholder domain before release.
+enum AppLinks {
+    static let privacy = URL(string: "https://example.com/biostack-privacy.html")!
+}

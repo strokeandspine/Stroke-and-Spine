@@ -310,7 +310,7 @@ function viewLog() {
   <section class="panel">${rows.length ? `<div class="tablewrap"><table><tr><th>Date</th><th>Time</th><th>Item</th><th>Dose</th><th>Note</th><th></th></tr>${rows.slice(0, 200).map(l => `<tr><td class="num">${l.date}</td><td class="num">${esc(l.time || "")}</td><td>${esc(l.name)}</td><td>${esc(l.dose)}</td><td>${esc(l.note)}</td><td><button data-dellog="${l.uid}" aria-label="Delete entry">Delete</button></td></tr>`).join("")}</table></div>` : `<div class="empty">Nothing logged yet. Tick items on <a href="#today">Today</a> to log them.</div>`}
   <div class="row"><button id="exportBtn">Copy my data (JSON)</button><button id="wipeBtn">Delete all my data</button></div>
   <textarea id="exportBox" rows="6" hidden readonly></textarea>
-  <p class="muted" style="font-size:.82rem">Your data stays in this browser. Nothing is sent anywhere.</p></section>`;
+  <p class="muted" style="font-size:.82rem">Your data stays in this browser. Nothing is sent anywhere. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p></section>`;
 }
 
 function viewApps() {

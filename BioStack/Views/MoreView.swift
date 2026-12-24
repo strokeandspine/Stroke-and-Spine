@@ -38,7 +38,10 @@ struct MoreView: View {
                 Section {
                     Button("Delete all my data", role: .destructive) { confirmWipe = true }
                 } footer: {
-                    Text("BioStack stores everything on this iPhone. General information only, not medical advice.")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("BioStack stores everything on this iPhone. General information only, not medical advice.")
+                        Link("Privacy policy", destination: AppLinks.privacy)
+                    }
                 }
             }
             .navigationTitle("More")

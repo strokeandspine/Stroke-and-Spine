@@ -37,7 +37,7 @@ GOALS = [
 ]
 
 S = """
-Creatine monohydrate | Performance | 3–5 g daily | Any time; consistency matters more than timing | A | strength,hypertrophy,cognition,longevity | Optional loading of 20 g/day for 5–7 days saturates muscle faster. Can raise serum creatinine without harming the kidneys, so tell whoever reads your labs.
+Creatine monohydrate | Performance | 3–5 g daily | Any time; consistency matters more than timing | A | strength,hypertrophy,cognition,longevity | The most studied sports supplement, with a good safety record. Optional loading of 20 g/day for 5–7 days saturates muscle faster. Can raise serum creatinine without harming the kidneys, so tell whoever reads your labs.
 Whey protein | Protein | 20–40 g per serving, toward 1.6–2.2 g protein/kg/day in total | After training or with meals | A | hypertrophy,strength,recovery,bodycomp | Count it toward total daily protein rather than adding on top. Isolate suits lactose sensitivity.
 Casein protein | Protein | 30–40 g | Before bed | B | hypertrophy,recovery | Slow digestion supports overnight muscle protein synthesis.
 Plant protein blend | Protein | 25–40 g per serving | With meals | B | hypertrophy,bodycomp | Pea + rice blends match whey best; slightly higher servings make up for lower leucine.
@@ -45,7 +45,7 @@ Essential amino acids (EAAs) | Protein | 10–15 g | Around training | C | hyper
 Branched-chain amino acids (BCAAs) | Protein | 5–10 g | Around training | D | recovery | Little benefit when total protein intake is adequate; EAAs or whole protein are better.
 Leucine | Protein | 2–3 g per meal | With lower-protein meals | C | hypertrophy | Most useful for older adults with low appetite.
 HMB | Performance | 3 g daily, split | With meals | C | hypertrophy,recovery | Benefits mainly in untrained or older people and during calorie restriction.
-Caffeine | Stimulant | 3–6 mg/kg | 30–60 minutes before exercise | A | endurance,strength,cognition,bodycomp | Keep to about 400 mg/day for healthy adults and stop 8+ hours before bed. Avoid with arrhythmias, uncontrolled blood pressure or pregnancy beyond 200 mg.
+Caffeine | Stimulant | 3–6 mg/kg | 30–60 minutes before exercise | A | endurance,strength,cognition,bodycomp | Keep to about 400 mg/day for healthy adults and stop 8+ hours before bed. Pregnancy: no more than 200 mg/day. Caution with arrhythmias or uncontrolled blood pressure.
 L-theanine | Nootropic | 100–200 mg | With caffeine, or in the evening | B | cognition,stress,sleep | Smooths caffeine jitters; 2:1 theanine to caffeine is common.
 Beta-alanine | Performance | 3.2–6.4 g daily in 0.8–1.6 g doses | With meals, daily for 4+ weeks | A | endurance,strength | Helps efforts of 1–4 minutes. Tingling (paresthesia) is harmless; sustained-release forms reduce it.
 Citrulline malate | Performance | 6–8 g | 60 minutes before training | B | endurance,strength,heart | Raises arginine and nitric oxide more reliably than arginine itself.
@@ -62,7 +62,7 @@ Acetyl-L-carnitine | Nootropic | 500–2,000 mg | Morning | C | cognition,stress
 Tart cherry | Recovery | 480 mg extract or 30 ml concentrate twice daily | Around hard training blocks | C | recovery,sleep | Avoid constant use if you want maximal training adaptation from inflammation.
 Collagen peptides | Recovery | 10–15 g with ~50 mg vitamin C | 30–60 minutes before tendon/joint loading | C | joints,skin,recovery | Not a complete protein; don't count toward muscle-building protein.
 Glutamine | Amino acid | 5–10 g | Any time | D | gut,recovery | Little performance effect in healthy athletes.
-Vitamin D3 | Vitamin | 1,000–4,000 IU daily, guided by 25(OH)D blood level | With a meal containing fat | A | immunity,joints,longevity,hormones | Stay at or under 4,000 IU/day unless a clinician prescribes more. Retest after 8–12 weeks.
+Vitamin D3 | Vitamin | 1,000–4,000 IU daily, guided by 25(OH)D blood level | With a meal containing fat | B | immunity,joints,longevity,hormones | Strong evidence for correcting deficiency; large trials (VITAL, D-Health) found no benefit for cancer, heart disease or fractures in people who weren't deficient. Stay at or under 4,000 IU/day unless a clinician prescribes more. Retest after 8–12 weeks.
 Vitamin K2 (MK-7) | Vitamin | 90–200 mcg | With fat-containing food | C | joints,heart | Do not take with warfarin unless your clinician agrees.
 Vitamin C | Vitamin | 200–1,000 mg | Split through the day | B | immunity,skin | Mega-doses around training may blunt adaptations; kidney stone risk above 1 g/day.
 Vitamin B12 | Vitamin | 250–1,000 mcg | Daily | A | cognition,longevity | Important for vegans, people over 50 and metformin users. Treats deficiency only.
@@ -70,7 +70,7 @@ Folate (methylfolate) | Vitamin | 400 mcg DFE | Daily | A | heart,cognition | Es
 B-complex | Vitamin | About 100% of daily values | Morning with food | C | cognition,stress | Bright yellow urine from riboflavin is normal. Biotin interferes with many lab tests: stop 2–3 days before blood work.
 Vitamin E | Vitamin | 15 mg (22 IU) daily from food and supplements | With food | D | skin | Avoid high-dose supplements: linked to higher prostate cancer risk and bleeding.
 Multivitamin | Vitamin | 1 serving daily | With breakfast | B | longevity,cognition,immunity | Large trials (COSMOS) found modest cognitive benefits in older adults.
-Iron | Mineral | 18–65 mg elemental, only when ferritin or iron is low | Alternate days, with vitamin C, away from coffee, tea and calcium | A | endurance | Test before you take it. Excess iron is harmful, especially with hemochromatosis.
+Iron | Mineral | 18–65 mg elemental, only when ferritin or iron is low | Alternate days, with vitamin C, away from coffee, tea and calcium | A | endurance | Test before you take it. Excess iron is harmful, especially with hemochromatosis. Keep away from children: iron overdose is a leading cause of poisoning deaths in young children.
 Magnesium glycinate | Mineral | 200–400 mg elemental | Evening | B | sleep,stress,recovery | Supplemental upper limit is 350 mg/day for most adults; above that diarrhoea is common. Caution with kidney disease.
 Magnesium L-threonate | Mineral | 1.5–2 g compound (~144 mg magnesium) | Evening | C | cognition,sleep | Marketed for brain uptake; human trials are small.
 Zinc | Mineral | 8–11 mg; 15–30 mg if low | With food | B | immunity,hormones,skin | Long-term intake above 40 mg/day causes copper deficiency.
@@ -80,7 +80,7 @@ Iodine | Mineral | 150 mcg | Daily | B | hormones | Excess can trigger thyroid p
 Selenium | Mineral | 55–100 mcg | Daily | B | immunity,hormones | Upper limit 400 mcg/day. Two Brazil nuts ≈ 100–200 mcg.
 Boron | Mineral | 3–10 mg | With food | C | joints,hormones | Small studies only.
 Chromium picolinate | Mineral | 200–1,000 mcg | With meals | D | metabolic | Small effects on glucose at best.
-Omega-3 (EPA + DHA) | Fatty acid | 1–3 g combined EPA+DHA | With meals | A | heart,longevity,joints,cognition,stress | Above 3 g/day may raise atrial fibrillation and bleeding risk. Check with your clinician if you take blood thinners.
+Omega-3 (EPA + DHA) | Fatty acid | 1–3 g combined EPA+DHA | With meals | A | heart,longevity,joints,cognition,stress | Lowers triglycerides reliably. Primary-prevention trials (VITAL) showed no clear heart benefit; prescription EPA at 4 g/day reduced events in high-risk people (REDUCE-IT). Doses above about 1 g/day are linked to a small rise in atrial fibrillation risk, mainly in people at high cardiovascular risk. Check with your clinician if you take blood thinners.
 Plant sterols | Heart | 1.5–3 g daily | With meals | A | heart | Lowers LDL by 6–12%.
 Psyllium husk | Fibre | 5–10 g with a full glass of water | Before meals | A | heart,metabolic,gut,bodycomp | Lowers LDL and blunts glucose spikes. Separate from medications by 2 hours.
 Red yeast rice | Heart | 1.2–2.4 g, standardised products only | Evening | C | heart | Contains monacolin K, identical to lovastatin, with the same risks. Product quality varies; a 2024 Japanese outbreak of kidney injury was linked to contaminated products. Don't combine with statins.
@@ -104,7 +104,7 @@ Lutein + zeaxanthin | Antioxidant | 10 mg lutein + 2 mg zeaxanthin | With food |
 N-acetylcysteine (NAC) | Antioxidant | 600–1,200 mg | Daily | C | longevity,immunity | Glutathione precursor. High doses around training may blunt adaptations.
 Liposomal glutathione | Antioxidant | 250–1,000 mg | Daily | D | longevity | Oral absorption is debated.
 Nicotinamide riboside (NR) | Longevity | 300–1,000 mg | Morning | C | longevity | Raises NAD+ in blood reliably; clinical benefits are not yet shown.
-NMN | Longevity | 250–1,000 mg | Morning | C | longevity | Raises NAD+; human outcome data are limited. US regulatory status has changed over time.
+NMN | Longevity | 250–1,000 mg | Morning | C | longevity | Raises NAD+; human outcome data are limited. FDA confirmed in September 2025 that NMN can be sold as a supplement in the US; that decision faces a legal challenge.
 Resveratrol | Longevity | 150–500 mg | With fat-containing food | D | longevity,heart | Human results are inconsistent.
 Quercetin | Longevity | 500–1,000 mg | With food | C | longevity,immunity | Studied as a senolytic alongside other drugs. CYP interactions.
 Fisetin | Longevity | 100–500 mg | With fat-containing food | D | longevity | Senolytic trials in humans are ongoing; results not yet established.
@@ -113,7 +113,7 @@ Urolithin A | Longevity | 500–1,000 mg | Daily | C | longevity,endurance | Sma
 Calcium alpha-ketoglutarate (Ca-AKG) | Longevity | 1 g | Daily | D | longevity | Mostly animal data; human trials ongoing.
 Sulforaphane (broccoli sprout) | Longevity | 10–40 mg sulforaphane, or glucoraphanin with myrosinase | With food | C | longevity | Activates Nrf2 antioxidant pathways.
 Pycnogenol (pine bark) | Antioxidant | 100–200 mg | Daily | C | heart,skin | Modest blood pressure and circulation effects.
-Ashwagandha (root extract) | Adaptogen | 300–600 mg standardised extract | Daily or evening | B | stress,sleep,strength | Rare liver injury reported. Avoid in pregnancy; caution with thyroid disease.
+Ashwagandha (root extract) | Adaptogen | 300–600 mg standardised extract | Daily or evening | B | stress,sleep,strength | Rare liver injury reported. Avoid in pregnancy; caution with thyroid disease and autoimmune conditions. Restricted in some European countries (e.g. Denmark) over safety concerns.
 Rhodiola rosea | Adaptogen | 200–600 mg (3% rosavins) | Morning | C | stress,endurance,cognition | Can feel stimulating; avoid late in the day.
 Panax ginseng | Adaptogen | 200–400 mg extract | Morning | C | cognition,immunity,stress | May interact with warfarin and diabetes medication.
 Tongkat ali | Adaptogen | 200–400 mg standardised extract | Morning | C | hormones,stress | Small trials; quality and contamination vary.
@@ -129,7 +129,7 @@ Alpha-GPC | Nootropic | 300–600 mg | Morning or before training | C | cognitio
 Citicoline (CDP-choline) | Nootropic | 250–500 mg | Morning | C | cognition | Attention benefits in small trials.
 L-tyrosine | Nootropic | 500–2,000 mg | 60 minutes before demanding tasks | C | cognition,stress | Avoid with MAO inhibitors or hyperthyroidism.
 5-HTP | Mood | 50–200 mg | Evening | D | stress,sleep | Risk of serotonin syndrome with SSRIs, SNRIs, triptans or MAOIs: do not combine.
-Melatonin | Sleep | 0.3–3 mg | 30–60 minutes before bed | B | sleep | Low doses work as well as high ones. Useful for jet lag and shift work.
+Melatonin | Sleep | 0.3–3 mg | 30–60 minutes before bed | B | sleep | Low doses work as well as high ones. Useful for jet lag and shift work. US gummies have tested at 74–347% of the labelled amount; keep away from children.
 Glycine | Sleep | 3 g | Before bed | C | sleep | Small trials show improved sleep quality.
 Apigenin | Sleep | 50 mg | Before bed | D | sleep | Chamomile compound; limited human data.
 GABA | Sleep | 100–300 mg | Before bed | D | sleep,stress | Unclear whether it crosses into the brain.
@@ -145,7 +145,7 @@ RX = [
      "Lowers liver glucose output and improves insulin sensitivity.",
      "TAME trial is testing it as an ageing drug. May blunt muscle and VO2 max gains from training in healthy people.",
      "GI upset, B12 deficiency, rare lactic acidosis (mainly kidney disease).", "HbA1c, fasting glucose, B12, kidney function (eGFR)", "metabolic,longevity"),
-    ("Semaglutide", "GLP-1 receptor agonist (biologic peptide)", "Prescription (US, FDA-approved)", "Type 2 diabetes, obesity, cardiovascular risk reduction",
+    ("Semaglutide", "GLP-1 receptor agonist (biologic peptide)", "Prescription (US, FDA-approved)", "Type 2 diabetes, obesity, cardiovascular risk reduction; available as weekly injections and as daily tablets",
      "Mimics GLP-1 to slow stomach emptying, cut appetite and improve insulin release.",
      "SELECT trial: 20% fewer major cardiovascular events. 15% average weight loss in obesity trials.",
      "Nausea, vomiting, muscle and lean-mass loss, gallbladder disease, pancreatitis; avoid with personal/family history of medullary thyroid cancer.", "HbA1c, lipids, body composition (DEXA), kidney function", "bodycomp,metabolic,heart,longevity"),
@@ -157,7 +157,7 @@ RX = [
      "Daily GLP-1 agonist.", "Less weight loss than weekly agents; cardiovascular benefit shown (LEADER).",
      "GI effects, gallbladder and pancreatitis risk.", "HbA1c, weight", "bodycomp,metabolic"),
     ("Retatrutide", "GIP/GLP-1/glucagon triple agonist", "Investigational — not approved", "Obesity (phase 3 trials)",
-     "Adds glucagon-receptor activity to raise energy expenditure.", "Phase 2: about 24% weight loss at 48 weeks.",
+     "Adds glucagon-receptor activity to raise energy expenditure.", "Phase 2: about 24% weight loss at 48 weeks. Phase 3 (TRIUMPH) results are being reported; check for updates.",
      "Long-term safety unknown. Not legally available outside trials.", "Trial-managed", "bodycomp,metabolic"),
     ("Empagliflozin", "SGLT2 inhibitor", "Prescription (US)", "Type 2 diabetes, heart failure, chronic kidney disease",
      "Makes the kidneys excrete glucose.", "Strong heart and kidney protection; extended lifespan in male mice (ITP, canagliflozin).",
@@ -184,7 +184,7 @@ RX = [
     ("Telmisartan", "Angiotensin receptor blocker", "Prescription (US)", "High blood pressure",
      "Blocks angiotensin II; partial PPAR-gamma activity.", "Strong blood pressure outcome data.",
      "High potassium, dizziness, kidney effects; not in pregnancy.", "Blood pressure, potassium, kidney function", "heart,metabolic"),
-    ("Testosterone replacement therapy", "Androgen (hormone therapy)", "Prescription, controlled substance (US Schedule III)", "Diagnosed male hypogonadism",
+    ("Testosterone replacement therapy", "Androgen (hormone therapy)", "Prescription, controlled substance (US Schedule III); prohibited at all times in sport (WADA S1) without a therapeutic use exemption", "Diagnosed male hypogonadism",
      "Replaces testosterone when the body makes too little.", "Improves symptoms in confirmed deficiency. TRAVERSE trial: no increase in major cardiovascular events in men with hypogonadism.",
      "Raised haematocrit, infertility and testicular shrinkage, acne, sleep apnoea, prostate effects. Use without a diagnosis is illegal and unsafe.", "Total and free testosterone, haematocrit, PSA, estradiol, lipids", "hormones"),
     ("Menopausal hormone therapy", "Estrogen ± progestogen", "Prescription (US)", "Menopause symptoms, bone loss prevention",
@@ -193,7 +193,7 @@ RX = [
     ("Levothyroxine", "Thyroid hormone", "Prescription (US)", "Hypothyroidism",
      "Replaces thyroxine (T4).", "Standard treatment for deficiency only.",
      "Over-treatment causes arrhythmia and bone loss.", "TSH, free T4", "hormones"),
-    ("DHEA", "Adrenal hormone precursor", "Dietary supplement in the US; prescription or banned elsewhere; banned in sport (WADA)", "Adrenal insufficiency (specialist use)",
+    ("DHEA", "Adrenal hormone precursor", "Dietary supplement in the US; prescription or banned elsewhere; prohibited at all times in sport (WADA S1)", "Adrenal insufficiency (specialist use)",
      "Converted into testosterone and estrogen.", "Benefits in healthy people are inconsistent.",
      "Acne, hair loss, hormone-sensitive cancer concerns.", "DHEA-S, sex hormones", "hormones"),
     ("Finasteride", "5-alpha-reductase inhibitor", "Prescription (US)", "Male pattern hair loss, enlarged prostate",
@@ -206,7 +206,7 @@ RX = [
     ("Low-dose naltrexone", "Opioid antagonist (off-label low dose)", "Prescription (US), off-label", "Off-label for fibromyalgia, some autoimmune conditions",
      "Brief opioid-receptor blockade with possible anti-inflammatory effects.", "Small trials only.",
      "Vivid dreams, insomnia; blocks opioid painkillers.", "None routine", "stress,recovery"),
-    ("Modafinil", "Wakefulness-promoting agent", "Prescription, controlled (US Schedule IV); banned in sport (WADA)", "Narcolepsy, shift-work disorder, sleep apnoea fatigue",
+    ("Modafinil", "Wakefulness-promoting agent", "Prescription, controlled (US Schedule IV); prohibited in competition (WADA S6)", "Narcolepsy, shift-work disorder, sleep apnoea fatigue",
      "Increases dopamine and other wake-promoting signals.", "Modest cognitive effects in sleep-deprived people.",
      "Insomnia, headache, rare severe skin reactions; reduces hormonal contraceptive effect.", "None routine", "cognition"),
     ("Dasatinib + quercetin", "Senolytic combination (investigational)", "Dasatinib is a prescription cancer drug; senolytic use is experimental", "Chronic myeloid leukaemia (dasatinib)",
