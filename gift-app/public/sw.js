@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached so the gift list opens without a
 // connection. Prices and products always come from the network.
-const CACHE = 'merrycart-v2';
+const CACHE = 'merrycart-v3';
 const SHELL = ['/', '/index.html', '/app.js', '/styles.css', '/icon.svg', '/manifest.webmanifest', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
