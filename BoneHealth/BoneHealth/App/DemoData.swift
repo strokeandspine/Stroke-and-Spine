@@ -81,7 +81,7 @@ enum DemoData {
         let history: [(HistoryKind, String, Bool, String)] = [
             (.condition, "Acid reflux (GERD)", true, "Takes omeprazole most days"),
             (.condition, "Early menopause at 44", false, ""),
-            (.surgery, "Right wrist fracture repair", false, "Plate and screws, 2021"),
+            (.surgery, "Right wrist fracture repair", false, "Plate and screws"),
             (.allergy, "Penicillin", true, "Rash"),
             (.medication, "Omeprazole 20 mg daily", true, ""),
             (.familyHistory, "Mother broke her hip at 79", false, ""),
