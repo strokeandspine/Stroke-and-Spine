@@ -46,7 +46,13 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             > build.log 2>&1 && status=0 || status=$?
           grep -E "error:|Test Case .* failed|XCTAssert|\*\* (BUILD|TEST)|Executed" build.log | tail -200 || true
-          if [ $status -ne 0 ]; then grep -E "error:" build.log | sort -u | head -150; fi
+          if [ $status -ne 0 ]; then
+            grep -E "error:" build.log | sort -u | head -150
+            echo "----- UI test output -----"
+            grep -nE "UITests|Testing failed|Failure|failed|Restarting after|crash|timed out" build.log | grep -v "with 0 failures" | head -150
+            echo "----- end of build.log -----"
+            tail -80 build.log
+          fi
           exit $status
 
       - name: SpineCare
@@ -68,7 +74,29 @@ jobs:
           if [ -d TestResults.xcresult ]; then
             xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots || true
           fi
-          ls screenshots | head -50
+          ls screenshots | head -80
+          if [ -d TestResults.xcresult ]; then
+            xcrun xcresulttool get test-results tests --path TestResults.xcresult > tests.json 2>/dev/null || true
+            python3 -c "
+          import json
+          d=json.load(open('tests.json'))
+          def walk(n,depth=0):
+              if n.get('nodeType') in ('Test Case','Failure Message','Test Suite','Unit test bundle','UI test bundle'):
+                  if n.get('result')!='Passed' or n.get('nodeType')=='Failure Message':
+                      print('  '*depth+n.get('nodeType','')+': '+n.get('name','')+' -> '+str(n.get('result')))
+              for c in n.get('children',[]): walk(c,depth+1)
+          for t in d.get('testNodes',[]): walk(t)
+          " || true
+          fi
+          # Small JPEG copies printed into the log, so they can be read without downloading the artifact.
+          mkdir -p small
+          for f in screenshots/*.png screenshots/*.jpeg screenshots/*.jpg; do
+            [ -f "$f" ] || continue
+            n=$(basename "$f"); n="${n%.*}"
+            sips -s format jpeg -s formatOptions 45 -Z 800 "$f" --out "small/$n.jpg" >/dev/null 2>&1 || continue
+            echo "SHOT-BEGIN $n"; base64 -i "small/$n.jpg" | tr -d '\n'; echo; echo "SHOT-END"
+          done
+          [ -f screenshots/manifest.json ] && { echo "MANIFEST-BEGIN"; cat screenshots/manifest.json | tr -d '\n'; echo; echo "MANIFEST-END"; } || true
 
       - name: Upload screenshots
         if: always()

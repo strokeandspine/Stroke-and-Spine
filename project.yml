@@ -90,6 +90,7 @@ targets:
     settings:
       base:
         TEST_TARGET_NAME: StrongerYears
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   StrongerYears:
     build:
