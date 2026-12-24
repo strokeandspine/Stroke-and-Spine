@@ -1,0 +1,10 @@
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+build/
+.DS_Store
+SmoothieLab/Resources/Info.plist
+__pycache__/
+build.log
+test.log
+launch.png
