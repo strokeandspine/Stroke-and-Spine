@@ -44,7 +44,9 @@ Unit tests for the catalog, workout builder, settings, schedule and progression 
 
 > **Content is a draft.** All exercise, guide and health check wording needs review by a physician and a physical therapist or exercise physiologist before release, like the back pain app's content (see `docs/CONTENT_REVIEW.md`).
 
-**Not yet built for Stronger Years:** exercise videos and pictures, workout reminders, Apple Health (workouts and heart rate), Apple Watch, metric (kg) units, a printable report for the doctor, and a Premium subscription.
+**Also in Stronger Years:** workout-day reminders, pounds or kilograms, optional saving of finished workouts to Apple Health, a 30/90-day report for the doctor (shareable PDF), and an app icon. A UI test (`StrongerYearsUITests`) walks through the whole app and CI prints its screenshots; see `docs/screenshots/`.
+
+**Not yet built for Stronger Years:** exercise videos and pictures, reading heart rate from Apple Health, Apple Watch, and a Premium subscription.
 
 ## Build and run (requires a Mac)
 
