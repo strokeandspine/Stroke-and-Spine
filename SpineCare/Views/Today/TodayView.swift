@@ -49,8 +49,10 @@ struct TodayView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    if todaysCheckIn?.isFlare == true { flareCard }
                     healthCard
                     if !dueQuestionnaires.isEmpty { questionnairesCard }
+                    tipCard
                     quickActions
                 }
                 .padding()
@@ -164,6 +166,33 @@ struct TodayView: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+
+    private var tipCard: some View {
+        let tip = EducationLibrary.tip(for: Date())
+        return NavigationLink { ArticleView(article: tip) } label: {
+            Card {
+                Label("Tip of the day", systemImage: "lightbulb").font(.headline)
+                Text(tip.keyPoint)
+                Text("Read: \(tip.title)").font(.subheadline).foregroundStyle(Color.accentColor)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var flareCard: some View {
+        NavigationLink { FlarePlanView() } label: {
+            Card {
+                HStack {
+                    Label("Having a flare? Open your plan", systemImage: "flame").font(.headline).foregroundStyle(.orange)
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                }
+                Text("Most flares settle within days. Keep moving gently and check for warning signs if anything is new.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     private var quickActions: some View {

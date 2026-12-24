@@ -6,6 +6,31 @@ You need a paid Apple Developer Program membership ($99 a year), enrolled as an 
 
 ---
 
+## 0. Join the Apple Developer Program (do this first)
+
+App Store Connect only works once your Apple ID is enrolled in the Apple Developer Program. Only you can enroll, because Apple verifies your identity, takes payment and asks you to accept a legal agreement.
+
+**Before you start**
+- An Apple ID with **two-factor authentication** turned on (iPhone Settings → [your name] → Sign-In & Security). Use the Apple ID you want to own the app long-term, ideally a business email.
+- $99 a year, paid by card.
+- Decide whether to enroll as an **individual** or an **organization**:
+
+| | Individual | Organization (recommended) |
+|---|---|---|
+| Seller name on the App Store | Your personal legal name | Your company name |
+| You need | A government photo ID | A legal entity (LLC, corporation…), a free **D-U-N-S number**, a website on the company's domain, a work email on that domain, and the legal authority to sign for the company |
+| Typical time | Same day to 2 days | 1–2 weeks (getting a D-U-N-S number can take about 5 business days) |
+| Team members | Just you | You can add colleagues and roles |
+
+**Enroll**
+1. The fastest way is the **Apple Developer** app on your iPhone (free from the App Store). Sign in, tap **Account → Enroll Now**, and follow the steps, including scanning your photo ID.
+2. Or go to https://developer.apple.com/programs/enroll/ on a computer.
+3. For an organization, Apple first checks your D-U-N-S number. If you don't have one, use Apple's free D-U-N-S lookup and request link on the enrollment page. Apple may phone you to verify the company.
+4. Pay the $99 fee and wait for the "Welcome to the Apple Developer Program" email.
+5. Sign in at https://appstoreconnect.apple.com with the same Apple ID and continue with step 1 below.
+
+While you wait, you can still build and run the app in the iPhone simulator with any Apple ID, including test purchases using the local StoreKit file.
+
 ## 1. Agreements, tax and banking
 
 App Store Connect → **Business**: accept the **Paid Applications Agreement**, then add bank and tax details. Subscriptions can't be tested in TestFlight or sold until this shows as *Active*.
@@ -81,7 +106,7 @@ Subscription → **Subscription Prices → Introductory Offers → +**
 - **Review notes:**
 
 ```
-Premium unlocks the Core and strength, Leg pain and Desk worker programs, the full exercise library, and 90-day/1-year trends. To view: Exercise tab → tap any program marked Premium, or Trends → 90 days. Safety features remain free.
+Premium unlocks the Core and strength, Leg pain and Desk worker programs, the full exercise library, 90-day/1-year trends, and the coping tools (More → Coping tools). To view: Exercise tab → tap any program marked Premium, or Trends → 90 days. Safety features remain free.
 ```
 
 The first subscriptions have to be submitted **together with the first app version** (attach them on the version page under *In-App Purchases and Subscriptions*).
@@ -143,6 +168,12 @@ GUIDED EXERCISE AND REHAB
 • Programs for getting started, early recovery after surgery, core strength, leg pain (sciatica) and desk workers
 • Programs that suggest when to progress — or ease off — based on how your back responds
 
+LEARN AND COPE
+• Short, plain-language articles on what back pain means, what scans really show, sleep, flare-ups, medicines and more
+• Relaxation and breathing exercises, and a personal flare-up plan for bad days
+• Coping tools based on CBT and ACT: thought records, a pacing planner and values-based goals
+• A simple daily eating-habits score with practical tips
+
 YOUR SPINE HISTORY IN ONE PLACE
 • Record surgeries, injections, scans and therapy, with levels, implants and how much each one helped
 • Attach photos of reports and discharge instructions
@@ -161,7 +192,7 @@ PRIVATE BY DESIGN
 • Export or delete everything at any time
 
 FREE AND PREMIUM
-Daily check-ins, questionnaires, warning-sign checks, the medicine log, your spine history, 30-day trends, the appointment report and two exercise programs are free. Stroke & Spine Premium adds all exercise programs, the full exercise library and long-term trends and insights. Premium is available as a monthly or annual subscription with a 1-week free trial.
+Daily check-ins, questionnaires, warning-sign checks, the medicine log, your spine history, 30-day trends, the appointment report, all articles, relaxation exercises, the flare-up plan, the eating-habits score and two exercise programs are free. Stroke & Spine Premium adds all exercise programs, the full exercise library, long-term trends and the coping tools (thought records, pacing planner, values and goals). Premium is available as a monthly or annual subscription with a 1-week free trial.
 
 Payment is charged to your Apple ID at confirmation of purchase or when the free trial ends. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in your Apple ID settings.
 
@@ -216,7 +247,7 @@ HealthKit: the app reads step count and sleep analysis (read-only) to display al
 
 Medical content (Guideline 1.4.1): the app does not diagnose or recommend treatment. The warning-sign check only tells users how urgently to seek care. Medicine tracking compares the user's logged doses with standard US OTC label limits and never suggests a dose. Questionnaires are validated instruments used under licence/permission. Sources and citations are listed in More → About and disclaimer → Sources. A medical disclaimer is shown and accepted at onboarding.
 
-Subscriptions: Premium (monthly/annual, 1-week free trial) unlocks additional exercise programs, the full exercise library and long-term trends. All safety features are free. To see the paywall: Exercise tab → tap a program marked "Premium".
+Subscriptions: Premium (monthly/annual, 1-week free trial) unlocks additional exercise programs, the full exercise library, long-term trends and the coping tools (thought records, pacing planner, values). All safety features and all education are free. To see the paywall: Exercise tab → tap a program marked "Premium".
 ```
 
 ### Version release
@@ -235,10 +266,14 @@ Choose **Manually release this version** for the first launch so you control the
 
 ## 9. Hosting the privacy policy, terms and support pages
 
-`docs/site/` contains ready-to-upload pages: `privacy.html`, `terms.html` and `support.html`. Upload them to your own website, for example `https://[your-domain]/privacy`. Any static web host works. Squarespace, Wix or WordPress pages are fine too: paste the content from the Markdown files in `docs/legal/`.
+These pages are part of the company website in `website/`, at:
 
-The pages are regenerated from the Markdown with:
+- `https://strokeandspineneuroscience.com/app/privacy/`
+- `https://strokeandspineneuroscience.com/app/terms/`
+- `https://strokeandspineneuroscience.com/app/support/`
+
+The app already links to these addresses (`AppLinks` in `SpineCare/App/AppServices.swift`). They go live once the domain is bought and connected; see `website/README.md`. After editing `docs/legal/*.md`, rebuild the pages with:
 
 ```
-python3 docs/site/build.py
+python3 scripts/build_app_pages.py
 ```

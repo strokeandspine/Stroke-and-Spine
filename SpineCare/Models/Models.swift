@@ -263,9 +263,160 @@ final class ExerciseSession {
     }
 }
 
+/// One day's eating habits (see `NutritionScore`).
+@Model
+final class NutritionLog {
+    var date: Date
+    var fruitVegServings: Int
+    var waterGlasses: Int
+    var proteinAtMeals: Bool
+    var wholeGrains: Bool
+    var sugaryDrinks: Int
+    var ultraProcessedSnacks: Int
+    var alcoholDrinks: Int
+    var caffeineAfter2pm: Bool
+
+    init(date: Date = Date(), day: NutritionDay = NutritionDay()) {
+        self.date = date
+        fruitVegServings = day.fruitVegServings
+        waterGlasses = day.waterGlasses
+        proteinAtMeals = day.proteinAtMeals
+        wholeGrains = day.wholeGrains
+        sugaryDrinks = day.sugaryDrinks
+        ultraProcessedSnacks = day.ultraProcessedSnacks
+        alcoholDrinks = day.alcoholDrinks
+        caffeineAfter2pm = day.caffeineAfter2pm
+    }
+
+    var day: NutritionDay {
+        get {
+            NutritionDay(fruitVegServings: fruitVegServings, waterGlasses: waterGlasses, proteinAtMeals: proteinAtMeals,
+                         wholeGrains: wholeGrains, sugaryDrinks: sugaryDrinks, ultraProcessedSnacks: ultraProcessedSnacks,
+                         alcoholDrinks: alcoholDrinks, caffeineAfter2pm: caffeineAfter2pm)
+        }
+        set {
+            fruitVegServings = newValue.fruitVegServings
+            waterGlasses = newValue.waterGlasses
+            proteinAtMeals = newValue.proteinAtMeals
+            wholeGrains = newValue.wholeGrains
+            sugaryDrinks = newValue.sugaryDrinks
+            ultraProcessedSnacks = newValue.ultraProcessedSnacks
+            alcoholDrinks = newValue.alcoholDrinks
+            caffeineAfter2pm = newValue.caffeineAfter2pm
+        }
+    }
+
+    var score: Double { NutritionScore.score(day) }
+}
+
+/// A CBT-style thought record.
+@Model
+final class ThoughtRecord {
+    var date: Date
+    var situation: String
+    var thought: String
+    var feeling: String
+    var intensityBefore: Int
+    /// Raw values of `ThinkingTrap`.
+    var trapsRaw: [String]
+    var balancedThought: String
+    var intensityAfter: Int
+
+    init(date: Date = Date(), situation: String, thought: String, feeling: String, intensityBefore: Int,
+         traps: [ThinkingTrap], balancedThought: String, intensityAfter: Int) {
+        self.date = date
+        self.situation = situation
+        self.thought = thought
+        self.feeling = feeling
+        self.intensityBefore = intensityBefore
+        trapsRaw = traps.map(\.rawValue)
+        self.balancedThought = balancedThought
+        self.intensityAfter = intensityAfter
+    }
+
+    var traps: [ThinkingTrap] { trapsRaw.compactMap(ThinkingTrap.init(rawValue:)) }
+}
+
+/// One activity the person is pacing, with daily logs.
+@Model
+final class PacingGoal {
+    var activity: String
+    var baselineMinutes: Int
+    var goalMinutes: Int?
+    var startedOn: Date
+    var isActive: Bool
+    @Relationship(deleteRule: .cascade, inverse: \PacingLog.goal) var logs: [PacingLog]
+
+    init(activity: String, baselineMinutes: Int, goalMinutes: Int? = nil, startedOn: Date = Date()) {
+        self.activity = activity
+        self.baselineMinutes = baselineMinutes
+        self.goalMinutes = goalMinutes
+        self.startedOn = startedOn
+        isActive = true
+        logs = []
+    }
+
+    var currentWeek: Int { PacingCalculator.currentWeek(startedOn: startedOn) }
+    var todaysTarget: Int { PacingCalculator.target(baseline: baselineMinutes, week: currentWeek, goal: goalMinutes) }
+}
+
+@Model
+final class PacingLog {
+    var date: Date
+    var minutes: Int
+    var flared: Bool
+    var goal: PacingGoal?
+
+    init(date: Date = Date(), minutes: Int, flared: Bool) {
+        self.date = date
+        self.minutes = minutes
+        self.flared = flared
+    }
+}
+
+/// The person's own flare-up plan, written on a good day. There is only ever one.
+@Model
+final class FlarePlan {
+    var updatedAt: Date
+    var earlySigns: String
+    var whatHelps: String
+    var whatToAvoid: String
+    var medicinePlan: String
+    var contacts: String
+    var encouragement: String
+
+    init() {
+        updatedAt = Date()
+        earlySigns = ""
+        whatHelps = FlarePlanTemplate.helps
+        whatToAvoid = ""
+        medicinePlan = ""
+        contacts = ""
+        encouragement = FlarePlanTemplate.encouragement
+    }
+}
+
+/// An ACT values-based goal: a small step toward something that matters.
+@Model
+final class ValueGoal {
+    var createdAt: Date
+    var areaID: String
+    var value: String
+    var step: String
+    var completedAt: Date?
+
+    init(areaID: String, value: String, step: String) {
+        createdAt = Date()
+        self.areaID = areaID
+        self.value = value
+        self.step = step
+    }
+}
+
 enum AppSchema {
     static let models: [any PersistentModel.Type] = [
         PatientProfile.self, DailyCheckIn.self, QuestionnaireResponse.self, MedicationDose.self,
         SpineHistoryEntry.self, HistoryAttachment.self, RedFlagCheck.self, RehabEnrollment.self, ExerciseSession.self,
+        NutritionLog.self, ThoughtRecord.self, PacingGoal.self, PacingLog.self, FlarePlan.self, ValueGoal.self,
     ]
 }
