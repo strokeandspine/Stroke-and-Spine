@@ -1,0 +1,63 @@
+# XcodeGen spec for the IR Atlas iOS/iPadOS app.
+# On a Mac:  brew install xcodegen && cd ir-ios && xcodegen generate && open IRAtlas.xcodeproj
+# The web app in ../ir-app is copied into the bundle as the folder "ir-app" on every build,
+# so edits to the web app show up in the next build without touching this project.
+name: IRAtlas
+options:
+  bundleIdPrefix: com.strokeandspine
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2" # iPhone and iPad (two-pane layout on iPad)
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  IRAtlas:
+    type: application
+    platform: iOS
+    sources:
+      - path: IRAtlas
+      - path: ../ir-app
+        type: folder
+        buildPhase: resources
+    info:
+      path: IRAtlas/Info.plist
+      properties:
+        CFBundleDisplayName: "IR Atlas"
+        LSApplicationCategoryType: "public.app-category.medical"
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.strokeandspine.iratlas
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  IRAtlasTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: IRAtlasTests
+    dependencies:
+      - target: IRAtlas
+schemes:
+  IRAtlas:
+    build:
+      targets:
+        IRAtlas: all
+        IRAtlasTests: [test]
+    test:
+      targets:
+        - IRAtlasTests

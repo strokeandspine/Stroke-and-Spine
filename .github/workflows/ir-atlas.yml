@@ -1,0 +1,41 @@
+# Builds and tests IR Atlas: the web app's Node test suite, then the iOS app on a macOS simulator.
+name: IR Atlas
+on:
+  push:
+    paths: ['ir-app/**', 'ir-ios/**', '.github/workflows/ir-atlas.yml']
+  pull_request:
+    paths: ['ir-app/**', 'ir-ios/**', '.github/workflows/ir-atlas.yml']
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node ir-app/tests/run.mjs
+
+  ios:
+    needs: web
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+        working-directory: ir-ios
+      - name: Build and run unit tests on an iPhone simulator
+        working-directory: ir-ios
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          echo "Simulator: $UDID"
+          xcodebuild -project IRAtlas.xcodeproj -scheme IRAtlas -destination "id=$UDID" \
+            CODE_SIGNING_ALLOWED=NO test 2>&1 | tail -n 80
+      - name: Release build for devices (unsigned)
+        working-directory: ir-ios
+        run: |
+          set -o pipefail
+          xcodebuild -project IRAtlas.xcodeproj -scheme IRAtlas -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -n 40

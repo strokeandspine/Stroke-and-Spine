@@ -1,0 +1,81 @@
+# Archives IR Atlas, signs it and uploads it to App Store Connect (TestFlight), with no Mac needed.
+# Run it from GitHub: Actions → "IR Atlas release" → Run workflow.
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID   10-character Team ID (developer.apple.com → Membership details)
+#   ASC_KEY_ID      App Store Connect API key ID        (Users and Access → Integrations → App Store Connect API)
+#   ASC_ISSUER_ID   Issuer ID shown on that same page
+#   ASC_KEY_P8      Full text of the downloaded AuthKey_XXXXXXXXXX.p8 file
+# The API key needs the Admin role so Xcode can create the distribution certificate and profile.
+# The app record (bundle ID com.strokeandspine.iratlas) must already exist in App Store Connect.
+name: IR Atlas release
+on:
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: Version shown on the App Store (e.g. 1.0.0)
+        required: true
+        default: 1.0.0
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUILD_NUMBER: ${{ github.run_number }}
+      MARKETING_VERSION: ${{ inputs.marketing_version }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=0
+          for v in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            if [ -z "${!v}" ]; then echo "::error::Repository secret for $v is not set (see the top of this workflow file)."; missing=1; fi
+          done
+          exit $missing
+      - uses: actions/checkout@v4
+      - name: Web app tests
+        run: node ir-app/tests/run.mjs
+      - run: brew install xcodegen
+      - run: xcodegen generate
+        working-directory: ir-ios
+      - name: Install API key
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+      - name: Archive (Release, signed)
+        working-directory: ir-ios
+        run: |
+          set -o pipefail
+          xcodebuild -project IRAtlas.xcodeproj -scheme IRAtlas -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/IRAtlas.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" MARKETING_VERSION="$MARKETING_VERSION" \
+            -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            archive 2>&1 | tail -n 80
+      - name: Upload to App Store Connect
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/IRAtlas.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tail -n 60
+          echo "Uploaded version $MARKETING_VERSION build $BUILD_NUMBER. It appears in App Store Connect → TestFlight after processing (usually 10–30 minutes)." >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove API key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

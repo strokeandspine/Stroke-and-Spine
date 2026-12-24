@@ -1,7 +1,7 @@
 // Cloudflare Workers settings for the company website (strokeandspineneuroscience.com).
 // Cloudflare runs `npx wrangler deploy`, which publishes the static files in ./website.
 {
-  "name": "strokeandspineneuroscience",
+  "name": "stroke-and-spine",
   "compatibility_date": "2025-11-01",
   "assets": {
     "directory": "./website",
