@@ -1,0 +1,16 @@
+{
+  "name": "merrycart",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Christmas gift finder: recommendations, deals and fast delivery across Amazon and other retailers, earning affiliate commission.",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "test": "node --test test/*.test.js",
+    "deploy": "npx wrangler deploy",
+    "import-feed": "node scripts/import-feed.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
