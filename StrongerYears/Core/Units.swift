@@ -44,3 +44,8 @@ enum WeightUnit: String, CaseIterable, Identifiable, Codable {
         }
     }
 }
+
+/// "1 minute", "2 minutes".
+func plural(_ count: Int, _ word: String) -> String {
+    "\(count) \(word)\(count == 1 ? "" : "s")"
+}

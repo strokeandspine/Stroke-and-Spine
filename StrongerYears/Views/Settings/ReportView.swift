@@ -85,7 +85,7 @@ struct ReportContent: View {
 
             section("Summary") {
                 row("Workouts", "\(report.workoutCount) (\(String(format: "%.1f", report.perWeek)) a week)")
-                row("Total time", "\(report.totalMinutes) minutes")
+                row("Total time", plural(report.totalMinutes, "minute"))
                 if let effort = report.averageEffort {
                     row("Average effort", "\(String(format: "%.1f", effort)) out of 10")
                 }
@@ -109,7 +109,7 @@ struct ReportContent: View {
             if !report.recoveryCounts.isEmpty {
                 section("Recovery") {
                     ForEach(report.recoveryCounts) { r in
-                        row(r.kind.rawValue, "\(r.count) times, \(r.minutes) minutes in all")
+                        row(r.kind.rawValue, "\(plural(r.count, "time")), \(plural(r.minutes, "minute")) in all")
                     }
                     if report.unwellRecoverySessions > 0 {
                         Text("Felt unwell during \(report.unwellRecoverySessions) recovery session(s).").foregroundStyle(.red)

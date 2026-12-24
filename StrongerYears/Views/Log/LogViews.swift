@@ -97,7 +97,7 @@ struct WorkoutRow: View {
             }
             Text(workout.date.formatted(.dateTime.weekday(.wide).month().day()))
                 .font(.subheadline)
-            Text("\(workout.durationMinutes) min · \(workout.exerciseCount) exercises · effort \(workout.overallEffort)/10")
+            Text("\(workout.durationMinutes) min · \(plural(workout.exerciseCount, "exercise")) · effort \(workout.overallEffort)/10")
                 .font(.subheadline).foregroundStyle(.secondary)
         }
         .padding(.vertical, 6)
@@ -129,7 +129,7 @@ struct WorkoutDetailView: View {
         List {
             Section {
                 LabeledContent("Date", value: workout.date.formatted(date: .complete, time: .shortened))
-                LabeledContent("Length", value: "\(workout.durationMinutes) minutes")
+                LabeledContent("Length", value: plural(workout.durationMinutes, "minute"))
                 LabeledContent("Body parts", value: workout.bodyParts.map(\.rawValue).joined(separator: ", "))
                 LabeledContent("Overall effort", value: "\(workout.overallEffort)/10 — \(EffortScale.words(workout.overallEffort))")
                 LabeledContent("Feeling", value: ["Rough", "Not great", "OK", "Good", "Great"][max(0, min(4, workout.feeling - 1))])
@@ -217,7 +217,7 @@ struct RecoveryEntryView: View {
                         temperature = new == .coldPlunge ? 59 : 170
                     }
                     DatePicker("When", selection: $date)
-                    Stepper("\(minutes) minutes", value: $minutes, in: 1...180)
+                    Stepper(plural(minutes, "minute"), value: $minutes, in: 1...180)
                         .font(.headline)
                     if kind == .sauna || kind == .coldPlunge {
                         Toggle("Record temperature", isOn: $recordTemperature)
