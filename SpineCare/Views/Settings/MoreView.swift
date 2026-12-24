@@ -12,6 +12,12 @@ struct MoreView: View {
                     NavigationLink { QuestionnaireListView() } label: { Label("Questionnaires", systemImage: "list.clipboard") }
                     NavigationLink { RedFlagCheckLauncher() } label: { Label("Check warning signs", systemImage: "exclamationmark.shield") }
                 }
+                Section("Learn and cope") {
+                    NavigationLink { LearnHomeView() } label: { Label("Learn about back pain", systemImage: "book") }
+                    NavigationLink { CopingHomeView() } label: { Label("Coping tools", systemImage: "brain.head.profile") }
+                    NavigationLink { NutritionView() } label: { Label("Eating well", systemImage: "fork.knife") }
+                    NavigationLink { FlarePlanView() } label: { Label("My flare-up plan", systemImage: "flame") }
+                }
                 Section("Share with your doctor") {
                     NavigationLink { ReportView(profile: profile) } label: { Label("Appointment report (PDF)", systemImage: "doc.richtext") }
                 }
@@ -184,11 +190,22 @@ enum DataExport {
         struct Score: Encodable { let date: Date; let instrument: String; let score: Double; let severity: String; let answers: [Int] }
         struct Dose: Encodable { let takenAt: Date; let product: String; let units: Double; let ingredients: [IngredientAmount]; let painBefore: Int? }
         struct History: Encodable { let kind, type: String; let date: Date; let levels: [String]; let side, provider, facility, implants, complications, notes: String; let reliefPercent, reliefWeeks: Int?; let attachmentCount: Int }
+        struct Nutrition: Encodable { let date: Date; let score: Double; let fruitVegServings, waterGlasses, sugaryDrinks, ultraProcessedSnacks, alcoholDrinks: Int; let proteinAtMeals, wholeGrains, caffeineAfter2pm: Bool }
+        struct Thought: Encodable { let date: Date; let situation, thought, feeling, balancedThought: String; let intensityBefore, intensityAfter: Int; let thinkingTraps: [String] }
+        struct Pacing: Encodable { let activity: String; let baselineMinutes: Int; let goalMinutes: Int?; let startedOn: Date; let logs: [PacingEntry] }
+        struct PacingEntry: Encodable { let date: Date; let minutes: Int; let flared: Bool }
+        struct Flare: Encodable { let updatedAt: Date; let earlySigns, whatHelps, whatToAvoid, medicinePlan, contacts, encouragement: String }
+        struct Value: Encodable { let createdAt: Date; let area, value, step: String; let completedAt: Date? }
         let exportedAt: Date
         let checkIns: [CheckIn]
         let questionnaires: [Score]
         let medicines: [Dose]
         let history: [History]
+        let nutrition: [Nutrition]
+        let thoughtRecords: [Thought]
+        let pacing: [Pacing]
+        let flarePlan: Flare?
+        let values: [Value]
     }
 
     static func write(context: ModelContext) throws -> URL {
@@ -196,13 +213,26 @@ enum DataExport {
         let scores = try context.fetch(FetchDescriptor<QuestionnaireResponse>(sortBy: [SortDescriptor(\.date)]))
         let doses = try context.fetch(FetchDescriptor<MedicationDose>(sortBy: [SortDescriptor(\.takenAt)]))
         let history = try context.fetch(FetchDescriptor<SpineHistoryEntry>(sortBy: [SortDescriptor(\.date)]))
+        let nutrition = try context.fetch(FetchDescriptor<NutritionLog>(sortBy: [SortDescriptor(\.date)]))
+        let thoughts = try context.fetch(FetchDescriptor<ThoughtRecord>(sortBy: [SortDescriptor(\.date)]))
+        let pacing = try context.fetch(FetchDescriptor<PacingGoal>(sortBy: [SortDescriptor(\.startedOn)]))
+        let flarePlan = try context.fetch(FetchDescriptor<FlarePlan>()).first
+        let values = try context.fetch(FetchDescriptor<ValueGoal>(sortBy: [SortDescriptor(\.createdAt)]))
 
         let export = Export(
             exportedAt: Date(),
             checkIns: checkIns.map { Export.CheckIn(date: $0.date, backPain: $0.backPain, legPain: $0.legPain, worstPain: $0.worstPain, sleepQuality: $0.sleepQuality, mood: $0.mood, painWokeMe: $0.painWokeMe, isFlare: $0.isFlare, tags: $0.tags, note: $0.note) },
             questionnaires: scores.map { Export.Score(date: $0.date, instrument: $0.instrumentRaw, score: $0.score, severity: $0.severity, answers: $0.answers) },
             medicines: doses.map { Export.Dose(takenAt: $0.takenAt, product: $0.productName, units: $0.units, ingredients: $0.totalAmounts, painBefore: $0.painBefore) },
-            history: history.map { Export.History(kind: $0.kindRaw, type: $0.typeName, date: $0.date, levels: $0.spinalLevels, side: $0.side, provider: $0.provider, facility: $0.facility, implants: $0.implants, complications: $0.complications, notes: $0.notes, reliefPercent: $0.reliefPercent, reliefWeeks: $0.reliefWeeks, attachmentCount: $0.attachments.count) })
+            history: history.map { Export.History(kind: $0.kindRaw, type: $0.typeName, date: $0.date, levels: $0.spinalLevels, side: $0.side, provider: $0.provider, facility: $0.facility, implants: $0.implants, complications: $0.complications, notes: $0.notes, reliefPercent: $0.reliefPercent, reliefWeeks: $0.reliefWeeks, attachmentCount: $0.attachments.count) },
+            nutrition: nutrition.map { Export.Nutrition(date: $0.date, score: $0.score, fruitVegServings: $0.fruitVegServings, waterGlasses: $0.waterGlasses, sugaryDrinks: $0.sugaryDrinks, ultraProcessedSnacks: $0.ultraProcessedSnacks, alcoholDrinks: $0.alcoholDrinks, proteinAtMeals: $0.proteinAtMeals, wholeGrains: $0.wholeGrains, caffeineAfter2pm: $0.caffeineAfter2pm) },
+            thoughtRecords: thoughts.map { Export.Thought(date: $0.date, situation: $0.situation, thought: $0.thought, feeling: $0.feeling, balancedThought: $0.balancedThought, intensityBefore: $0.intensityBefore, intensityAfter: $0.intensityAfter, thinkingTraps: $0.trapsRaw) },
+            pacing: pacing.map { goal in
+                Export.Pacing(activity: goal.activity, baselineMinutes: goal.baselineMinutes, goalMinutes: goal.goalMinutes, startedOn: goal.startedOn,
+                              logs: goal.logs.sorted { $0.date < $1.date }.map { Export.PacingEntry(date: $0.date, minutes: $0.minutes, flared: $0.flared) })
+            },
+            flarePlan: flarePlan.map { Export.Flare(updatedAt: $0.updatedAt, earlySigns: $0.earlySigns, whatHelps: $0.whatHelps, whatToAvoid: $0.whatToAvoid, medicinePlan: $0.medicinePlan, contacts: $0.contacts, encouragement: $0.encouragement) },
+            values: values.map { Export.Value(createdAt: $0.createdAt, area: $0.areaID, value: $0.value, step: $0.step, completedAt: $0.completedAt) })
 
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -221,6 +251,12 @@ enum DataExport {
         try? context.delete(model: RedFlagCheck.self)
         try? context.delete(model: ExerciseSession.self)
         try? context.delete(model: RehabEnrollment.self)
+        try? context.delete(model: NutritionLog.self)
+        try? context.delete(model: ThoughtRecord.self)
+        try? context.delete(model: PacingLog.self)
+        try? context.delete(model: PacingGoal.self)
+        try? context.delete(model: FlarePlan.self)
+        try? context.delete(model: ValueGoal.self)
         try? context.delete(model: PatientProfile.self)
         try? context.save()
     }

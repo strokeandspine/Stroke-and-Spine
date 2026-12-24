@@ -15,9 +15,12 @@ All content lives in plain Swift files, so it's easy to read and edit. Change th
 | Warning signs | `SpineCare/Core/RedFlags.swift` | Questions, urgency levels, advice text, crisis numbers |
 | Medicine limits and warnings | `SpineCare/Core/MedicationSafety.swift` | Label limits, dose intervals, product presets, condition cautions |
 | Questionnaire follow-up advice | `SpineCare/Views/Questionnaires/QuestionnaireView.swift` (`followUp`) | Score cut-offs and wording |
+| Education articles (15) | `SpineCare/Core/EducationLibrary.swift` | Accuracy, tone, sources, the "key point" of each article, phone numbers (1-800-QUIT-NOW) |
+| Eating-habits score and tips | `SpineCare/Core/Nutrition.swift` | Goals (5 fruit/veg, 6 glasses of water), scoring, tip wording, the alcohol + acetaminophen tip (3+ drinks a day) |
+| Coping tools | `SpineCare/Core/CopingSkills.swift` | Breathing timings, body scan and muscle relaxation scripts, thinking traps, pacing rules (80% baseline, +10% a week, drop back after a flare), values prompts, flare-plan template |
 | Disclaimer and privacy text | `SpineCare/App/AppServices.swift` (`AppText`) | Legal review |
 
-When the exercise content is approved, change `ExerciseContent.version` from "Draft 0.1 — not yet clinically reviewed" to something like "Reviewed by [name, credentials], [date]".
+When content is approved, change the matching version string (`ExerciseContent.version`, `EducationLibrary.version`, `CopingContent.version`) from "Draft 0.1 — not yet clinically reviewed" to something like "Reviewed by [name, credentials], [date]".
 
 ## Exercise video shot list
 

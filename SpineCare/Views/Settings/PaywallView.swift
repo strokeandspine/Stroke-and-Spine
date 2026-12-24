@@ -19,9 +19,10 @@ struct PaywallView: View {
                     Label("Programs that adjust to how your back responds", systemImage: "chart.line.uptrend.xyaxis")
                     Label("The full exercise library", systemImage: "books.vertical")
                     Label("90-day and 1-year trends and pattern insights", systemImage: "calendar")
+                    Label("Coping tools: thought records, pacing planner, values and goals", systemImage: "brain.head.profile")
                 }
                 .font(.subheadline)
-                Text("Safety features, check-ins, questionnaires, the medicine log and your spine history are always free.")
+                Text("Safety features, check-ins, questionnaires, the medicine log, your spine history, articles and relaxation exercises are always free.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

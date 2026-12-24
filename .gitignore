@@ -9,3 +9,9 @@ build/
 SpineCare/Resources/Info.plist
 SpineCare/Resources/SpineCare.entitlements
 ir-ios/IRAtlas/Info.plist
+
+# Node
+node_modules/
+.wrangler/
+gift-ios/*.xcodeproj/
+gift-ios/DD/

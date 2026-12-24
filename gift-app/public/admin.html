@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>MerryCart Earnings</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+    .kpis div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .kpis span { display: block; font-size: 12px; color: var(--muted); }
+    .kpis b { font-size: 22px; }
+    .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+    .box h2 { font-size: 16px; margin: 0 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
+    .chart div { flex: 1; background: var(--green); border-radius: 3px 3px 0 0; min-height: 1px; }
+    .chart-x { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .login { display: flex; gap: 8px; max-width: 420px; }
+    .err { color: var(--red); }
+    @media (max-width: 600px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="wrap top-row"><a class="logo" href="/">🎄 MerryCart</a><div class="countdown">Owner dashboard</div></div></header>
+  <main class="wrap">
+    <section id="loginBox" class="box" style="margin-top:16px">
+      <h2>Sign in</h2>
+      <p class="hint">Enter the ADMIN_TOKEN you set on the Worker. It's kept only for this browser tab.</p>
+      <form class="login" id="login"><input type="password" id="token" placeholder="Admin token" autocomplete="current-password" required><button class="primary">Open</button></form>
+      <p class="err" id="loginErr"></p>
+    </section>
+
+    <div id="dash" hidden>
+      <div class="toolbar" style="margin-top:16px">
+        <h2>Last <select id="days"><option>7</option><option selected>30</option><option>90</option></select> days</h2>
+        <button class="secondary" id="logout">Sign out</button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="box"><h2>Clicks per day</h2><div class="chart" id="chart"></div><div class="chart-x" id="chartX"></div></div>
+      <div class="box"><h2>By retailer</h2><table id="byRetailer"></table></div>
+      <div class="box"><h2>Most-clicked gifts</h2><table id="topProducts"></table></div>
+      <div class="box">
+        <h2>Import a commission report</h2>
+        <p class="hint">Download the actions/transactions report as CSV from Impact (Walmart, Target, Best Buy), Awin (Etsy) or the Amazon Associates earnings report, then upload it here. Importing the same report again updates statuses without double-counting.</p>
+        <input type="file" id="csv" accept=".csv,.tsv,text/csv">
+        <p id="importResult" class="hint"></p>
+      </div>
+      <p class="fine">“Estimated” commission is clicks × price × the planning rates in the code. “Reported” commission comes from the reports you import and is what you'll actually be paid (once approved).</p>
+    </div>
+  </main>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>
