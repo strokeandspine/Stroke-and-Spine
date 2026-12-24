@@ -67,6 +67,7 @@ jobs:
           rm -rf Screenshots && mkdir -p Screenshots
           export TEST_RUNNER_SCREENSHOT_DIR="$PWD/Screenshots"
           xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b || true
           xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 || true
           xcodebuild test \
             -project BoneHealth.xcodeproj \
@@ -75,6 +76,13 @@ jobs:
             -only-testing:BoneHealthUITests \
             CODE_SIGNING_ALLOWED=NO \
             > ui.log 2>&1 && status=0 || status=$?
+          # Slow runners sometimes time out starting the UI test runner; try once more.
+          if [ $status -ne 0 ] && grep -q "failed to initialize for UI testing" ui.log; then
+            echo "UI test runner did not start; retrying once"
+            sleep 20
+            xcodebuild test -project BoneHealth.xcodeproj -scheme BoneHealth -destination "id=$SIM_UDID" \
+              -only-testing:BoneHealthUITests CODE_SIGNING_ALLOWED=NO > ui.log 2>&1 && status=0 || status=$?
+          fi
           grep -E "error:|failed|Could not find|Missing tab|Test Case .* (passed|failed)|Executed|\*\* (BUILD|TEST)" ui.log | sort -u | head -200
           ls Screenshots
           echo "UI test exit status: $status"
