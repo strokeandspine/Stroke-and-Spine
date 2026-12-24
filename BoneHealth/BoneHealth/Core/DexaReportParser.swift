@@ -110,7 +110,7 @@ enum DexaReportParser {
 
     /// Headings and single-vertebra rows tell us which table the following rows belong to.
     static func sectionHint(in lower: String) -> DexaSite? {
-        if lower.range(of: #"l[1-4]"#, options: .regularExpression) != nil || lower.contains("spine") || lower.contains("lumbar") {
+        if lower.range(of: #"\bl[1-4]\b"#, options: .regularExpression) != nil || lower.contains("spine") || lower.contains("lumbar") {
             return .lumbarSpine
         }
         if lower.contains("radius") || lower.contains("forearm") || lower.contains("ulna") { return .forearm }
