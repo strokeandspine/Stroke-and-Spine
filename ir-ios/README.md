@@ -43,9 +43,8 @@ xcodebuild -project IRAtlas.xcodeproj -scheme IRAtlas \
 | `IRAtlas/Assets.xcassets` | App icon (1024 px, no alpha), accent and launch colours (light and dark). |
 | `IRAtlasTests/` | Checks that every script the page loads is in the bundle, plus the MIME mapping. |
 
-## Before submitting to the App Store
+## App Store
 
-- Medical reference apps are reviewed under guideline 1.4.1. Keep the in-app disclaimer, and have the clinical content reviewed (see `ir-app/README.md`).
-- Add a privacy policy URL in App Store Connect. The app collects no data: everything stays on the device.
-- Capture screenshots on iPhone 6.9" and iPad 13" simulators.
-- `docs/APP_STORE_CONNECT.md` in this repository lists the account and enrolment steps.
+**[`APP_STORE.md`](APP_STORE.md)** is the step-by-step submission kit: bundle ID, App Store Connect fields, listing text, privacy answers, review notes and a one-click TestFlight upload from GitHub Actions (`.github/workflows/ir-atlas-release.yml`). Screenshots are in `AppStore/screenshots/`.
+
+The iOS build leaves out the four drug and radiopharmaceutical dose calculators (thrombolytic, heparin, maximum contrast dose, Y-90) because of App Store guideline 1.4.2. `app.js` drops calculators marked `dosing: true` when it runs inside the app.

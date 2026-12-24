@@ -33,3 +33,9 @@ jobs:
           echo "Simulator: $UDID"
           xcodebuild -project IRAtlas.xcodeproj -scheme IRAtlas -destination "id=$UDID" \
             CODE_SIGNING_ALLOWED=NO test 2>&1 | tail -n 80
+      - name: Release build for devices (unsigned)
+        working-directory: ir-ios
+        run: |
+          set -o pipefail
+          xcodebuild -project IRAtlas.xcodeproj -scheme IRAtlas -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -n 40

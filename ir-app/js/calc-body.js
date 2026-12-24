@@ -435,7 +435,7 @@
   });
 
   IR.calc({
-    id: 'macd', title: 'Maximum contrast dose', subtitle: 'Cigarroa formula (MACD)', cat: 'Periprocedural', tags: ['contrast', 'kidney', 'volume'],
+    id: 'macd', dosing: true, title: 'Maximum contrast dose', subtitle: 'Cigarroa formula (MACD)', cat: 'Periprocedural', tags: ['contrast', 'kidney', 'volume'],
     fields: [
       { id: 'wt', type: 'number', label: 'Weight', unit: 'kg' },
       { id: 'cr', type: 'number', label: 'Serum creatinine', units: CREAT, step: 0.01 },

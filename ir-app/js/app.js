@@ -8,6 +8,10 @@
     set(k, v) { try { localStorage.setItem('iratlas:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
   };
 
+  /* The iOS app leaves out drug and radiopharmaceutical dose calculators (App Store guideline 1.4.2). */
+  const NATIVE = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.irCopy);
+  if (NATIVE) for (let i = IR.calcs.length - 1; i >= 0; i--) if (IR.calcs[i].dosing) IR.calcs.splice(i, 1);
+
   const KINDS = { c: { list: IR.calcs, tab: 'calculators', label: 'Calc' }, g: { list: IR.guides, tab: 'guidelines', label: 'Guide' }, a: { list: IR.anatomy, tab: 'anatomy', label: 'Anat' }, p: { list: IR.procs, tab: 'procedures', label: 'Proc' } };
   const byKey = {};
   for (const k in KINDS) for (const it of KINDS[k].list) { it.key = k + '-' + it.id; it.kind = k; byKey[it.key] = it; }

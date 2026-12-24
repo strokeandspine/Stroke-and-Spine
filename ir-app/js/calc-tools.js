@@ -43,7 +43,7 @@
   });
 
   IR.calc({
-    id: 'y90', title: 'Y-90 activity and lung dose', subtitle: 'Resin BSA and glass MIRD methods', cat: 'Hepatic · Oncology', tags: ['y90', 'radioembolization', 'sirt', 'tare', 'dosimetry', 'lung shunt', 'segmentectomy'],
+    id: 'y90', dosing: true, title: 'Y-90 activity and lung dose', subtitle: 'Resin BSA and glass MIRD methods', cat: 'Hepatic · Oncology', tags: ['y90', 'radioembolization', 'sirt', 'tare', 'dosimetry', 'lung shunt', 'segmentectomy'],
     about: 'Planning aid only. Final prescription must follow the device instructions for use and be confirmed with the authorised user and medical physicist. Partition or voxel dosimetry is preferred where available.',
     fields: [
       { id: 'dev', type: 'choice', label: 'Device / method', compact: true, options: [o('resin', 'Resin — BSA method'), o('glass', 'Glass — MIRD single compartment')] },

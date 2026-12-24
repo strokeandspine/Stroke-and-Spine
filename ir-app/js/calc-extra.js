@@ -69,7 +69,7 @@
   });
 
   IR.calc({
-    id: 'lytic', title: 'Thrombolytic dose — stroke', subtitle: 'Alteplase and tenecteplase', cat: 'Neuro · Stroke', related: ['ivt', 'nihss', 'hat', 'mt'],
+    id: 'lytic', dosing: true, title: 'Thrombolytic dose — stroke', subtitle: 'Alteplase and tenecteplase', cat: 'Neuro · Stroke', related: ['ivt', 'nihss', 'hat', 'mt'],
     tags: ['lytic', 'thrombolysis', 'alteplase', 'tpa', 'rtpa', 'tenecteplase', 'tnk', 'ivt', 'dose', 'stroke'],
     about: 'Acute ischaemic stroke doses only (not the cardiac or PE regimens). Use measured or best-estimate weight. Confirm against your local protocol and the product label.',
     fields: [
@@ -155,7 +155,7 @@
   });
 
   IR.calc({
-    id: 'heparin', title: 'Unfractionated heparin dosing', subtitle: 'Weight-based VTE nomogram and procedural bolus', cat: 'Periprocedural', related: ['anticoag', 'hemostasis', 'pecdt', 'dvt'],
+    id: 'heparin', dosing: true, title: 'Unfractionated heparin dosing', subtitle: 'Weight-based VTE nomogram and procedural bolus', cat: 'Periprocedural', related: ['anticoag', 'hemostasis', 'pecdt', 'dvt'],
     tags: ['heparin', 'ufh', 'anticoagulation', 'act', 'aptt', 'nomogram', 'bolus', 'infusion', 'dvt', 'pe'],
     about: 'VTE: Raschke weight-based nomogram (80 U/kg bolus, 18 U/kg/h), adjusted by aPTT or anti-Xa every 6 h. Procedural: intra-arterial work commonly uses 50–100 U/kg (often ~70 U/kg) titrated to ACT. Follow local protocols and caps.',
     fields: [
