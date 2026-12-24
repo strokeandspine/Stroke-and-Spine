@@ -36,7 +36,13 @@ jobs:
         run: xcodegen generate
       - name: Pick a simulator
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))')
+          # Prefer a Pro Max: its screenshots are the 6.9-inch size App Store Connect asks for.
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          phones = [x for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")]
+          best = [x for x in phones if "Pro Max" in x["name"]] or phones
+          print(best[0]["udid"])')
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl list devices available | grep "$UDID"
       - name: Build and run unit tests
@@ -51,6 +57,10 @@ jobs:
             > unit.log 2>&1 && status=0 || status=$?
           grep -E "error:|warning: .*BoneHealth/|Test Case .* (passed|failed)|Executed|\*\* (BUILD|TEST)" unit.log | sort -u | head -300
           exit $status
+      - name: Check the privacy manifest is in the app
+        run: |
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Debug-iphonesimulator/BoneHealth.app" -maxdepth 6 | head -1)
+          test -f "$APP/PrivacyInfo.xcprivacy" && plutil -lint "$APP/PrivacyInfo.xcprivacy"
       - name: Take screenshots of every screen
         run: |
           set -o pipefail

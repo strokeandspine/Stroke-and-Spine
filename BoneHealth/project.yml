@@ -17,6 +17,9 @@ targets:
     platform: iOS
     sources:
       - path: BoneHealth
+        excludes: ["Resources/PrivacyInfo.xcprivacy"]
+      - path: BoneHealth/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: BoneHealth/Resources/Info.plist
       properties:
