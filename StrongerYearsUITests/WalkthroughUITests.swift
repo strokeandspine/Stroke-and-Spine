@@ -127,7 +127,7 @@ final class WalkthroughUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Learn"].waitForExistence(timeout: 5))
         snap("21 Learn")
         for title in ["Warming up", "Using a sauna", "Cold plunge"] {
-            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+            let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
             scrollTo(row)
             tap(row)
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))

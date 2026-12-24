@@ -58,6 +58,8 @@ struct TodayView: View {
             .navigationTitle(profile.name.isEmpty ? "Today" : "Hello, \(profile.name)")
             .sheet(isPresented: $showingRecovery) { RecoveryEntryView() }
         }
+        // Saving a workout returns to the top of Today, wherever the workout was started from.
+        .id(workouts.count)
     }
 
     @ViewBuilder private var todayCard: some View {

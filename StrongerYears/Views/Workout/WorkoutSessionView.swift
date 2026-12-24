@@ -299,7 +299,7 @@ struct WorkoutSessionView: View {
     private var finishView: some View {
         VStack(alignment: .leading, spacing: 16) {
             Label("Well done!", systemImage: "star.fill").font(.largeTitle.bold()).foregroundStyle(Color.accentColor)
-            Text("You did \(Set(logged.map(\.exerciseIndex)).count) exercises and \(logged.count) sets in \(minutesSoFar) minutes.")
+            Text(doneSummary)
                 .font(.title3)
             Card {
                 Text("Overall, how hard was the workout?").font(.headline)
@@ -422,6 +422,12 @@ struct WorkoutSessionView: View {
         logged.removeAll { $0.exerciseIndex == index }
         prepareInputs()
         showSteps = true
+    }
+
+    private var doneSummary: String {
+        func count(_ n: Int, _ word: String) -> String { "\(n) \(word)\(n == 1 ? "" : "s")" }
+        let exercises = Set(logged.map(\.exerciseIndex)).count
+        return "You did \(count(exercises, "exercise")) and \(count(logged.count, "set")) in \(count(max(minutesSoFar, 1), "minute"))."
     }
 
     private func save() {
